@@ -853,3 +853,32 @@ table.cf.hs.ks th:first-child{position:sticky;left:0;z-index:1;background:var(--
 .pwabox p{margin:0}
 @media (min-width:700px){.pwasheet{align-items:center}}
 @media print{.pwaft,.pwasheet{display:none}}
+/* 住まいの地図メモ */
+.czbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.czbar .txt{flex:1 1 220px;min-width:0}
+.czlayers{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:13px}
+.czseg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.czseg button{border:0;background:none;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.czseg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.czovs{display:flex;flex-wrap:wrap;gap:4px 12px}
+.czwrap{position:relative}
+.czmap{height:min(62vh,520px);min-height:320px;border-radius:var(--r-card);border:1.5px solid var(--line);overflow:hidden;background:var(--sunk);z-index:0}
+.czload{margin:0;padding:40px 16px;text-align:center;color:var(--muted)}
+.czcross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:500}
+.czcross:before,.czcross:after{content:"";position:absolute;background:var(--cta)}
+.czcross:before{left:10px;top:0;width:2px;height:22px}.czcross:after{top:10px;left:0;height:2px;width:22px}
+.czact{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 4px}
+.czplace,.czpins{margin:14px 0;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+.czph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.czph h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px}
+.czlinks{display:flex;flex-wrap:wrap;gap:8px}
+.czlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.czlist li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.czlist li:first-child{border-top:0}
+.czlist li.edit{display:block}
+.czdot{width:12px;height:12px;border-radius:50%;margin-top:5px}
+.czbody{min-width:0;display:grid;gap:2px}.czbody p{margin:4px 0 0;font-size:13.5px;white-space:pre-wrap}
+.czbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.czmemo{grid-column:1/-1}.czmemo textarea{width:100%;resize:vertical}
+@media (max-width:520px){.czlist li{grid-template-columns:auto 1fr}.czbtns{grid-column:2;justify-content:flex-start}}
+@media print{.czbar,.czlayers,.czact,.czmap,.czcross{display:none}}
