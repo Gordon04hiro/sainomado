@@ -154,11 +154,11 @@ async function prerender(pg,base){
     const P=SITE['運営者']||{};const author={'@type':'Person',name:P['名前']||'サイのまど運営者',jobTitle:[].concat(P['資格']||[])[0]||undefined,hasCredential:[].concat(P['資格']||[]).map(q=>({'@type':'EducationalOccupationalCredential',name:q})),url:SITE_URL+'/about.html#profile'};
     const crumb=(items)=>({'@type':'BreadcrumbList',itemListElement:items.map(([n,u],k)=>({'@type':'ListItem',position:k+1,name:n,item:u}))});
     const TOOLR=['chizu','kasu','iryou','hoshou','souba','zoyo','chukai','furusato','chuko','koujo','souzokubun','lifeplan','sell','loan','vs','akiya','souzoku','souzoku2','rent2buy','prepay','souzokuzei'];
-    const ldList=pg.art?[{'@context':'https://schema.org','@type':'Article',headline:pg.art.title,description:pg.art.lead,datePublished:pg.art.date,dateModified:pg.art.updated,image:ogImg(pg),author,publisher:{'@type':'Organization',name:'サイのまど',logo:{'@type':'ImageObject',url:SITE_URL+'/assets/icon-192.png'}}},
-        {'@context':'https://schema.org',...crumb([['サイのまど',SITE_URL+'/'],['記事',SITE_URL+'/articles/'],[pg.art.title,canon(pg.f)]])}]
+    const ldList=pg.art?[{'@context':'https://schema.org','@type':'Article',headline:pg.art.title,description:pg.art.lead,datePublished:pg.art.date,dateModified:pg.art.updated,image:ogImg(pg),author,publisher:{'@type':'Organization',name:'サイのまど',logo:{'@type':'ImageObject',url:SITE_URL+'/assets/icon-512.png',width:512,height:512}}},
+        {'@context':'https://schema.org',...crumb([['サイのまど',SITE_URL+'/'],['記事',SITE_URL+'/articles/'],...(h=>h?[[pg.art.cat,canon('guide/'+h.slug+'.html')]]:[])(HUBS.find(h=>h.cat===pg.art.cat)),[pg.art.title,canon(pg.f)]])}]
       :pg.hub?[{'@context':'https://schema.org',...crumb([['サイのまど',SITE_URL+'/'],[pg.hub.title,canon(pg.f)]])}]
       :pg.p==='glossary'?[{'@context':'https://schema.org','@type':'DefinedTermSet',name:'住まいとお金の用語集',url:canon(pg.f),hasDefinedTerm:GLOSSARY.map((g,i)=>({'@type':'DefinedTerm',name:g.w,description:g.d,url:canon(pg.f)+'#t'+(i+1)}))}]
-      :pg.p==='home'?[{'@context':'https://schema.org','@type':'WebSite',name:SITE.shortName||SITE.name,alternateName:[].concat(SITE.altNames||[],SITE.shortName?[SITE.name]:[]),url:SITE_URL+'/',inLanguage:'ja'},{'@context':'https://schema.org','@type':'Organization',name:SITE.shortName||SITE.name,alternateName:SITE.altNames||[],url:SITE_URL+'/',logo:SITE_URL+'/assets/icon-192.png',...([].concat(SITE.sameAs||[]).filter(Boolean).length?{sameAs:[].concat(SITE.sameAs).filter(Boolean)}:{})}]
+      :pg.p==='home'?[{'@context':'https://schema.org','@type':'WebSite',name:SITE.shortName||SITE.name,alternateName:[].concat(SITE.altNames||[],SITE.shortName?[SITE.name]:[]),url:SITE_URL+'/',inLanguage:'ja'},{'@context':'https://schema.org','@type':'Organization',name:SITE.shortName||SITE.name,alternateName:SITE.altNames||[],url:SITE_URL+'/',logo:SITE_URL+'/assets/icon-512.png',...([].concat(SITE.sameAs||[]).filter(Boolean).length?{sameAs:[].concat(SITE.sameAs).filter(Boolean)}:{})}]
       :TOOLR.includes(pg.p)?[{'@context':'https://schema.org','@type':'WebApplication',name:pg.t.split('｜')[0],description:pg.d,url:canon(pg.f),applicationCategory:'FinanceApplication',operatingSystem:'Any',inLanguage:'ja',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'JPY'},author},
         {'@context':'https://schema.org',...crumb([['サイのまど',SITE_URL+'/'],[pg.t.split('｜')[0],canon(pg.f)]])}]:[];
     const ld=ldList.length?ldList:null;
@@ -169,7 +169,7 @@ async function prerender(pg,base){
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(pg.t)}</title>
 <meta name="description" content="${esc(pg.d)}">
-${pg.nf?'':`<link rel="canonical" href="${canon(pg.f)}">`}${(pg.art&&(pg.art.draft||pg.art.sub))||pg.nf||pg.ni?'\n<meta name="robots" content="noindex,follow">':''}
+${pg.nf?'':`<link rel="canonical" href="${canon(pg.f)}">`}${(pg.art&&(pg.art.draft||pg.art.sub))||pg.nf||pg.ni?'\n<meta name="robots" content="noindex,follow">':'\n<meta name="robots" content="max-image-preview:large,max-snippet:-1,max-video-preview:-1">'}
 <meta property="og:type" content="${pg.art?'article':'website'}">
 <meta property="og:site_name" content="${esc(SITE.shortName||SITE.name)}">
 <meta property="og:title" content="${esc(pg.t)}">
