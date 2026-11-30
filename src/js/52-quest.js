@@ -937,7 +937,7 @@ function vQuest(v){
  qRun().catch(e=>{console.error(e)});
 }
 if(!window.__qEv){window.__qEv=1;
- document.addEventListener('keydown',e=>{if(!document.querySelector('.quest'))return;if((e.key==='Enter'||e.key===' ')&&!document.querySelector('#qui button')){e.preventDefault();qAdv()}});
+ document.addEventListener('keydown',e=>{if(!document.querySelector('.quest'))return;const bs=[...document.querySelectorAll('#qui button')];if(bs.length&&/^Arrow/.test(e.key)){e.preventDefault();const i=bs.indexOf(document.activeElement),d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1;const f=bs[(i<0?0:i+d+bs.length)%bs.length];try{f.focus({preventScroll:true})}catch(er){}qBeep('tick');return}if((e.key==='Enter'||e.key===' ')&&!document.querySelector('#qui button')){e.preventDefault();qAdv()}});
  document.addEventListener('click',e=>{const j=e.target.closest('[data-qj]');if(!j)return;const [t,c]=j.dataset.qj.split(':');const z=Q.zukan;Q=qJumpState(t,+c-1);Q.zukan=z;qSave();track('quest_jump',{type:t,ch:+c});location.reload()});
  document.addEventListener('click',e=>{const a=e.target.closest('[data-qtool]');if(a){Q.back=a.dataset.qtool;qSave();track('quest_tool',{tool:a.dataset.qtool})}});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b||!b.closest('.quest'))return;
