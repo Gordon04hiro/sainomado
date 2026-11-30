@@ -198,14 +198,27 @@ function qScene(s,actors){if(s!==QR.scene&&!qRM())QR.wipe=14;QR.scene=s;QR.actor
 const SAI_A={s:'sai',x:36,y:30,sc:4,bob:1};
 
 /* ---- メッセージと選択（Promise で待つ） */
-let QM={queue:[],typing:0,full:'',res:null,busy:false};
+let QM={queue:[],typing:0,full:'',res:null,busy:false,rp:null};
+/* ---- 「ひとつもどる」：区切り（プロローグ・各章のはじめ）の状態と、そこからの選択の記録を残す。
+   もどるときは、区切りの状態から、最後の1つを除いた選択を画面に出さずに早送りで再生する */
+const QHK=QKEY+'-hist',QRK=QKEY+'-replay';
+const qHist=()=>{try{return JSON.parse(localStorage.getItem(QHK)||'null')||{}}catch(e){return {}}};
+const qHistSave=H=>{try{localStorage.setItem(QHK,JSON.stringify(H))}catch(e){}};
+function qSeg(seg){const H=qHist();if(H.cur&&H.cur.seg!==seg)H.prev=H.cur;H.cur={seg,snap:JSON.parse(JSON.stringify(Q)),log:[]};qHistSave(H)}
+function qLog(e){const H=qHist();if(!H.cur)return;H.cur.log.push(e);qHistSave(H)}
+function qRpTake(sig){const r=QM.rp;if(!r)return null;const e=r.shift();if(!r.length)QM.rp=null;if(!e||e.s!==sig){QM.rp=null;return null}return e}
+const qCanUndo=()=>{const H=qHist();return !!((H.cur&&H.cur.log.length)||(H.prev&&H.prev.log.length))};
+function qUndo(){const H=qHist();let t=H.cur;if(!t||!t.log.length){if(!H.prev||!H.prev.log.length){toast('これより前には もどれません');return}t=H.prev;H.cur=H.prev;H.prev=null}
+ const log=t.log.slice(0,-1),z=Object.assign({},Q.zukan);Q=JSON.parse(JSON.stringify(t.snap));Q.zukan=Object.assign({},Q.zukan,z);Q.back='';qSave();
+ t.log=[];qHistSave(H);try{localStorage.setItem(QRK,JSON.stringify({seg:t.seg,log}))}catch(e){}track('quest_undo',{seg:String(t.seg)});location.reload()}
+const qClearHist=()=>{try{localStorage.removeItem(QHK);localStorage.removeItem(QRK)}catch(e){}};
 const qRM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function qSay(lines){return new Promise(res=>{QM.queue=[].concat(lines).filter(Boolean);QM.res=res;qUI('');qNext()})}
+function qSay(lines){if(QM.rp)return Promise.resolve();return new Promise(res=>{QM.queue=[].concat(lines).filter(Boolean);QM.res=res;qUI('');qNext()})}
 /* おと：on＝BGMと効果音／se＝効果音だけ／off＝なし */
 const QSND={mode:(()=>{try{const m=localStorage.getItem('sainomado-quest-sound');return m==='off'||m==='se'?m:'on'}catch(e){return 'on'}})(),ctx:null,unlocked:false};
 Object.defineProperty(QSND,'on',{get(){return this.mode!=='off'}});Object.defineProperty(QSND,'bgm',{get(){return this.mode==='on'}});
 const QSNDL={on:'おんがく＋こうかおん',se:'こうかおんだけ',off:'オフ'};
-function qBeep(kind){if(!QSND.on||qRM())return;try{const C=QSND.ctx||(QSND.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();
+function qBeep(kind){if(!QSND.on||qRM()||QM.rp)return;try{const C=QSND.ctx||(QSND.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();
  const seq={tick:[[880,.03,'square',.05]],sel:[[660,.05,'square',.06],[990,.07,'square',.06]],hit:[[140,.18,'sawtooth',.12],[90,.18,'sawtooth',.1]],flash:[[1200,.06,'square',.06],[600,.06,'square',.06],[1200,.06,'square',.06]],zukan:[[784,.08,'triangle',.1],[1046,.14,'triangle',.1]],win:[[523,.12,'square',.08],[659,.12,'square',.08],[784,.12,'square',.08],[1046,.3,'square',.08]]}[kind]||[];
  let t=C.currentTime;seq.forEach(([f,d,w,v])=>{const o=C.createOscillator(),g=C.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(C.destination);o.start(t);o.stop(t+d+.02);t+=d})}catch(e){}}
 
@@ -265,18 +278,21 @@ function qNext(){const t=document.getElementById('qtxt'),nx=document.getElementB
  let i=0;QM.typing=setInterval(()=>{t.textContent=QM.full.slice(0,++i);if(i>=QM.full.length){clearInterval(QM.typing);QM.typing=0;if(nx)nx.hidden=false}},26)}
 function qAdv(){const ui=document.getElementById('qui');if(ui&&ui.children.length)return;if(QM.typing){clearInterval(QM.typing);QM.typing=0;document.getElementById('qtxt').textContent=QM.full;document.getElementById('qnx').hidden=false;return}if(QM.res)qNext()}
 function qUI(h){const ui=document.getElementById('qui');if(ui)ui.innerHTML=h}
-function qAsk(prompt,opts,cls){return new Promise(res=>{const t=document.getElementById('qtxt');if(t)t.textContent=prompt;document.getElementById('qnx').hidden=true;
- qUI(`<div class="qmenu ${cls||''}">${opts.map((o,i)=>`<button type="button" data-qi="${i}">${o[0]}</button>`).join('')}</div>`);
- document.querySelectorAll('#qui [data-qi]').forEach(b=>b.onclick=e=>{e.stopPropagation();qBeep('sel');qUI('');res(opts[+b.dataset.qi][1])});
+function qAsk(prompt,opts,cls){const sig=opts.length+':'+String(prompt).slice(0,24)+':'+String(opts[0]&&opts[0][0]).slice(0,12);
+ const r=qRpTake(sig);if(r&&opts[r.i]){qLog(r);return Promise.resolve(opts[r.i][1])}
+ return new Promise(res=>{const t=document.getElementById('qtxt');if(t)t.textContent=prompt;document.getElementById('qnx').hidden=true;const t0=Date.now();
+ qUI(`<div class="qmenu ${cls||''}">${opts.map((o,i)=>`<button type="button" data-qi="${i}">${o[0]}</button>`).join('')}</div>${qCanUndo()?'<button type="button" class="qundo" data-qa="undo">← ひとつ前の えらびに もどる</button>':''}`);
+ document.querySelectorAll('#qui [data-qi]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!window.__qtest&&Date.now()-t0<350)return; /* 文字送りの連打で、出たばかりの選択肢を押さないように */
+  qBeep('sel');qUI('');const i=+b.dataset.qi;qLog({s:sig,i});res(opts[i][1])});
  setTimeout(()=>{const f=document.querySelector('#qui button');if(f)try{f.focus({preventScroll:true})}catch(e){}},40)})}
 function qHud(){const g=document.getElementById('qg'),h=document.getElementById('qhpb'),c=document.getElementById('qzc'),hud=document.getElementById('qhud');if(!hud)return;
  hud.hidden=!Q.gold;if(g)g.textContent=qm(Q.gold);if(h){h.style.width=Math.max(0,Q.hp)+'%';h.className=Q.hp<35?'bad':Q.hp<65?'warn':''}if(c)c.textContent=Object.keys(Q.zukan).length+'/'+QZN}
 function qZ(k){if(Q.zukan[k]||!QZ[k])return '';Q.zukan[k]=1;qSave();qHud();return `いえずかんに「${QZ[k][0]}」が のった！`}
 function qHP(d){Q.hp=Math.max(0,Math.min(100,Q.hp+d));qSave();qHud();if(d<0){QR.shake=18;qBeep('hit')}}
 function qFlash(){qBeep('flash');const f=document.getElementById('qflash');if(!f)return;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
-function qWalk(to){return new Promise(res=>{qScene('map');QR.walk={from:Math.max(0,to-1),to,t:0,done:()=>{QR.walk=null;res()}};document.getElementById('qst').textContent=`しょう ${to}/7`})}
-const qWait=ms=>new Promise(r=>setTimeout(r,ms));
-function qGo(tool){Q.back=tool;qSave();track('quest_tool',{tool});location.href=pageURL(tool)}
+function qWalk(to){if(QM.rp){qScene('map');return Promise.resolve()}return new Promise(res=>{qScene('map');QR.walk={from:Math.max(0,to-1),to,t:0,done:()=>{QR.walk=null;res()}};document.getElementById('qst').textContent=`しょう ${to}/7`})}
+const qWait=ms=>QM.rp?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+function qGo(tool){Q.back=tool;qSave();{const H=qHist();if(H.cur&&H.cur.log.length){H.cur.log.pop();qHistSave(H)}}track('quest_tool',{tool});location.href=pageURL(tool)}
 
 /* ===== シナリオ ===== */
 /* ルート（買い方）ごとの設定。章の名前・候補・諸費用・毎月かかるお金・見つかる図鑑を、ここで切り替える */
@@ -445,12 +461,12 @@ async function qCh2(){
  qSave();
  await qQuiz('門番「さいごの しつもんだ。\n事前審査の まえに、やらない ほうが いいのは？」',[['ゆっくり 寝る',false],['新車を ローンで 買う',true],['貯金を ふやす',false]],['門番「せいかい！ とおって よし」','新しい ローンや 分割払いは、\n審査の 結果を かえてしまうことが あるんだ。'],['門番「……ちがう。こたえは『新車を ローンで 買う』だ」','審査が おわるまでは、新しい ローンや\nカードの 分割払いは がまん。'],'jizen',5);
 }
-async function qBudgetForm(){
+async function qBudgetForm(){const rf=qRpTake('form');if(rf){Q.inp=Object.assign(Q.inp,rf.f);qSave();qLog(rf);return}
  const F=[['take','世帯の 手取り月収','万円/月',1],['sav','いまの ちょきん（すぐ使える分）','万円',50],['rent','いまの やちん','万円/月',.5],['live','毎月の 生活費（家賃いがい）','万円/月',1],['gift','親などからの 援助','万円',50]];
  return new Promise(res=>{const t=document.getElementById('qtxt');t.textContent='もちものを おしえて（＋・−で かえる）';document.getElementById('qnx').hidden=true;
   qUI(`<div class="qform">${F.map(([k,l,u])=>`<div class="qrow"><span>${l}</span><span class="qstep"><button type="button" data-qk="${k}" data-qd="-1" aria-label="${l}をへらす">−</button><output id="qv_${k}">${n(Q.inp[k])}</output><small>${u}</small><button type="button" data-qk="${k}" data-qd="1" aria-label="${l}をふやす">＋</button></span></div>`).join('')}</div><div class="qmenu one"><button type="button" id="qok">これで けってい</button></div>`);
   document.querySelectorAll('#qui [data-qk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.qk,st=F.find(f=>f[0]===k)[3];Q.inp[k]=Math.max(0,Math.round((n(Q.inp[k])+st*(+b.dataset.qd))*10)/10);document.getElementById('qv_'+k).textContent=Q.inp[k]});
-  document.getElementById('qok').onclick=e=>{e.stopPropagation();qUI('');qSave();res()}})}
+  document.getElementById('qok').onclick=e=>{e.stopPropagation();qUI('');qSave();qLog({s:'form',f:Object.assign({},Q.inp)});res()}})}
 
 /* ---- 3章 さがす（親の土地ルートは べつの 章） */
 const QFIND={
@@ -904,11 +920,17 @@ async function qClear(i,got){const T=qT(),nm=['かぞくかいぎの むら','�
 function qBreak(i){return Promise.resolve()}
 async function qRun(){
  qHud();
- if(!Q.type&&Q.back){Q.back='';qSave();qScene('field',[SAI_A]);await qSay(['おかえり！ どうぐは 手に入ったかな？']);await qPrologue()}
- else if(!Q.type){qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（1ルート 15〜20分・全9ルート）']);const st=await qAsk('',[['はじめる','s'],['章を えらんで はじめる','j']],'one');if(st==='j'){qJumpPanel();await qSay(['画面の 下で、ルートと 章を えらんでね。']);return}await qPrologue()}
+ let RP=null;try{RP=JSON.parse(localStorage.getItem(QRK)||'null');localStorage.removeItem(QRK)}catch(e){}
+ if(RP&&Array.isArray(RP.log)){QM.rp=RP.log.length?RP.log.slice():null;if(RP.seg==='pro'){qSeg('pro');await qPrologue()}}
+ else if(!Q.type&&Q.back){Q.back='';qSave();qScene('field',[SAI_A]);await qSay(['おかえり！ どうぐは 手に入ったかな？']);qSeg('pro');await qPrologue()}
+ else if(!Q.type){qClearHist();qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（1ルート 15〜20分・全9ルート）']);const st=await qAsk('',[['はじめる','s'],['章を えらんで はじめる','j']],'one');if(st==='j'){qJumpPanel();await qSay(['画面の 下で、ルートと 章を えらんでね。']);return}qSeg('pro');await qPrologue()}
+ else if(Q.type&&Q.ch===0&&!Q.done&&(H0=>H0.cur&&H0.cur.seg==='pro'&&H0.cur.log.length)(qHist())){const H=qHist(),back=Q.back,z=Q.zukan;qScene('field',[SAI_A]);await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。']);
+  Q=JSON.parse(JSON.stringify(H.cur.snap));Q.zukan=Object.assign({},Q.zukan,z);Q.back='';qSave();QM.rp=H.cur.log.slice();qSeg('pro');await qPrologue()}
  else if(Q.ch>0||Q.back){qScene('field',[SAI_A]);const back=Q.back;Q.back='';qSave();
-  await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。',back&&qHave(back)?`${qItemName(back)}、たしかに 受けとった！`:'']);if(back==='lifeplan'&&qLife()){await qScan()}}
- while(Q.ch<QCH.length){try{localStorage.setItem(QKEY+'-snap',JSON.stringify(Q))}catch(e){}await qWalk(Q.ch+1);document.getElementById('qst').textContent=`しょう ${Q.ch+1}/7`;const z0=Object.keys(Q.zukan).length;await QCH[Q.ch]();Q.ch++;qSave();await qRescue();if(Q.ch<QCH.length)await qClear(Q.ch-1,Object.keys(Q.zukan).length-z0)}
+  await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。',back&&qHave(back)?`${qItemName(back)}、たしかに 受けとった！`:'']);if(back==='lifeplan'&&qLife()){await qScan()}
+  /* 章のとちゅうで閉じた場合は、章のはじめの状態から、それまでの選択を早送りで再生して、同じ場面にもどす */
+  const H=qHist();if(H.cur&&H.cur.seg===Q.ch&&H.cur.log.length&&!Q.done){const z=Q.zukan;Q=JSON.parse(JSON.stringify(H.cur.snap));Q.zukan=Object.assign({},Q.zukan,z);Q.back='';qSave();QM.rp=H.cur.log.slice()}}
+ while(Q.ch<QCH.length){try{localStorage.setItem(QKEY+'-snap',JSON.stringify(Q))}catch(e){}qSeg(Q.ch);await qWalk(Q.ch+1);document.getElementById('qst').textContent=`しょう ${Q.ch+1}/7`;const z0=Object.keys(Q.zukan).length;await QCH[Q.ch]();Q.ch++;qSave();await qRescue();if(Q.ch<QCH.length)await qClear(Q.ch-1,Object.keys(Q.zukan).length-z0)}
  await qEnding();
 }
 
@@ -918,13 +940,13 @@ function vQuest(v){
   <div class="qscr"><canvas id="qcv" width="160" height="144" aria-label="ゲームの画面"></canvas><div class="qflash" id="qflash"></div>
    <div class="qhud" id="qhud" hidden><span>よさん <b id="qg">0</b>万</span><span class="qhp">HP<i><em id="qhpb"></em></i></span><span id="qst">しょう 1/7</span></div></div></div>
   <div class="qmsg" id="qmsg" aria-live="polite"><p id="qtxt">よみこみちゅう……</p><div id="qui"></div><span class="qnx" id="qnx" hidden>▼</span></div>
-  <div class="qbar"><span>ずかん <b id="qzc">0/${QZN}</b></span><button type="button" data-qa="zukan">いえずかん</button><button type="button" data-qa="bag">どうぐ</button><button type="button" data-qa="redo">この章を やりなおす</button><button type="button" data-qa="jump">章を えらぶ</button><button type="button" data-qa="snd" id="qsnd">おと：${QSNDL[QSND.mode]}</button><button type="button" data-qa="reset">はじめから</button><a href="${pageURL('home')}">サイのまどへ</a></div>
+  <div class="qbar"><span>ずかん <b id="qzc">0/${QZN}</b></span><button type="button" data-qa="zukan">いえずかん</button><button type="button" data-qa="bag">どうぐ</button><button type="button" data-qa="undo">ひとつもどる</button><button type="button" data-qa="redo">この章を やりなおす</button><button type="button" data-qa="jump">章を えらぶ</button><button type="button" data-qa="snd" id="qsnd">おと：${QSNDL[QSND.mode]}</button><button type="button" data-qa="reset">はじめから</button><a href="${pageURL('home')}">サイのまどへ</a></div>
  </div>
  <section class="qpanel" id="qshare" hidden></section><section class="qpanel" id="qkarte" hidden></section><section class="qpanel" id="qzukan" hidden></section>
  <section class="qabout"><h2>このゲームで わかること</h2>
   <p>はじめて家を買う人が、家づくりの順番とお金と落とし穴を、遊びながらひと通り体験できるゲームです。サイのまどの案内役「サイさん」と、7つの章を進みます。ほかのツールで保存した結果（ライフプラン診断・住宅ローン診断・地図メモなど）があれば、サイさんが読んでコメントします。</p>
   <ol>${QCHN.map((c,i)=>`<li><b>${c}</b>：${['要望に優先順位をつける','「借りられる額」と「返せる額」、金利のタイプ、事前審査','再建築不可・セットバック・ハザード・引き込み・地盤を見ぬく','見積もりの「一式」と付帯工事、支払いの時期とつなぎ融資（買い方で内容が変わります）','手付解除・住宅ローン特約・契約不適合責任の3つの期限','施主検査、諸費用、住宅ローン控除の確定申告、修繕の積み立て','金利の上昇、修繕、子の巣立ちと「売れるか・貸せるか」'][i]}</li>`).join('')}</ol>
-  <p>5章の「けいやくの しろ」は、ターン制のボス戦です。契約書の落とし穴に「こたえる」で攻撃し、わからないときは重要事項説明書を「しらべる」、保存したツールの結果を「どうぐ」として使う、なかまの宅建士を呼ぶ、いったん「持ちかえる」こともできます。ほんものの契約でも、その場で決めずに持ちかえるのは大切なわざです。音楽と効果音は、下の「おと」で切りかえられます（音楽はすべてオリジナルです）。</p>
+  <p>5章の「けいやくの しろ」は、ターン制のボス戦です。契約書の落とし穴に「こたえる」で攻撃し、わからないときは重要事項説明書を「しらべる」、保存したツールの結果を「どうぐ」として使う、なかまの宅建士を呼ぶ、いったん「持ちかえる」こともできます。ほんものの契約でも、その場で決めずに持ちかえるのは大切なわざです。選びまちがえたときは、選択肢の下の「ひとつ前の えらびに もどる」か、下の「ひとつもどる」で、何回でも前の選択にもどれます。途中でページを閉じても、次に開いたときは同じ場面から続きます。音楽と効果音は、下の「おと」で切りかえられます（音楽はすべてオリジナルです）。</p>
   <p class="qnote">数字は一般的な目安で、実際の金額や条件は物件・金融機関・契約によって変わります。進み具合や入力は、この端末の中だけに保存されます（送信しません）。絵とセリフはすべてオリジナルです。</p>
   <p class="qnote">参考にした情報：住宅金融支援機構「フラット35利用者調査」、国土交通省「ハザードマップポータルサイト」、各社の家づくりの解説（費用の相場・施主検査・支払いの時期・変動金利のルールなど）、不動産の実務。</p>
  </section></div>`;
@@ -938,14 +960,15 @@ function vQuest(v){
 }
 if(!window.__qEv){window.__qEv=1;
  document.addEventListener('keydown',e=>{if(!document.querySelector('.quest'))return;const bs=[...document.querySelectorAll('#qui button')];if(bs.length&&/^Arrow/.test(e.key)){e.preventDefault();const i=bs.indexOf(document.activeElement),d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1;const f=bs[(i<0?0:i+d+bs.length)%bs.length];try{f.focus({preventScroll:true})}catch(er){}qBeep('tick');return}if((e.key==='Enter'||e.key===' ')&&!document.querySelector('#qui button')){e.preventDefault();qAdv()}});
- document.addEventListener('click',e=>{const j=e.target.closest('[data-qj]');if(!j)return;const [t,c]=j.dataset.qj.split(':');const z=Q.zukan;Q=qJumpState(t,+c-1);Q.zukan=z;qSave();track('quest_jump',{type:t,ch:+c});location.reload()});
+ document.addEventListener('click',e=>{const j=e.target.closest('[data-qj]');if(!j)return;const [t,c]=j.dataset.qj.split(':');const z=Q.zukan;Q=qJumpState(t,+c-1);Q.zukan=z;qSave();qClearHist();track('quest_jump',{type:t,ch:+c});location.reload()});
  document.addEventListener('click',e=>{const a=e.target.closest('[data-qtool]');if(a){Q.back=a.dataset.qtool;qSave();track('quest_tool',{tool:a.dataset.qtool})}});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b||!b.closest('.quest'))return;
   if(b.dataset.qa==='zukan')qZukan();
   else if(b.dataset.qa==='bag')qBag();
+  else if(b.dataset.qa==='undo')qUndo();
   else if(b.dataset.qa==='jump')qJumpPanel();
   else if(b.dataset.qa==='snd'){QSND.mode={on:'se',se:'off',off:'on'}[QSND.mode];try{localStorage.setItem('sainomado-quest-sound',QSND.mode)}catch(e){}b.textContent='おと：'+QSNDL[QSND.mode];qUnlock();qMusic();if(QSND.on)qBeep('sel')}
   else if(b.dataset.qa==='redo'){let sn=null;try{sn=JSON.parse(localStorage.getItem(QKEY+'-snap')||'null')}catch(e){}if(!sn||!sn.type){toast('まだ やりなおせる 章が ありません');return}
-   if(b.dataset.sure){sn.zukan=Object.assign({},sn.zukan,Q.zukan);Q=sn;qSave();location.reload()}else{b.dataset.sure='1';b.textContent='もう一度おすと この章の はじめへ';setTimeout(()=>{b.textContent='この章を やりなおす';delete b.dataset.sure},3000)}}
-  else if(b.dataset.qa==='reset'){if(b.dataset.sure){Q=qNew();qSave();location.reload()}else{b.dataset.sure='1';b.textContent='もう一度おすと はじめから';setTimeout(()=>{b.textContent='はじめから';delete b.dataset.sure},3000)}}});
+   if(b.dataset.sure){sn.zukan=Object.assign({},sn.zukan,Q.zukan);Q=sn;qSave();{const H=qHist();if(H.cur)H.cur.log=[];qHistSave(H)}location.reload()}else{b.dataset.sure='1';b.textContent='もう一度おすと この章の はじめへ';setTimeout(()=>{b.textContent='この章を やりなおす';delete b.dataset.sure},3000)}}
+  else if(b.dataset.qa==='reset'){if(b.dataset.sure){Q=qNew();qSave();qClearHist();location.reload()}else{b.dataset.sure='1';b.textContent='もう一度おすと はじめから';setTimeout(()=>{b.textContent='はじめから';delete b.dataset.sure},3000)}}});
 }
