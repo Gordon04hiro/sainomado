@@ -87,7 +87,7 @@ function renderResult(){
   <div class="cfwrap">${cfTable(R[U.cf].r,R[U.cf].S,U.step)}</div>`;
   if(tab==='overview')body=lpFixHTML(cur.S)+body+lpAssumeHTML(cur.S,false)+nextHTML(cur.S);
   box.innerHTML=`<div class="rhead"><div><h2>診断結果</h2><p class="unit">入力するたびに自動で更新されます（単位：万円）。${ks.length>1?`決算書・逆算・シナリオ・予実は、編集中のパターン${key}について表示します。`:''}</p></div>
-   <div class="exportbar">${shareBtn()}<button class="btn small" data-act="pdf">PDFで保存</button><button class="btn small" data-act="xlsx">Excelで保存</button></div></div>
+   <div class="exportbar">${resSaveBtn()}${shareBtn()}<button class="btn small" data-act="pdf">PDFで保存</button><button class="btn small" data-act="xlsx">Excelで保存</button></div></div>
   ${LP.example?`<section class="exnote" role="note"><b>いま表示しているのは「入力例の家族」の結果です</b>
    <p>35歳・配偶者と子ども2人・手取り年収450万円、37歳で3,000万円の家を買う、という例の家族で計算しています。あなたの数字に変えると、結果も変わります。</p>
    <p class="unit">結果が大きく動くのは、①手取りの収入　②毎月の生活費　③住まいの予算　④子どもの進路（教育費）の4つです。まずはこの4つから変えてみてください。</p>

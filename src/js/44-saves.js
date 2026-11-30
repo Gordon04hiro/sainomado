@@ -42,7 +42,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.svbar [data-act
   if(a==='svopenbar'){SVOPEN=true;svRedraw(t);const i=document.getElementById('sv_name');if(i)i.focus();return}
   if(a==='svsave'){const d=svSnap(t);if(!d)return svRedraw(t,'まだ入力がありません。自分の数字を入れてから保存してください。');
     if(L.length>=SVMAX)return svRedraw(t,'保存できるのは'+SVMAX+'件までです。いらないものを×で消してから保存してください。');
-    const id='s'+Date.now().toString(36),name=nm||('保存'+(L.length+1));L.push({id,name,at:svNow(),d});svPut(t,L);svSetCur(t,id);track('save_slot',{tool:t,n:L.length});svRedraw(t,'「'+name+'」として保存しました。');return}
+    const id='s'+Date.now().toString(36),name=nm||('保存'+(L.length+1));L.push({id,name,at:svNow(),d});svPut(t,L);svSetCur(t,id);track('save_slot',{tool:t,n:L.length});svRedraw(t,'「'+name+'」として保存しました。このページのこの欄と、わが家のまとめから、いつでも呼び出せます。');return}
   if(a==='svover'){const d=svSnap(t),s=L.find(x=>x.id===b.dataset.id);if(!d||!s)return;s.d=d;s.at=svNow();if(nm)s.name=nm;svPut(t,L);svRedraw(t,'「'+s.name+'」を今の入力で上書きしました。');return}
   if(a==='svdel'){const s=L.find(x=>x.id===b.dataset.id);if(!s)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='削除する';b.classList.add('arm');return}
     svPut(t,L.filter(x=>x!==s));if(svCur(t)===s.id)svSetCur(t,'');svRedraw(t,'「'+s.name+'」を削除しました。');return}
@@ -55,3 +55,25 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-svopen]');
 
 if(typeof MutationObserver==='function'){const v=document.getElementById('view');if(v)new MutationObserver(svInject).observe(v,{childList:true,subtree:true})}
 svInject();
+
+/* ---------- 結果のすぐ近くの「保存」ボタン ----------
+   結果を見ている人が「保存はどこ？」と迷わないように、結果の上に置く。
+   押すと小さなメニュー：名前を付けて保存（上の保存の帯を開く）／わが家のまとめを見る（PDFにもできる）。
+   入力は自動でこの端末に残ることも、ここで伝える */
+function resSaveBtn(){const t=window.PAGE||route();if(window.__shared||!(t==='lifeplan'||svReg()[t]))return '';return `<button type="button" class="btn small" data-act="ressave" aria-expanded="false">保存</button>`}
+function resSaveMenu(t){
+  return `<div class="savemenu" role="dialog" aria-label="保存"><p class="unit">入力は自動でこの端末に残ります。閉じても、次に開けば続きから使えます。</p>
+   <button type="button" class="btn small primary" data-act="ressavename">名前を付けて保存（いくつでも）</button>
+   ${t==='lifeplan'?'<button type="button" class="btn small" data-act="pdf">PDFで保存</button><button type="button" class="btn small" data-act="xlsx">Excelで保存</button>':''}
+   <a class="btn small ghost" href="#matome">わが家のまとめを見る（PDFにもできます）</a></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="ressave"],[data-act="ressavename"]');
+  if(!b){if(!e.target.closest('.savemenu')){document.querySelectorAll('.savemenu').forEach(m=>m.remove());document.querySelectorAll('[data-act="ressave"]').forEach(x=>x.setAttribute('aria-expanded','false'))}return}
+  const t=window.PAGE||route();
+  if(b.dataset.act==='ressave'){const open=b.getAttribute('aria-expanded')==='true';document.querySelectorAll('.savemenu').forEach(m=>m.remove());
+    if(!open){b.insertAdjacentHTML('afterend',resSaveMenu(t));b.setAttribute('aria-expanded','true');track('res_save_menu',{tool:t})}else b.setAttribute('aria-expanded','false');return}
+  document.querySelectorAll('.savemenu').forEach(m=>m.remove());
+  if(t==='lifeplan'){const d=document.querySelector('.lpsaves');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});const i=document.getElementById('lpsname');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(err){}},350)}return}
+  SVOPEN=true;svRedraw(t,'名前を入れて「今の入力を保存」を押してください。保存したものは、ここからいつでも呼び出せます。');const bar=document.querySelector('.svbar');if(bar){bar.scrollIntoView({behavior:'smooth',block:'start'});const i=document.getElementById('sv_name');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(err){}},350)}
+});

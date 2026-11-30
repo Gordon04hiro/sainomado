@@ -232,6 +232,13 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('お知らせの1件ごとに「Xに投稿」',d.querySelectorAll('[data-act="newsx"]').length>=3);
    click(w,'[data-act="newsx"][data-i="0"]');await wait(20);const q=new URL(u),t=q.searchParams.get('text')||'',W=[...t].reduce((a,c)=>a+(/[\u0000-\u10FF]/.test(c)?1:2),0);
    check('押すと、お知らせの文章とリンク入りでXの投稿画面を開く（文字数に収まる）',q.host==='x.com'&&/^【お知らせ】/.test(t)&&/news\.html$/.test(q.searchParams.get('url')||'')&&W+24<=280,W);w.close();}
+  {const w=await open('loan.html'),d=w.document;
+   check('結果のすぐ上に「保存」ボタン',!!d.querySelector('#gresult [data-act="ressave"]'));
+   click(w,'#gresult [data-act="ressave"]');await wait(30);
+   check('押すと「自動で残る」説明と「名前を付けて保存」「わが家のまとめ」のメニュー',/自動でこの端末に残ります/.test(d.querySelector('.savemenu')?.textContent||'')&&!!d.querySelector('[data-act="ressavename"]')&&!!d.querySelector('.savemenu a[href$="matome.html"],.savemenu a[href="#matome"]'));
+   click(w,'[data-act="ressavename"]');await wait(50);
+   check('「名前を付けて保存」で、上の保存の欄が開く',!!d.getElementById('sv_name')&&!d.querySelector('.savemenu'));w.close();
+   const w2=await open('lifeplan.html'),d2=w2.document;check('ライフプラン診断の結果にも「保存」ボタン',!!d2.querySelector('#result [data-act="ressave"]'));w2.close();}
   console.log('\n■ 入口ツールの計算');
   {const w=await open('rent2buy.html');check('家賃9万円で買える家が2,417万円',(T(w.document,'.panel .kv b')[0]||'').startsWith('2,417'),T(w.document,'.panel .kv b')[0]);w.close();}
   {const w=await open('prepay.html');const b=T(w.document,'.panel .kv b');const s=parseFloat(b[0].replace(/,/g,'')),l=parseFloat(b[3].replace(/,/g,''));
