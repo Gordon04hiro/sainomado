@@ -11,7 +11,7 @@ function mtNudge(){
   document.querySelectorAll('.mtlink').forEach(a=>{a.hidden=c<1;const b=a.querySelector('.mtn');if(b)b.textContent=c});
   document.querySelectorAll('.mtcnt').forEach(x=>x.textContent=c?'（'+c+'つのツールの結果）':'');
   const old=document.getElementById('mtnudge');
-  if(r==='matome'||c<2||c<=mtNudgeShown()){if(old)old.remove();return}
+  if(r==='matome'||r==='quest'||c<2||c<=mtNudgeShown()){if(old)old.remove();return}
   if(old){old.querySelector('b').textContent=c+'つのツールの結果';return}
   const d=document.createElement('div');d.id='mtnudge';d.className='mtnudge noprint';d.setAttribute('role','status');
   d.innerHTML=`<div><p><b>${c}つのツールの結果</b>を、わが家のまとめで1枚に並べられます。印刷・PDFにして、家族や相談先と共有できます。</p>

@@ -188,10 +188,11 @@ function qFrame(){QR.T++;const cv=document.getElementById('qcv');if(!cv){QR.raf=
  if(QR.scene==='battle'&&QR.boss)qBossHud(x);
  QR.pops=(QR.pops||[]).filter(p=>p.t<46);QR.pops.forEach(p=>{p.t++;x.font='bold 11px monospace';x.fillStyle=QP.k;x.fillText(p.txt,p.x+1,p.y-p.t/3+1);x.fillStyle=p.c;x.fillText(p.txt,p.x,p.y-p.t/3)});
  x.restore();
+ if(QR.banner){const b=QR.banner;b.t++;const w=120,y=Math.min(56,-20+b.t*4);x.fillStyle='rgba(16,14,30,.88)';x.fillRect(20,y,w,22);x.strokeStyle=QP.y;x.strokeRect(20.5,y+.5,w-1,21);x.fillStyle=QP.y;x.font='10px "DotGothic16",monospace';x.textAlign='center';x.fillText(b.txt,80,y+15);x.textAlign='left'}
  if(QR.wipe>0){const k=QR.wipe/14;x.fillStyle='#000';x.fillRect(0,0,160,72*k);x.fillRect(0,144-72*k,160,72*k);QR.wipe--}
  QR.raf=requestAnimationFrame(qFrame)}
-function qBossHud(x){const B=QR.boss;x.fillStyle='rgba(16,14,30,.85)';x.fillRect(4,4,78,19);x.strokeStyle='#fff';x.strokeRect(4.5,4.5,77,18);x.fillStyle='#fff';x.font='8px monospace';x.fillText(B.name,8,12);
- x.fillStyle='#3a3a4a';x.fillRect(8,15,70,4);const r=Math.max(0,B.hp/B.max);x.fillStyle=r<.3?'#e0483e':r<.6?'#f2c14e':'#5ed17a';x.fillRect(8,15,Math.round(70*r),4)}
+function qBossHud(x){const B=QR.boss,y=118;x.fillStyle='rgba(16,14,30,.85)';x.fillRect(84,y,72,20);x.strokeStyle='#fff';x.strokeRect(84.5,y+.5,71,19);x.fillStyle='#fff';x.font='8px "DotGothic16",monospace';x.fillText(B.name,88,y+9);
+ x.fillStyle='#3a3a4a';x.fillRect(88,y+12,64,4);const r=Math.max(0,B.hp/B.max);x.fillStyle=r<.3?'#e0483e':r<.6?'#f2c14e':'#5ed17a';x.fillRect(88,y+12,Math.round(64*r),4)}
 function qPop(txt,c,xx,yy){if(qRM())return;(QR.pops=QR.pops||[]).push({txt,c:c||'#fff',x:xx||110,y:yy||40,t:0})}
 function qScene(s,actors){if(s!==QR.scene&&!qRM())QR.wipe=14;QR.scene=s;QR.actors=actors||[];qMusic(QSCN_MUS[s])}
 const SAI_A={s:'sai',x:36,y:30,sc:4,bob:1};
@@ -696,15 +697,50 @@ async function qCh4Shacho(){
  await qSay(['出口も 考えておこう。','社長を 退任したら？ 会社を つがせたら？\nその 家は 会社の もの。','個人で 買い取るなら、時価で。\n安く 買えば、差額が 給与や 贈与に なる。','税理士さんと、10年先・20年先の 形まで\n話しておこう。']);
 }
 
+/* ---- ターン制のボス戦。問題に正しく答えると攻撃。しらべる（重説を読んだ人は多め）・どうぐ（保存したツール）・宅建士（1回）・持ちかえる（2回）も使える */
+const QTOOLFX={lifeplan:'みらいの 家計が 見えている。この 契約で 家計が どうなるか、もう わかってる！',loan:'返せる 額が わかっている。ローン特約の 金額と 期限を つきあわせた！',rent2buy:'今の 家賃と くらべた 返済額が 手元に ある。あせらない！',vs:'買う 理由が はっきりしている。「今週だけ」に ゆれない！',souba:'相場を 知っている。「お買い得」の 言葉に まどわされない！',chizu:'ハザードの 地図を 重説の 水害の 欄と 見くらべた！',chukai:'仲介手数料の 上限を 知っている。上のせの 請求を 見ぬいた！',chuko:'チェックシートで 見た 箇所を、付帯設備表と 照らしあわせた！',sell:'いまの 家の 売り先が 見えている。売り先行か 買い先行か、迷わない！',kasu:'貸す・売るの 数字が 手元に ある。いまの 家の 出口が 見えている！',zoyo:'贈与の 非課税と 申告の 期限を 知っている！',koujo:'ローン控除が 何年で いくら もどるか わかっている！',prepay:'くりあげ返済の 効きめを 知っている。無理な 借り方を しない！',furusato:'税金の 流れが わかっている。控除との 重なりも 見ぬいた！',hoshou:'団信で 保障が どう かわるか わかっている！',iryou:'もしもの 備えが ある。返せなく なる 心配が へった！',akiya:'実家の ゆくえも 考えてある。将来の 住みかえに 強い！',souzoku:'家族の 財産の 話が できている。名義の ことで あわてない！'};
+async function qBattle(Qs){
+ const B=QR.boss,dmg=Math.ceil(100/Qs.length),queue=Qs.slice();
+ let look=Q.juusetsu?Qs.length+1:1,tak=1,hold=2,boost=0,win=0,pi=0;const used={};
+ const PRES=['ボスの こうげき！\n「今日 ハンコを おせば、10万円 値引きしますよ」','ボスの こうげき！\n「ほかにも 検討中の 方が いましてね……」','ボスの こうげき！\n「この 条件は、今週 だけです」'];
+ const press=async()=>{qHP(-4);qPop('-4','#e0484d',34,88);await qSay([PRES[pi++%PRES.length],'（HPが 4 へった）'])};
+ const hitBoss=d=>{B.hp=queue.length>1?Math.max(1,B.hp-d):0;QR.bhit=24;qPop('-'+d,'#ffd25e',108,56);qBeep('hit')};
+ while(queue.length&&Q.hp>0){
+  const [q,o,z,hint]=queue[0],right=o.find(x=>x[1])[0];
+  await qSay([q]);let res='';
+  while(!res&&Q.hp>0){
+   const c=await qAsk('どうする？',[['こたえる','ans'],[`しらべる（のこり ${look}）`,'look'],['どうぐ','tool'],[tak?'宅建士を よぶ（1回）':'宅建士は 来られない','call'],[`持ちかえる（のこり ${hold}）`,'hold']],'');
+   if(c==='ans'){const a=await qAsk(q,o.map(([t,v],i)=>[t,v?'o':'x'+i]),'one');res=a==='o'?'ok':'ng'}
+   else if(c==='look'){if(look<=0){await qSay(['もう 書類を 見かえす 時間が ない……'])}else{look--;await qSay(['重要事項説明書を しらべた。',hint.replace(/^（|）$/g,'')]);if(!Q.juusetsu)await press()}}
+   else if(c==='tool'){const have=QITEM.filter(t=>qHave(t[0])&&!used[t[0]]);
+    if(!QITEM.some(t=>qHave(t[0]))){await qSay(used._e?['どうぐぶくろは やっぱり からっぽだ……']:['どうぐぶくろは からっぽだ！','ボス「まるごしで 契約に 来たのか？ ふっふっふ」','（サイのまどの ツールで 結果を 保存すると、\nここで「どうぐ」として 使えるよ）']);used._e=1}
+    else if(!have.length){await qSay(['もう 使える どうぐが ない……'])}
+    else{const k=await qAsk('どの どうぐを 使う？',[...have.slice(0,7).map(t=>[t[1],t[0]]),['やめる','']],'');
+     if(k){used[k]=1;boost=1;Q.hp=Math.min(100,Q.hp+10);qSave();qHud();qPop('+10','#5ed17a',34,88);qBeep('zukan');
+      await qSay([`${qItemName(k)}を つかった！`,QTOOLFX[k]||`${qToolName(k)}の 結果を 見なおして、おちついた。`,'HPが 10 かいふく。つぎの こたえが 強くなる！'])}}}
+   else if(c==='call'){if(!tak){await qSay(['宅建士は ほかの 契約に 立ち会っている……'])}else{tak=0;const act=QR.actors.slice();QR.actors=[...act,{s:'takken',x:2,y:60,sc:3,enter:-40}];
+     await qSay(['なかまの 宅建士が かけつけた！',`宅建士「その 条項は、\n『${right}』という ことです」`]);QR.actors=act;res='tak'}}
+   else if(c==='hold'){if(hold<=0){await qSay(['もう 持ちかえれない。ここで 決めよう。'])}else{hold--;queue.push(queue.shift());B.hp=Math.min(B.max,B.hp+6);
+     await qSay(['いったん 持ちかえって、家で 読みなおす ことにした。','ボスは すこし 回復した。','（その場で 決めずに 持ちかえるのは、\nほんものの 契約でも だいじな わざだよ）']);res='hold'}}
+  }
+  if(res==='ok'){const d=Math.round(dmg*(boost?1.5:1));boost=0;win++;hitBoss(d);queue.shift();await qSay([d>dmg?'かいしんの いちげき！':'こうかは ばつぐんだ！',qZ(z)])}
+  else if(res==='tak'){hitBoss(Math.round(dmg*.6));queue.shift();await qSay(['宅建士の ことばで、ボスに ダメージ！',qZ(z)])}
+  else if(res==='ng'){qHP(-12);qPop('-12','#e0484d',34,88);queue.shift();await qSay(['……ちがった！ ボスの はんげき！\nHPが 12 へった。',`正しくは「${right}」。`,qZ(z)])}
+  if(res&&B.hp<=50&&B.hp>0&&!B.ph){B.ph=1;QR.shake=14;await qSay(['ボスの ようすが かわった！','ボス「ぐぬぬ……では、もっと 小さな 字で\n書いてやる！」'])}
+ }
+ if(Q.hp<=0){await qSay(['めのまえが まっくらに なった……'])}
+ else if(B.hp<=0){qFlash();QR.bdead=1;await qWait(700);qBeep('win');await qSay(['「みっつの きげん」を たおした！'])}
+ else await qSay(['ボス「きょうは この へんに しておいて やる……」','ボスは にげていった。（たおしきれなかった）'])
+ QR.boss=null;return win}
+
 /* ---- 5章 契約の城 */
 async function qCh5(){
  qScene('castle',[{s:'sai',x:4,y:96,sc:2,bob:1}]);
  await qSay(['しょう5：けいやくの しろ','この しろには、ボスが いるらしい。']);
  const j=await qAsk('サイさん「重要事項説明書、\n契約の 数日前に 写しを もらった？」',[['もらって、読んで、質問した','yes'],['当日 はじめて 見る','no']],'one');Q.juusetsu=j==='yes';
- await qSay([Q.juusetsu?'えらい！ ボスの 弱点が 見えた。（ヒントつきで たたかえる）':'……当日に 読み切るのは むずかしいよ。\nヒントなしで たたかうことに なる。',qZ('juusetsu')]);
- qFlash();qScene('battle',[{s:'boss',x:94,y:18,sc:4},{s:'hero',x:26,y:82,sc:4}]);
- await qSay(['「みっつの きげん」が あらわれた！','ボス「ふっふっふ……契約書の 小さな 字を\n読まない やつは、みんな 食べて やる」']);
- const H=Q.juusetsu;let win=0;
+ await qSay([Q.juusetsu?'えらい！ ボスの 弱点が 見えた。\n（たたかいで「しらべる」が 何回も 使える）':'……当日に 読み切るのは むずかしいよ。\n（たたかいで「しらべる」は 1回だけ。\nしらべている あいだに、ボスに せかされる）',qZ('juusetsu')]);
+ qFlash();qScene('battle',[{s:'boss',x:94,y:18,sc:4,enter:70},{s:'hero',x:26,y:82,sc:4}]);QR.boss={name:'みっつの きげん',hp:100,max:100};QR.bdead=0;
+ await qSay(['「みっつの きげん」が あらわれた！','ボス「ふっふっふ……契約書の 小さな 字を\n読まない やつは、みんな 食べて やる」','（たたかいかた：「こたえる」で 攻撃。わからなければ\n「しらべる」「どうぐ」「宅建士を よぶ」「持ちかえる」も 使えるよ）']);
  const q3=qNB()?['ボス「住んでから 雨もり？ もう おそい！」',[['新築の 雨もりは、引き渡しから 10年 責任を 問える',true],['なにも できない',false]],'futekigo','（ヒント：新築は、構造と 雨もりは 10年と 法律で 決まっている）']
   :['ボス「住んでから 不具合？ もう おそい！」',[['中古だから なにも できない',false],['通知期間の 中なら 売主に 責任を 問える。だから 期間を 確かめる',true]],'futekigo','（ヒント：契約不適合責任の 通知期間。個人の 売主だと 短い ことが 多い）'];
  const Qs=[
@@ -716,10 +752,9 @@ async function qCh5(){
   shacho:['ボス「社宅の 家賃は、てきとうに 決めて いいぞ！」',[['賃貸料相当額の 計算で 決め、社宅規程に 書く',true],['てきとうで いい',false]],'shataku','（ヒント：国税庁の 計算式）'],
   newman:['ボス「完成前でも、もう 解約は できないぞ！」',[['手付を 放棄すれば、相手が 着手するまで 解約できる（が 原則）',true],['ぜったい できない',false]],'tetsuke','（ヒント：手付解除の 期限）']}[Q.type];
  if(extra)Qs.push(extra);
- for(const [q,o,z,hint] of Qs){await qSay([q,H?hint:'']);const a=await qAsk('どうする？',o.map(([t,v],i)=>[t,v?'o':'x'+i]),'one');
-  if(a==='o'){win++;QR.shake=10;await qSay(['こうかは ばつぐんだ！',qZ(z)])}else{qHP(-12);await qSay(['……ちがった！ HPが 12 へった。',`正しくは「${o.find(x=>x[1])[0]}」。`,qZ(z)])}}
+ const win=await qBattle(Qs);
  Q.boss=win;qSave();
- await qSay([win===Qs.length?'ボスを たおした！':'ボスは 去っていった……','サイさん「この 期限は、手帳と スマホの\n両方に 書いておこう。契約で いちばん だいじな 日付だよ」',['chumon','oya','heiyou'].includes(Q.type)?'（注文住宅は、土地の 売買契約と 建物の 工事請負契約の\nふたつ。工事の 契約は、図面と 見積もりが\nかたまってから 結ぼう）':'']);
+ qScene('castle',[{s:'sai',x:20,y:96,sc:2,bob:1},{s:'hero',x:44,y:90,sc:3}]);await qSay(['サイさん「この 期限は、手帳と スマホの\n両方に 書いておこう。契約で いちばん だいじな 日付だよ」',['chumon','oya','heiyou'].includes(Q.type)?'（注文住宅は、土地の 売買契約と 建物の 工事請負契約の\nふたつ。工事の 契約は、図面と 見積もりが\nかたまってから 結ぼう）':'']);
 }
 
 /* ---- 6章 引き渡し */
@@ -857,13 +892,23 @@ function qZukan(){const el=document.getElementById('qzukan');if(!el)return;el.hi
 
 const QCH=[qCh1,qCh2,qCh3,qCh4,qCh5,qCh6,qCh7];
 const QCHN=['かぞくかいぎの むら','よさんの とりで','物件・土地の もり（親の土地なら やしき）','ルートごとの 章（ハウスメーカーえらび・中古の ラビリンス・社宅の 塔 など）','けいやくの しろ','ひきわたしの みなと','20年後の みらい'];
+/* 章クリアの演出。広告を入れる場合は、AdSense のゲーム広告が承認されたあと qBreak の中で呼ぶ（いまは何もしない） */
+const qLv=()=>1+Math.floor(Object.keys(Q.zukan).length/3);
+async function qClear(i,got){const T=qT(),nm=['かぞくかいぎの むら','よさんの とりで',T.c3,T.c4,'けいやくの しろ','ひきわたしの みなと'][i]||'';
+ const lv=qLv(),lv0=1+Math.floor((Object.keys(Q.zukan).length-got)/3);
+ QR.banner={txt:'しょう '+(i+1)+' クリア！',t:0};qBeep('win');
+ await qSay([`しょう${i+1}「${nm}」を クリアした！`,got>0?`この 章で 見ぬいた こと：${got}こ`:'この 章では、新しく 見ぬいた ことは なかった。',lv>lv0?`家づくりの かいぞうどが あがった！\nLv ${lv0} → Lv ${lv}`:`家づくりの かいぞうど：Lv ${lv}`]);
+ QR.banner=null;await qBreak(i)}
+/* 章と章のあいだの「区切り」。AdSense のゲーム広告（Ad Placement API の adBreak）を使うときは、ここで2章に1回まで呼ぶ。
+   承認前・審査中は何もしない（広告をゲームの一部に見せない・わざと待たせない） */
+function qBreak(i){return Promise.resolve()}
 async function qRun(){
  qHud();
  if(!Q.type&&Q.back){Q.back='';qSave();qScene('field',[SAI_A]);await qSay(['おかえり！ どうぐは 手に入ったかな？']);await qPrologue()}
  else if(!Q.type){qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（1ルート 15〜20分・全9ルート）']);const st=await qAsk('',[['はじめる','s'],['章を えらんで はじめる','j']],'one');if(st==='j'){qJumpPanel();await qSay(['画面の 下で、ルートと 章を えらんでね。']);return}await qPrologue()}
  else if(Q.ch>0||Q.back){qScene('field',[SAI_A]);const back=Q.back;Q.back='';qSave();
   await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。',back&&qHave(back)?`${qItemName(back)}、たしかに 受けとった！`:'']);if(back==='lifeplan'&&qLife()){await qScan()}}
- while(Q.ch<QCH.length){try{localStorage.setItem(QKEY+'-snap',JSON.stringify(Q))}catch(e){}await qWalk(Q.ch+1);document.getElementById('qst').textContent=`しょう ${Q.ch+1}/7`;await QCH[Q.ch]();Q.ch++;qSave();await qRescue()}
+ while(Q.ch<QCH.length){try{localStorage.setItem(QKEY+'-snap',JSON.stringify(Q))}catch(e){}await qWalk(Q.ch+1);document.getElementById('qst').textContent=`しょう ${Q.ch+1}/7`;const z0=Object.keys(Q.zukan).length;await QCH[Q.ch]();Q.ch++;qSave();await qRescue();if(Q.ch<QCH.length)await qClear(Q.ch-1,Object.keys(Q.zukan).length-z0)}
  await qEnding();
 }
 
