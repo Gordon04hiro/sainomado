@@ -50,11 +50,42 @@ const QZ={
  hatazao:['旗竿地','細い通路で道路につながる土地。安いが、車の出し入れや日当たり・建て替えに注意'],
  fuzoku:['付帯設備表・物件状況報告書','中古の引き渡しで残る設備や不具合を書いた書類。現地と照らし合わせる'],
  tenkin:['転勤したら 貸す？売る？','住宅ローンの家を貸すときは金融機関に相談。手残りと、売って返し切れるかで判断'],
+ hmtype:['住宅会社の種類','大手ハウスメーカー・地元工務店・ローコスト・設計事務所。価格・自由度・保証のバランスがちがう'],
+ tsubo:['坪単価のわな','坪単価に含む範囲や、延床面積か施工面積かは会社ごとにちがう。同じ条件の総額で比べる'],
+ model:['モデルハウスの正体','オプション山盛りの見本。標準仕様の家を見せてもらう'],
+ kessan:['「今月中なら値引き」','決算前の値引きは本当にあることも。でも急がされた契約は、変更費用で取り返されがち'],
+ moushikomi:['申込金・仮契約','プラン作成の申込金は、返金されるかどうかを書面で確かめる'],
+ kiroku:['打ち合わせの記録','言った・言わないを防ぐため、決めたことは毎回書面で残す。担当者がかわっても困らない'],
+ hoshou30:['「長期保証」の条件','品確法の10年をこえる保証は、有償の点検・修繕を受けることが延長の条件になっていることが多い'],
+ uriken:['売建（建築条件付き土地）','土地の契約から一定期間（3か月ほどが多い）内に指定の会社と工事の契約をする条件。まとまらなければ白紙が原則'],
+ aota:['未完成の物件','完成前は図面と仕様書で判断する。完成後の立ち会いで、図面どおりか確かめる'],
+ kokuchi:['告知事項（人の死）','売買では、自然死などは原則として告知不要。事件・自殺などは、時期にかかわらず告知が原則（国のガイドライン）'],
+ katamuki:['床の傾き','3/1000未満なら構造の問題の可能性は低く、6/1000以上なら可能性が高いという目安がある'],
+ ekkyou:['越境と境界','となりの屋根・塀・木の枝が出ていないか。境界標があるか。売買の前に確かめて書面に'],
+ kensazumi:['検査済証','建てたときの完了検査に合格した証明。ないと増築や、ローン・売却で苦労することがある'],
+ taishin:['新耐震と住宅ローン控除','中古は1982年以降に建てた家なら控除の対象。それより前は耐震基準適合証明などが必要'],
+ kashiho:['既存住宅売買瑕疵保険','中古の引き渡し後に見つかった構造や雨もりの不具合を、保険で補修できるしくみ'],
+ kaitori:['買取再販','不動産会社が買ってリフォームして売る中古。売主が業者なので、契約不適合責任は2年以上が原則'],
+ kiyaku:['管理規約','ペット・リフォーム（床材の遮音）・民泊など、マンションの決まり。買う前に読む'],
+ jikkou:['実行時金利','住宅ローンの金利は、借りる時点（引き渡し時）の金利。新築マンションは完成まで1〜2年あくことも'],
+ heiyou:['賃貸併用住宅と住宅ローン','自宅部分が50%以上なら住宅ローンが使える銀行が多い。控除は自宅部分だけ'],
+ sublease:['サブリース（一括借り上げ）','「家賃保証」でも、家賃は見直されることがあり、こちらから解約しにくい契約もある'],
+ juyou:['賃貸の需要','駅からの距離・単身か家族か・近くの大学や工場。将来もその需要が続くかを見る'],
+ shotoku:['不動産所得の確定申告','家賃収入から経費を引いた所得は、毎年の確定申告が必要'],
+ shataku:['役員社宅と賃貸料相当額','会社の家を役員に貸すとき、国税庁の計算式の額（賃貸料相当額）以上を払わないと、差額が給与になる'],
+ gouka:['豪華社宅','床面積240㎡をこえる、プールがあるなどの社宅は、計算式ではなく時価の家賃が基準になる'],
+ shachoshinsa:['社長の住宅ローン審査','会社の決算書（3期分が多い）や役員報酬、会社の借入まで見られる'],
+ anbun:['自宅兼事務所の按分','事務所に使う部分の面積などで、経費にできる分と、ローン控除の対象を分ける'],
+ shiyou:['使用貸借','親の土地をただで借りる。贈与税はかからないが、相続のときは親の財産として評価される'],
+ tanpo:['土地の担保提供','親の土地に建てても、銀行は土地にも抵当権をつけることが多い。親の承諾（実印・印鑑証明）が必要'],
+ meigi:['登記の名義','祖父母の名義のままだと、まず相続登記と遺産分割が必要。相続登記は3年以内の義務'],
+ oyakobaibai:['親子間の売買','相場より安すぎると差額が贈与とみなされる。価格の根拠を残す'],
+ kaitai:['古家の解体','アスベストの事前調査が原則必要。解体後1か月以内に建物の滅失登記'],
+ nisetai:['二世帯住宅と相続','親と同居していた子が土地を相続すると、小規模宅地等の特例で評価が最大80%下がることがある'],
+ ninchi:['親の判断能力','親が認知症になると、土地の貸し借りや担保提供の契約ができなくなる。元気なうちに'],
  deguchi:['出口（売れるか・貸せるか）','こだわりの強い家ほど、次の買い手が限られる。土地の価値と立地が支えになる']
 };
 const QZN=Object.keys(QZ).length;
-const QZBASE=['yuusen','kaesu','shinsa','jizen','hendo','zouyo','sokketsu','hazard','yoru','juusetsu','tetsuke','loantoku','futekigo','shokei','koujo','shuzen','tenkin','deguchi'];
-const QZTYPE={chumon:['setsudo','setback','youto','shindou','infra','jiban','isshiki','futai','option','shiharai','tsunagi','seshu'],tateuri:['youheki','hatazao','naiken','seshu'],chuko:['setsudo','kyutaishin','fuzoku'],mansion:['houkoku','kyutaishin','fuzoku']};
 
 /* ---- ほかのツールの保存結果を読む（読むだけ・送信しない） */
 function qTool(k){const def=GDEF[k];if(!def)return null;const v=mtLoad('sainomado-'+k+'-v1');if(!v||v.example)return null;
@@ -134,8 +165,8 @@ const QBG={
   N.forEach(([a,b],i)=>{x.fillStyle=i<Q.ch?QP.g:i===N.length-1?QP.y:QP.w;x.fillRect(a-4,b-4,9,9);x.fillStyle=QP.k;x.fillRect(a-2,b-2,5,5)});
   qSpr(x,QS.tree,8,8,2);qSpr(x,QS.tree,70,10,1);qSpr(x,QS.tree,120,120,2);qSpr(x,QS.house,138,4,1)},
  lots(x){qSky(x,'#2c5a8c','#9ad1ff');qGround(x,70,'#5c8a4a');[[8,'a'],[58,'b'],[108,'c']].forEach(([lx,k],i)=>{x.fillStyle=k==='c'&&Q.found.c?'#6a9ac8':'#c9a978';x.fillRect(lx,86,44,30);x.strokeStyle=QP.k;x.strokeRect(lx+.5,86.5,43,29);
-   if(Q.type==='mansion'){x.fillStyle=k==='b'?'#8a8296':'#e8e2d6';x.fillRect(lx+8,k==='c'?54:44,28,k==='c'?32:42);x.fillStyle=k==='b'&&Q.found.b?QP.r:'#7ec8ff';for(let r=0;r<(k==='c'?3:4);r++)for(let cc=0;cc<3;cc++)x.fillRect(lx+11+cc*9,(k==='c'?58:48)+r*9,5,4)}
-   else if(Q.type!=='chumon'){qSpr(x,QS.house,lx+6,56,2);if(k==='b'&&Q.type==='tateuri'){x.fillStyle='#8a8a8a';x.fillRect(lx,80,44,6)}}
+   if(qIsMan()){x.fillStyle=k==='b'?'#8a8296':'#e8e2d6';x.fillRect(lx+8,k==='c'?54:44,28,k==='c'?32:42);x.fillStyle=k==='b'&&Q.found.b?QP.r:'#7ec8ff';for(let r=0;r<(k==='c'?3:4);r++)for(let cc=0;cc<3;cc++)x.fillRect(lx+11+cc*9,(k==='c'?58:48)+r*9,5,4)}
+   else if(!qLand()){qSpr(x,QS.house,lx+6,56,2);if(k==='b'&&Q.type==='tateuri'){x.fillStyle='#8a8a8a';x.fillRect(lx,80,44,6)}}
    x.fillStyle=QP.k;x.font='10px monospace';x.fillText('ABC'[i],lx+19,82);if(k==='b'&&Q.found.b){x.fillStyle=QP.r;x.fillRect(lx+4,120,36,3)}});x.fillStyle='#8a8a8a';x.fillRect(0,118,160,8);x.fillStyle=QP.w;for(let i=0;i<160;i+=14)x.fillRect(i,121,7,1)},
  office(x){x.fillStyle='#dfe7ee';x.fillRect(0,0,160,144);x.fillStyle='#b9c6d2';x.fillRect(0,96,160,48);x.fillStyle=QP.w;x.fillRect(84,20,62,74);x.strokeStyle=QP.k;x.strokeRect(84.5,20.5,61,73);x.fillStyle=QP.k;x.font='8px monospace';x.fillText('みつもり',96,32);
   for(let j=40;j<88;j+=8){x.fillStyle='#c7c1d6';x.fillRect(90,j,34,2);x.fillRect(128,j,12,2)}x.fillStyle=QP.r;x.fillRect(90,80,50,2)},
@@ -181,43 +212,77 @@ const qWait=ms=>new Promise(r=>setTimeout(r,ms));
 function qGo(tool){Q.back=tool;qSave();track('quest_tool',{tool});location.href=pageURL(tool)}
 
 /* ===== シナリオ ===== */
-/* 買い方ごとの設定。章の名前・候補・諸費用・毎月かかるお金を、ここで買い方に合わせて切り替える */
+/* ルート（買い方）ごとの設定。章の名前・候補・諸費用・毎月かかるお金・見つかる図鑑を、ここで切り替える */
 const QT={
- chumon:{n:'ちゅうもん住宅（土地から）',s:'注文住宅',c3:'とちの もり',c4:'けんちくがいしゃの むら',unit:'土地',cost:8,hold:2.5,new:1,
+ chumon:{n:'ちゅうもん住宅（土地を 買って）',s:'注文住宅',c3:'とちの もり',c4:'ハウスメーカーえらびの むら',unit:'土地',cost:8,hold:2.5,new:1,land:1,
   lots:{a:['A：駅ちかの きれいな 四角い 土地','相場どおりの 値段。そのぶん 建物に 回せる お金は へる'],b:['B：相場より 3割 安い 土地','広さも ほどほど。なのに 安い……'],c:['C：郊外の 広くて 安い 土地','庭も 駐車場も ゆったり。近くに 川が ある']}},
+ oya:{n:'ちゅうもん住宅（親・祖父母の 土地に）',s:'親の土地の注文住宅',c3:'おやの とちの やしき',c4:'ハウスメーカーえらびの むら',unit:'土地',cost:6,hold:2.5,new:1,land:1},
  tateuri:{n:'たてうり住宅',s:'建売住宅',c3:'ぶんじょうちの もり',c4:'かんせいぶっけんの まち',unit:'物件',cost:6,hold:2.5,new:1,
   lots:{a:['A：駅ちかの 3区画だけの 分譲','完成ずみ。値段は 相場どおりで 高め'],b:['B：相場より 3割 安い 建売','道から 奥まった 土地。うしろは 古い 石垣……'],c:['C：郊外の 大きな 分譲地の 建売','同じ形の 家が 40棟。公園つき。近くに 川']}},
- chuko:{n:'ちゅうこ一戸建て',s:'中古一戸建て',c3:'ちゅうこの もり',c4:'いんすぺくしょんの やかた',unit:'物件',cost:8,hold:3,new:0,
+ uriken:{n:'うりけん（建築条件つき 土地）',s:'売建',c3:'じょうけんつき とちの もり',c4:'3か月の しれん',unit:'土地',cost:7,hold:2.5,new:1,land:1,
+  lots:{a:['A：駅ちか・建築条件つきの 土地','指定の 工務店で 建てる 条件。土地の 値段は 相場なみ'],b:['B：相場より 3割 安い 条件つき 土地','「条件は はずせません」と 書いてある……'],c:['C：郊外の 大きな 分譲地の 条件つき 土地','区画は 広め。近くに 川']}},
+ chuko:{n:'ちゅうこ一戸建て（＋リフォーム）',s:'中古一戸建て',c3:'ちゅうこの もり',c4:'ちゅうこの ラビリンス',unit:'物件',cost:8,hold:3,new:0,
   lots:{a:['A：築15年・駅ちかの 一戸建て','手入れが いい。値段は 相場どおり'],b:['B：築45年・相場の 半分の 一戸建て','広い！ 安い！ でも 古い……'],c:['C：築20年・郊外の 広い 一戸建て','庭つきで ゆったり。近くに 川']}},
- mansion:{n:'マンション',s:'マンション',c3:'マンションの もり',c4:'かんりの とう',unit:'部屋',cost:7,hold:4.5,new:0,
-  lots:{a:['A：駅ちか・築12年の 中古マンション','管理が ていねいと 評判'],b:['B：築45年・相場の 半分の 中古マンション','リフォームずみで ピカピカ。なのに 安い……'],c:['C：郊外の 新築マンション','広くて 新しい。1階の 部屋。近くに 川']}}
+ newman:{n:'しんちく マンション',s:'新築マンション',c3:'モデルルームの もり',c4:'かんせいまちの とう',unit:'部屋',cost:5,hold:4,new:1,man:1,
+  lots:{a:['A：駅ちか・タワーの 中層階','人気の 物件。抽選に なりそう'],b:['B：相場より 安い 郊外の 新築','駅から バスで 20分。修繕積立金が やけに 安い……'],c:['C：川ぞいの 新築。1階の 専用庭つき','広くて 明るい。電気の 設備は 地下']}},
+ usedman:{n:'ちゅうこ マンション（＋リノベ）',s:'中古マンション',c3:'マンションの もり',c4:'かんりの とう',unit:'部屋',cost:7,hold:4.5,new:0,man:1,
+  lots:{a:['A：駅ちか・築12年の 中古マンション','管理が ていねいと 評判'],b:['B：築45年・相場の 半分の 中古マンション','リフォームずみで ピカピカ。なのに 安い……'],c:['C：郊外・築20年の 広い 中古マンション','1階の 部屋。近くに 川']}},
+ heiyou:{n:'ちんたい へいよう住宅',s:'賃貸併用住宅',c3:'ちんたい じゅようの もり',c4:'おおやさんの みち',unit:'土地',cost:8,hold:3,new:1,land:1,
+  lots:{a:['A：駅 徒歩7分の 土地','単身の 借り手が 多い。土地は 高め'],b:['B：相場より 3割 安い 郊外の 土地','バス便。まわりは 空室の アパートだらけ……'],c:['C：大学の 近くの 土地','学生の 需要。でも 大学が 移転する うわさも']}},
+ shacho:{n:'しゃちょう・やくいんの 家',s:'社長の家',c3:'しゃちょうの もり',c4:'しゃたくの とう',unit:'物件',cost:8,hold:3,new:1,
+  lots:{a:['A：駅ちか・延床 120㎡の 新築一戸建て','ふつうの 家族の 家。ちょうどいい 広さ'],b:['B：郊外の 延床 300㎡・プールつき 邸宅','社長に ぴったり！ ……と、えいぎょうまんは 言う'],c:['C：川ぞいの 延床 160㎡の 一戸建て','広めで 庭つき。近くに 川']}}
 };
 const qT=()=>QT[Q.type]||QT.chumon;
-const qIsMan=()=>Q.type==='mansion';
+const qIsMan=()=>!!qT().man;
+const qLand=()=>!!qT().land;
+const qNB=()=>!!qT().new; // 新築か
+const qBuild=()=>['chumon','oya','uriken','heiyou'].includes(Q.type)||(Q.type==='shacho'&&Q.co==='self'&&false);
+const qPick=(m,d)=>m[Q.type]!==undefined?m[Q.type]:d;
+/* 図鑑：だれでも見つかるものと、ルートごとのもの（ランクの分母に使う） */
+const QZBASE=['yuusen','kaesu','shinsa','jizen','hendo','zouyo','sokketsu','hazard','yoru','juusetsu','tetsuke','loantoku','futekigo','shokei','koujo','shuzen','tenkin','deguchi'];
+const QZTYPE={chumon:['setsudo','setback','youto','shindou','infra','jiban','hmtype','tsubo','model','kessan','moushikomi','kiroku','isshiki','futai','option','shiharai','tsunagi','hoshou30','seshu'],
+ oya:['meigi','shiyou','tanpo','oyakobaibai','kaitai','nisetai','ninchi','infra','jiban','hmtype','tsubo','model','kessan','kiroku','isshiki','futai','option','shiharai','tsunagi','hoshou30','seshu'],
+ tateuri:['youheki','hatazao','naiken','aota','seshu'],uriken:['setsudo','uriken','infra','jiban','isshiki','futai','option','seshu'],
+ chuko:['setsudo','kokuchi','katamuki','ekkyou','kensazumi','taishin','kashiho','kaitori','fuzoku'],
+ newman:['jikkou','model','option','houkoku','seshu'],usedman:['houkoku','kiyaku','taishin','kokuchi','fuzoku'],
+ heiyou:['juyou','heiyou','sublease','shotoku','infra','jiban','isshiki','futai','shiharai','tsunagi','seshu'],
+ shacho:['shataku','gouka','shachoshinsa','anbun','hmtype','seshu']};
+
+/* よく使う：クイズ。opts=[[ことば, 正解ならtrue]]。正解でずかん、ちがえばHPがへる */
+async function qQuiz(q,opts,ok,ng,zk,dmg){const a=await qAsk(q,opts.map(([t,v],i)=>[t,v?'o':'x'+i]),'one');
+ if(a==='o'){QR.shake=6;await qSay([...[].concat(ok),qZ(zk)]);return true}
+ qHP(-(dmg||8));await qSay([...[].concat(ng),`（HPが ${dmg||8} へった）`,qZ(zk)]);return false}
 
 async function qPrologue(){
  qScene('field',[SAI_A]);
  await qSay(['？？？「やあ！ ようこそ、\nいえさがしの せかいへ。」','ぼくは サイさん。\nサイのまどの あんないやくだよ。','せなかの すきまには、\nみんなの よさんが つまってるんだ。\n（100円 入れても よさんは ふえないよ）','この たびを クリアすると、\n家づくりの「ぜんたいず」が\nくっきり 見えるように なるよ。','さいしょに、きみの「ぼうけんのしょ」を\nよませて もらうね。\n（この たんまつに のこってる 結果を 読むだけ。\nどこにも おくらないよ）']);
  await qScan();
- let t=await qAsk('どの 家を めざす？',[['ちゅうもん住宅（土地から）','chumon'],['たてうり住宅','tateuri'],['ちゅうこ一戸建て','chuko'],['マンション','mansion'],['まだ わからない','?']]);
- if(t==='?')t=await qDiag();
+ let t=await qAsk('どの 家を めざす？',[['一戸建てを たてる・買う','house'],['マンション','man'],['ちょっと とくべつな 家','special'],['まだ わからない','?']],'one');
+ if(t==='house')t=await qAsk('一戸建ての どれ？',[['注文住宅（土地を 買って）','chumon'],['注文住宅（親・祖父母の 土地に）','oya'],['建売住宅','tateuri'],['売建（建築条件つき 土地）','uriken'],['中古一戸建て（＋リフォーム）','chuko']],'one');
+ else if(t==='man')t=await qAsk('マンションの どれ？',[['新築マンション','newman'],['中古マンション（＋リノベ）','usedman']],'one');
+ else if(t==='special')t=await qAsk('とくべつな 家？',[['賃貸併用住宅（家の 一部を 貸す）','heiyou'],['社長・役員の 家（役員社宅も）','shacho']],'one');
+ else t=await qDiag();
  Q.type=t;qSave();track('quest_type',{type:t});
- await qSay({chumon:['「ちゅうもん住宅」だね。いちばん 長い たびだ。','土地さがし、会社えらび、見積もり、工事。\n決めることが いちばん 多い。\nそのぶん、学べることも いちばん 多いよ。'],
-  tateuri:['「たてうり住宅」だね。','土地と 建物が セットで、できあがった家を\n見て 決められるのが つよみ。','そのぶん「見る目」が すべて。\nキッチンの 色に 見とれてる ばあいじゃ ないよ。'],
-  chuko:['「ちゅうこ一戸建て」だね。','おなじ よさんで、広さや 場所を とりやすい。\nでも「安い理由」を 見ぬく 目が いるよ。','中古は、宝さがしで あり、地雷さがしでも ある。'],
-  mansion:['「マンション」だね。','駅の ちかさと、管理を まかせられる 気楽さ。','そのかわり、管理費と 修繕積立金が\nずっと つづく。マンションは「管理を 買う」んだ。']}[t]);
+ await qSay(qPick({chumon:['「注文住宅」だね。いちばん 長い たびだ。','土地さがし、会社えらび、見積もり、工事。\n決めることが いちばん 多い。\nそのぶん、学べることも いちばん 多いよ。'],
+  oya:['「親の 土地に 注文住宅」だね。','土地代が かからない。最強の カード……\nに 見えて、じつは 段取りの むずかしさも 最強。','宅建士いわく「親の土地は 段取りが 9割」。\nいっしょに 見ていこう。'],
+  tateuri:['「建売住宅」だね。','土地と 建物が セットで、できあがった家を\n見て 決められるのが つよみ。','そのぶん「見る目」が すべて。\nキッチンの 色に 見とれてる ばあいじゃ ないよ。'],
+  uriken:['「売建」だね。建築条件つきの 土地に、\n指定の 会社で 建てる 買い方だ。','注文住宅と 建売の あいだ。\n時間との たたかいに なるよ。'],
+  chuko:['「中古一戸建て」だね。','おなじ よさんで、広さや 場所を とりやすい。\nでも 中古は、宝さがしで あり 地雷さがしでも ある。','この ルートの ダンジョンは、ちょっと 深いよ。'],
+  newman:['「新築マンション」だね。','モデルルームの きらきらに 負けない 心が いるよ。\nそれと……引き渡しまで 時間が かかるんだ。'],
+  usedman:['「中古マンション」だね。','マンションは「管理を 買う」。\n部屋の 中より、建物の 通知表を 見る たびだ。'],
+  heiyou:['「賃貸併用住宅」だね！','家の 一部を 貸して、家賃で ローンを 助けて もらう。\nきみは 住む人で あり、大家さんでも ある。','おいしい 話には ワナも ある。気を ひきしめて。'],
+  shacho:['「社長・役員の 家」だね。','個人で 買うか、会社で 持つか。\n税金の ルールが からんで、ぐっと 大人の たびに なる。','顧問税理士さんの 顔を 思いうかべながら 進もう。']},[]));
 }
 async function qDiag(){
  await qSay(['まだ わからない？ だいじょうぶ。\nみんな さいしょは そうだよ。','5つの しつもんで、きみに 合いそうな 買い方を\nサイさんが うらなって あげる。']);
- const p={chumon:0,tateuri:0,chuko:0,mansion:0},yn=[['うん','y'],['べつに','n']];
+ const p={chumon:0,tateuri:0,chuko:0,usedman:0,newman:0},yn=[['うん','y'],['べつに','n']];
  if(await qAsk('Q1. 間取りや 素材に、とことん こだわりたい？',yn,'one')==='y')p.chumon+=3;
- if(await qAsk('Q2. 完成した 家を、自分の 目で 見てから 決めたい？',yn,'one')==='y'){p.tateuri+=2;p.chuko+=1;p.mansion+=1}
- if(await qAsk('Q3. 駅の ちかさ、防犯、管理の 気楽さが だいじ？',yn,'one')==='y')p.mansion+=3;
- if(await qAsk('Q4. 値段を おさえて、広さや 場所を とりたい？',yn,'one')==='y')p.chuko+=3;
+ if(await qAsk('Q2. 完成した 家を、自分の 目で 見てから 決めたい？',yn,'one')==='y'){p.tateuri+=2;p.chuko+=1;p.usedman+=1}
+ if(await qAsk('Q3. 駅の ちかさ、防犯、管理の 気楽さが だいじ？',yn,'one')==='y'){p.usedman+=2;p.newman+=2}
+ if(await qAsk('Q4. 値段を おさえて、広さや 場所を とりたい？',yn,'one')==='y'){p.chuko+=3;p.usedman+=1}
  if(await qAsk('Q5. 庭や 駐車場、上下の 音を 気にしない 暮らしが いい？',yn,'one')==='y'){p.chumon+=1;p.tateuri+=2;p.chuko+=1}
  const best=Object.entries(p).sort((a,b)=>b[1]-a[1])[0][0];
- const why={chumon:'こだわりが つよい きみには、一から 決められる 注文住宅。',tateuri:'見て 決めたくて、庭や 駐車場も ほしい きみには、建売住宅。',chuko:'値段を おさえて 広さを とりたい きみには、中古一戸建て。',mansion:'駅の ちかさと 気楽さを とる きみには、マンション。'}[best];
- await qSay(['うらない けっか……',`「${QT[best].n}」！`,why,'もちろん、うらないは うらない。\nほかの 買い方で 旅しても いいよ。']);
+ await qSay(['うらない けっか……',`「${QT[best].n}」！`,'もちろん、うらないは うらない。\nほかの 買い方で 旅しても いいよ。','（親の 土地が ある人、家の 一部を 貸したい人、\n社長さんは、とくべつな ルートも あるよ）']);
  return await qAsk('どれで 旅する？',[[QT[best].n+'（おすすめ）',best],...Object.keys(QT).filter(k=>k!==best).map(k=>[QT[k].n,k])],'one');
 }
 async function qScan(){
@@ -240,6 +305,7 @@ async function qScan(){
  }
 }
 
+/* ---- 1章 家族会議 */
 async function qCh1(){
  qScene('room',[{s:'partner',x:66,y:46,sc:3},{s:'kid',x:104,y:66,sc:3},{s:'sai',x:6,y:76,sc:2,bob:1}]);
  await qSay(['しょう1：かぞくかいぎの むら','家族が テーブルに あつまった。','サイさん「まずは 家族の『ほしい』を\nぜんぶ 出しきろう。えんりょは なしだ」']);
@@ -247,49 +313,58 @@ async function qCh1(){
  await qSay(['ひとつずつ、「ぜったい」「できれば」「なくていい」を\nえらんでね。']);
  for(const [l,k] of W){const v=await qAsk(`「${l}」は？`,[['ぜったい','must'],['できれば','want'],['なくていい','no']],'three');Q.wish[k]=v}
  const must=Object.values(Q.wish).filter(v=>v==='must').length;Q.over=must>4?1:0;qSave();
- if(must>4){await qSay([`「ぜったい」が ${must}こ……！`,'サイさん「ぜんぶ かなう家は、よさんの 中には\nまず ない。サイさんが 保証……は しないけど、\nまず ないよ」','このままだと、あとで よさんが はみ出すかも。\n（この せんたくは、あとの 章に ひびくよ）']);qHP(-10)}
+ if(must>4){await qSay([`「ぜったい」が ${must}こ……！`,'サイさん「ぜんぶ かなう家は、よさんの 中には\nまず ない。いや、ほんとに ない」','このままだと、あとで よさんが はみ出すかも。\n（この せんたくは、あとの 章に ひびくよ）']);qHP(-10)}
  else await qSay([`「ぜったい」は ${must}こ。いい しぼりかただ！`,'ぜったいは 3〜4こまでが めやす。\nあとは よさんと そうだん だね。']);
- // 買い方と要望の かみあわせ
  const clash=[];
  if(qIsMan()&&Q.wish.niwa==='must')clash.push('マンションで「庭が ぜったい」……？\n1階の 専用庭つきの 部屋なら あるけど、数は 少ないよ。');
  if(qIsMan()&&Q.wish.car==='must')clash.push('マンションで「車2台」は、駐車場の 空き しだい。\n2台目は 外で 借りる ことも 多いんだ。');
- if(Q.type==='tateuri'&&Q.wish.work==='must')clash.push('建売は 間取りが 決まっている。\n在宅ワークの 部屋は「4LDKの 1部屋を つかう」\nくらいの 気もちで さがそう。');
- if(Q.type==='chuko'&&Q.wish.setsubi==='must')clash.push('中古で「新しい 設備が ぜったい」なら、\nリフォーム費を はじめから 予算に 入れよう。');
+ if(['tateuri','uriken'].includes(Q.type)&&Q.wish.work==='must')clash.push('建売や 売建は、間取りの 自由が 少ない。\n在宅ワークの 部屋は「1部屋を つかう」くらいの\n気もちで さがそう。');
+ if(['chuko','usedman'].includes(Q.type)&&Q.wish.setsubi==='must')clash.push('中古で「新しい 設備が ぜったい」なら、\nリフォーム費を はじめから 予算に 入れよう。');
+ if(Q.type==='heiyou'&&Q.wish.niwa==='must')clash.push('賃貸併用住宅は、賃貸の 部屋と 駐車場で\n土地を つかう。庭は 小さく なりがちだよ。');
  if(Q.wish.eki==='must'&&Q.wish.niwa==='must'&&Q.wish.car==='must')clash.push('「駅ちか」「庭」「車2台」が ぜんぶ ぜったい……\nそれは 都会では「お金もちの 家」の 条件だよ。');
  if(clash.length)await qSay(['サイさん「……ちょっと まって」',...clash]);
  await qSay([qZ('yuusen')]);
- const h=await qAsk('サイさん「いまの 住まいは？」',[['賃貸','rent'],['持ち家（住みかえ）','own'],['親の 土地や 実家が ある','oya']],'one');Q.now=h;qSave();
- if(h==='own'){const sl=qSell();
-  if(sl){Q.inp.sell=Math.max(0,Math.round(sl.c.net));qSave();await qSay([`すみかえの かぎ（売却・住み替えシミュレーター）を 見たよ。\nいまの 家を ${qm(n(sl.V.price))}万円で 売ると、手取り ${qm(sl.c.net)}万円。`,sl.c.net>0?'この お金を、次の 家の 自己資金に たせるね！':'……ローンが 残って、手取りが マイナスだ。\n売る 価格か、売る 時期を 考えなおそう。'])}
-  else{await qSay(['住みかえなら、いまの 家が いくらで 売れるかで\n予算が ガラッと かわるよ。']);await qOffer('sell','売ったときの 手取りと、ローンを 返し切れる 価格が わかるよ')}
-  await qSay(['それと……売らずに「貸す」手も ある。',qHave('kasu')?'かす？うる？の はかりも もってるね。手残りで くらべた 結果を 思い出して。':'「貸す・売る 比べる診断」で、家賃の 手残りと\n売ったときの 手取りを くらべられるよ。'])}
- if(h==='oya'){Q.oya=1;qSave();await qSay([Q.type==='chumon'?'親の 土地に 建てるなら、土地代は かからない。\nこれは 大きい！':'親の 土地が あるなら、そこに 建てる 手も あるね。\n（注文住宅の 道に なるよ）','でも 宅建士いわく「親の土地は 段取りが 9割」。','名義は 誰？ 兄弟は 納得してる？\n親が 元気な うちに 話して おかないと、\n住宅ローンの 担保にも できなくなるんだ。',qHave('souzoku')?'のこす人の まきもの（相続の準備チェックシート）、\nもう 親と やってみたんだね。えらい！':'相続の準備チェックシート（遺す方へ）を、\n親と いっしょに ひらいてみるのが おすすめだよ。'])}
+ if(Q.type!=='oya'){const h=await qAsk('サイさん「いまの 住まいは？」',[['賃貸','rent'],['持ち家（住みかえ）','own'],['社宅・寮','shataku']],'one');Q.now=h;qSave();
+  if(h==='own'){const sl=qSell();
+   if(sl){Q.inp.sell=Math.max(0,Math.round(sl.c.net));qSave();await qSay([`すみかえの かぎ（売却・住み替えシミュレーター）を 見たよ。\nいまの 家を ${qm(n(sl.V.price))}万円で 売ると、手取り ${qm(sl.c.net)}万円。`,sl.c.net>0?'この お金を、次の 家の 自己資金に たせるね！':'……ローンが 残って、手取りが マイナスだ。\n売る 価格か、売る 時期を 考えなおそう。'])}
+   else{await qSay(['住みかえなら、いまの 家が いくらで 売れるかで\n予算が ガラッと かわるよ。']);await qOffer('sell','売ったときの 手取りと、ローンを 返し切れる 価格が わかるよ')}
+   await qSay(['それと……売らずに「貸す」手も ある。',qHave('kasu')?'かす？うる？の はかりも もってるね。手残りで くらべた 結果を 思い出して。':'「貸す・売る 比べる診断」で、家賃の 手残りと\n売ったときの 手取りを くらべられるよ。'])}
+  if(h==='shataku')await qSay(['社宅や 家賃補助が 手あついと、\n「いつ 買うか」の 決断が おくれがち。','気づいたら 子どもが 大きくなって、\nいっしょに 住める 年数が へっていた……\nという 話も 多いんだ。','社宅の 期限ぎりぎりで あわてて 決めるのも 失敗のもと。\n早めに 動きだそう。'])}
  await qSay(['そもそも……買う？ 借りつづける？']);
  const vs=qTool('vs');
- if(vs)await qSay([`かりる？かう？の コインを 見たよ。`,vs.R.cross?`きみの 条件だと、${vs.R.cross}歳の ころから\n持ち家の ほうが トクに なる 計算だった。`:'きみの 条件だと、計算の 期間では\n賃貸の ほうが 安い 結果だったね。\n買うなら「お金」いがいの 理由を 大事にしよう。']);
+ if(vs)await qSay(['かりる？かう？の コインを 見たよ。',vs.R.cross?`きみの 条件だと、${vs.R.cross}歳の ころから\n持ち家の ほうが トクに なる 計算だった。`:'きみの 条件だと、計算の 期間では\n賃貸の ほうが 安い 結果だったね。\n買うなら「お金」いがいの 理由を 大事にしよう。']);
  else{await qSay(['正解は 家庭ごとに ちがう。\nその 土地で 長く 暮らす かどうかが 分かれ目だ。']);await qOffer('vs','賃貸と 持ち家の 総額を 年ごとに くらべられるよ')}
  const d=await qAsk('パートナー「いつまでに 住みたい？」',[['子どもの 入学までに（期限あり）','dl'],['いい家が あれば いつでも','free']],'one');Q.deadline=d==='dl';qSave();
- if(Q.deadline)await qSay(['期限が あるのは いいこと。\nでも、期限に おわれて あせって 決めるのが\nいちばん 多い 失敗でも あるんだ。',{chumon:'注文住宅なら、入居の 1年半前には 動きだしたい。',tateuri:'建売なら、半年前から さがせば まにあうことが 多いよ。',chuko:'中古は、リフォームも 入れて 半年〜1年前には。',mansion:'中古マンションなら 半年前、新築は 完成時期しだいだね。'}[Q.type]]);
+ if(Q.deadline)await qSay(['期限が あるのは いいこと。\nでも、期限に おわれて あせって 決めるのが\nいちばん 多い 失敗でも あるんだ。',qPick({chumon:'注文住宅なら、入居の 1年半前には 動きだしたい。',oya:'親の 土地でも、話し合いと 名義の 整理で\n半年〜1年 かかることが ある。早めに。',uriken:'売建は 土地の 契約から 3か月で 間取りを 決める。\n家族の 要望は、土地さがしの 前に 固めておこう。',newman:'新築マンションは、完成が 1〜2年先の ことも。\n入学時期と 引き渡しの 日を 必ず 確かめて。',heiyou:'賃貸併用は、建てる前に 賃貸の 募集も 考える。\n1年半〜2年前から 動きたいね。'},'建売や 中古なら、半年前から さがせば\nまにあうことが 多いよ。')]);
  else await qSay(['あせらないのは つよい。\nただ、家賃は はらい続けるから、\n「いつまで さがすか」は 決めておこう。']);
 }
 
+/* ---- 2章 予算 */
 async function qCh2(){
  qScene('gate',[{s:'gate',x:54,y:40,sc:4},{s:'sai',x:4,y:96,sc:2,bob:1}]);
- await qSay(['しょう2：よさんの とりで','門番「ここを とおるには、\nよさんを しめしてもらおう」','サイさん「数字を 入れよう。\n（この たんまつの 中だけで 計算するよ）」']);
+ await qSay(['しょう2：よさんの とりで','門番「ここを とおるには、\nよさんを しめしてもらおう」']);
+ if(Q.type==='shacho'){
+  const co=await qAsk('サイさん「社長、さいしょに 大きな 分かれ道だ。\nその 家は だれが 持つ？」',[['個人で 買う（住宅ローン）','self'],['会社で 持って、社宅として 借りる','co']],'one');Q.co=co;qSave();
+  if(co==='co'){await qSay(['会社で 買って（または 借り上げて）、\n社長は 会社に 家賃を はらって 住む。','いわゆる「役員社宅」だ。','会社の 経費に できる 部分が ある いっぽうで、\n住宅ローン控除は つかえない。\n家は 会社の 財産に なる。','家賃の 決めかたには、国税庁の 計算式が あるよ。\n（4章で くわしく やろう）',qZ('shataku')])}
+  else await qSay(['個人で 買うなら、住宅ローン控除が つかえる。','ただし、社長の 住宅ローン審査は ひと味 ちがう。','会社の 決算書（3期分が 多い）、役員報酬、\n会社の 借入まで 見られるんだ。','役員報酬を 急に 上げたり 下げたり すると、\n審査で 説明を もとめられることも。',qZ('shachoshinsa')])}
+ await qSay(['サイさん「数字を 入れよう。\n（この たんまつの 中だけで 計算するよ）」']);
  await qBudgetForm();
- const life=qLife();
+ const life=qLife(),rate=CFG.loanRates.hendo,take=n(Q.inp.take);
  const A=Math.max(0,n(Q.inp.sav)-n(Q.inp.live)*6-100+n(Q.inp.gift)+n(Q.inp.sell));
- const hold=qT().hold,take=n(Q.inp.take);
- const rate=CFG.loanRates.hendo;
- const Bok=Math.round(take*.22*10)/10,okL=Math.floor(qPV(Bok,rate,35)/10)*10; // 返せる額：手取りの22%（目安の20〜25%）
- const gross=take/0.78,maxL=Math.floor(qPV(gross*.35,CFG.screenRate,35)/10)*10; // 借りられる額：額面年収の35%を審査金利で（手取りは額面の約78%として逆算）
- const Bmax=Math.round(qPMT(maxL,rate,35)*10)/10;
- await qSay(['門番「とりでには、ふたつの 門が ある」',`ひとつは「借りられる額の 門」。\n審査で 借りられる 上限は、およそ ${qm(maxL)}万円。`,`もうひとつは「返せる額の 門」。\n手取りの 2割ちょっとで 返すなら、${qm(okL)}万円。`,'そこへ、ぎんこういんが あらわれた！','ぎんこういん「お客さまなら、満額 いけますよ！\n（にっこり）」']);
+ let Bok=Math.round(take*.22*10)/10;
+ if(Q.type==='heiyou'){Q.rentIn=12;const net=Math.round(Q.rentIn*.75*10)/10;Q.rentNet=net;await qSay(['賃貸併用住宅は、ワンルームを 2戸 貸す 計画。\n家賃は 1戸 6万円、2戸で 月12万円。',`空室・管理の 手数料・修繕を ざっくり 引くと、\n手残りは 月${net}万円くらい。`,'その 一部を 返済に 回せる。\nただし 銀行は、家賃を 満額では 見てくれないことも 多い。']);Bok=Math.round((Bok+net*.7)*10)/10}
+ const okL=Math.floor(qPV(Bok,rate,35)/10)*10;
+ const gross=take/0.78,maxL=Math.floor(qPV(gross*.35+(Q.rentNet||0)*.5,CFG.screenRate,35)/10)*10;
+ const Bmax=Math.round(qPMT(maxL,rate,35)*10)/10,hold=qT().hold;
+ if(Q.type==='shacho'&&Q.co==='co'){Q.gate='ok';Q.loan=okL;Q.monthly=Bok;Q.cash=A;Q.gold=A+okL;Q.rate=rate;Q.rtype='hendo';qSave();qHud();
+  await qSay(['社宅に するなら、借りるのは 会社。\n社長個人の 審査の 門は とおらない。',`この たびでは、きみの 数字を 目安に、\n会社が ${qm(Q.gold)}万円で 家を 用意する ことに しよう。`,'（会社の 資金繰りと、銀行との 関係しだい。\n顧問税理士・金融機関と 相談だよ）']);return}
+ await qSay(['門番「とりでには、ふたつの 門が ある」',`ひとつは「借りられる額の 門」。\n審査で 借りられる 上限は、およそ ${qm(maxL)}万円。`,`もうひとつは「返せる額の 門」。\n${Q.type==='heiyou'?'家賃の 手残りも 足して':'手取りの 2割ちょっとで'} 返すなら、${qm(okL)}万円。`,'そこへ、ぎんこういんが あらわれた！','ぎんこういん「お客さまなら、満額 いけますよ！\n（にっこり）」']);
  const g=await qAsk('どちらの 門を くぐる？',[['借りられる額の 門（満額！ 大きい家！）','max'],['返せる額の 門（ちょっと せまい）','ok']],'one');Q.gate=g;
  if(g==='max'){qFlash();QR.shake=24;await qSay(['門を くぐった とたん……\nずしっと 体が おもくなった！',`毎月の 返済は ${Bmax}万円。手取りの ${Math.round(Bmax/take*100)}%だ。`,`それに ${qT().s}は、ローンの ほかに\n毎月 ${hold}万円くらい かかる。`,'教育費、車の 買いかえ、老後の つみたて。\nぜんぶ この のこりで まわすことに なる。','HPが 30 へった！']);qHP(-30);
   const c=await qAsk('サイさん「……もどる？」',[['やっぱり 返せる額の 門に する','ok'],['このまま いく','max']],'one');Q.gate=c;if(c==='ok'){qHP(20);await qSay(['かしこい！ HPが 20 もどった。','ぎんこういん「……（ちっ）」','サイさん「銀行は「貸せる額」を 教えてくれる。\n「返せる額」を 決めるのは、きみだけ なんだ」'])}}
  const loan=Q.gate==='max'?maxL:okL,B=Q.gate==='max'?Bmax:Bok;Q.loan=loan;Q.monthly=B;Q.cash=A;Q.gold=A+loan;Q.rate=rate;qSave();qHud();
- await qSay(['きみの そうよさん（ゴールド）は……',`${qm(Q.gold)}万円！\n（自己資金 ${qm(A)}万 ＋ 借入 ${qm(loan)}万）`,'自己資金は、貯金から 生活費の 半年分と\n引っ越し・家具の 100万円を 先に よけた 数字だよ。',n(Q.inp.sell)?`（いまの 家を 売った 手取り ${qm(Q.inp.sell)}万円も 入れてある）`:'',qZ('kaesu'),qZ('shinsa')]);
+ await qSay(['きみの そうよさん（ゴールド）は……',`${qm(Q.gold)}万円！\n（自己資金 ${qm(A)}万 ＋ 借入 ${qm(loan)}万）`,'自己資金は、貯金から 生活費の 半年分と\n引っ越し・家具の 100万円を 先に よけた 数字だよ。',n(Q.inp.sell)?`（いまの 家を 売った 手取り ${qm(Q.inp.sell)}万円も 入れてある）`:'',Q.type==='oya'?'土地代が かからない ぶん、ぜんぶ 建物に つかえる……\nと 思うでしょ？ それは 3章の おたのしみ。':'',qZ('kaesu'),qZ('shinsa')]);
+ if(Q.type==='heiyou')await qSay(['住宅ローンで 建てるには、ふつう\n自宅の 部分が 建物の 50%以上 ひつよう。','それより 賃貸が 大きいと、アパートローン（金利 高め）に\nなる 銀行が 多いんだ。','住宅ローン控除も、自宅の 部分の 面積ぶんだけ。',qZ('heiyou')]);
  const rb=qTool('rent2buy');
  if(rb)await qSay([`やちんの ものさしでは、いまの 家賃と おなじ 負担で\n買える 家は ${qm(rb.R.price)}万円 だったね。`,rb.R.price<Q.gold?'ゲームの そうよさんは それより 大きい。\n毎月の 負担は 家賃より 上がると おぼえておこう。':'家賃なみの 負担に おさまる 計算だ。']);
  const lt=qTool('loan');
@@ -298,12 +373,10 @@ async function qCh2(){
  if(life&&life.S.house==='buy'){const p=n(life.S.price),d=Math.round(Q.gold-p*1.07);await qSay([`ライフプランで 計画した 家は ${qm(p)}万円。\n諸費用こみで ${qm(p*1.07)}万円 くらい。`,d>=0?`そうよさんの 中に おさまるね。\nのこり ${qm(d)}万円は よびひ として とっておこう。`:`そうよさんを ${qm(-d)}万円 オーバーしてる！\nライフプランの 家の 価格、見なおしが ひつようかも。`])}
  if(n(Q.inp.gift)>0){const z=qTool('zoyo');await qSay(['親からの 援助が あるんだね。',z?`おやからの おくりもの（贈与税の目安）を 見たよ。\n${qm(n(z.V.amount))}万円の 援助なら、${z.R.canHouse?'住宅資金の 非課税が つかえそう。':'条件を もう一度 確かめよう。'}\n翌年の 申告を わすれずに！`:'住宅資金の 贈与は、条件しだいで 非課税。\nでも 申告しないと つかえないんだ。',qZ('zouyo')]);if(!z)await qOffer('zoyo','非課税・暦年・相続時精算課税を くらべられるよ')}
  const r=await qAsk('門番「金利の タイプは？」',[['変動金利（いまは 低い）','hendo'],['全期間固定（ずっと 同じ）','flat']],'one');Q.rtype=r;
- if(r==='flat'){Q.rate=CFG.loanRates.flat;const m=qPMT(Q.loan,Q.rate,35);await qSay([`固定金利 ${Q.rate}%。毎月 ${m.toFixed(1)}万円。`,'変動より 高いけど、35年間 返済額が\nかわらない あんしん つきだ。',m>Q.monthly+.5?'ただ、予定の 返済額より 高くなる。\nそのぶん 借入を へらそう。':'']);if(m>Q.monthly+.5){Q.loan=Math.floor(qPV(Q.monthly,Q.rate,35)/10)*10;Q.gold=A+Q.loan;qHud();await qSay([`借入を ${qm(Q.loan)}万円に へらした。\nそうよさんは ${qm(Q.gold)}万円に なった。`])}}
+ if(r==='flat'){Q.rate=CFG.loanRates.flat;const m=qPMT(Q.loan,Q.rate,35);await qSay([`固定金利 ${Q.rate}%。毎月 ${m.toFixed(1)}万円。`,'変動より 高いけど、35年間 返済額が\nかわらない あんしん つきだ。',Q.type==='heiyou'?'（フラット35は 自宅の 部分にしか つかえないよ）':'',m>Q.monthly+.5?'ただ、予定の 返済額より 高くなる。\nそのぶん 借入を へらそう。':'']);if(m>Q.monthly+.5){Q.loan=Math.floor(qPV(Q.monthly,Q.rate,35)/10)*10;Q.gold=A+Q.loan;qHud();await qSay([`借入を ${qm(Q.loan)}万円に へらした。\nそうよさんは ${qm(Q.gold)}万円に なった。`])}}
  else{const m0=qPMT(Q.loan,Q.rate,35),m1=qPMT(Q.loan,Q.rate+1,35),m2=qPMT(Q.loan,Q.rate+2,35);await qSay([`変動金利 ${Q.rate}%。毎月 ${m0.toFixed(1)}万円。`,`もし 金利が 1%上がると ${m1.toFixed(1)}万円、\n2%上がると ${m2.toFixed(1)}万円。`,'サイさん「この 数字、おぼえておいてね。\n……あとの 章で、ためされるから」',qZ('hendo')])}
  qSave();
- const q=await qAsk('門番「さいごの しつもんだ。\n事前審査の まえに、やらない ほうが いいのは？」',[['新車を ローンで 買う','car'],['貯金を ふやす','sav'],['ゆっくり 寝る','sleep']],'one');
- if(q==='car')await qSay(['門番「せいかい！ とおって よし」','新しい ローンや 分割払いは、\n審査の 結果を かえてしまうことが あるんだ。',qZ('jizen')]);
- else{qHP(-5);await qSay([q==='sleep'?'門番「……寝るのは だいじだ。だが ちがう」':'門番「……ちがう」','こたえは「新車を ローンで 買う」。\n審査が おわるまでは、新しい ローンや\nカードの 分割払いは がまん。',qZ('jizen')])}
+ await qQuiz('門番「さいごの しつもんだ。\n事前審査の まえに、やらない ほうが いいのは？」',[['ゆっくり 寝る',false],['新車を ローンで 買う',true],['貯金を ふやす',false]],['門番「せいかい！ とおって よし」','新しい ローンや 分割払いは、\n審査の 結果を かえてしまうことが あるんだ。'],['門番「……ちがう。こたえは『新車を ローンで 買う』だ」','審査が おわるまでは、新しい ローンや\nカードの 分割払いは がまん。'],'jizen',5);
 }
 async function qBudgetForm(){
  const F=[['take','世帯の 手取り月収','万円/月',1],['sav','いまの ちょきん（すぐ使える分）','万円',50],['rent','いまの やちん','万円/月',.5],['live','毎月の 生活費（家賃いがい）','万円/月',1],['gift','親などからの 援助','万円',50]];
@@ -312,27 +385,27 @@ async function qBudgetForm(){
   document.querySelectorAll('#qui [data-qk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.qk,st=F.find(f=>f[0]===k)[3];Q.inp[k]=Math.max(0,Math.round((n(Q.inp[k])+st*(+b.dataset.qd))*10)/10);document.getElementById('qv_'+k).textContent=Q.inp[k]});
   document.getElementById('qok').onclick=e=>{e.stopPropagation();qUI('');qSave();res()}})}
 
-/* しらべた結果（買い方ごと）。b＝安い理由、c＝浸水の想定 */
+/* ---- 3章 さがす（親の土地ルートは べつの 章） */
 const QFIND={
- chumon:{yaku:['役所の 窓口で、道路と 法律の しらべものを した。','B の 土地……前の道は 建築基準法の 道路じゃない！\n「再建築不可」だった。','setsudo','ついでに、A の 前の道は 幅3.5m。\n建てるとき 少し 下がる「セットバック」が いるね。','setback','youto'],
-  bikou:['販売図面の いちばん下、小さな 字を 読んだ。','B：「再建築不可」「私道負担あり」\n……ちゃんと 書いてあった！','setsudo','shindou']},
- tateuri:{yaku:['役所で、土地の 条件を しらべた。','B の うしろの 石垣は、昔の 古い 擁壁。\n今の 基準に 合っていない かもしれない。','youheki','しかも B は、細い 通路で 道に つながる「旗竿地」。\n車の 出し入れも ひと苦労だ。','hatazao'],
-  bikou:['販売図面の 備考欄を 読んだ。','B：「がけ条例の 制限あり」「既存擁壁の 安全性は 未確認」\n……ちゃんと 書いてあった！','youheki']},
- chuko:{yaku:['役所で、建物と 道路の 記録を しらべた。','B は 1978年の 建築。旧耐震の 建物だ。\nしかも 前の道が 建築基準法の 道路じゃない。','kyutaishin','建て替えも できない「再建築不可」だった！','setsudo'],
-  bikou:['販売図面の 備考欄を 読んだ。','B：「再建築不可」「現状有姿」「契約不適合責任 免責」\n……売主は なにも 責任を おわない 条件だ！','setsudo','futekigo']},
- mansion:{yaku:['管理会社の「重要事項調査報告書」を 取りよせた。','B の マンションは、修繕積立金が 計画より 大幅に 不足。\n管理費の 滞納も 多い。','houkoku','大規模修繕が 先のばしに なっている。\n近いうちに 値上げか、一時金の 可能性が 高い。','kyutaishin'],
-  bikou:['販売図面の 備考欄を 読んだ。','B：「修繕積立金 改定予定あり」「旧耐震」\n……ピカピカなのは、部屋の 中だけ だった！','kyutaishin','houkoku']}
+ chumon:{yaku:['役所の 窓口で、道路と 法律の しらべものを した。','B の 土地……前の道は 建築基準法の 道路じゃない！\n「再建築不可」だった。','setsudo','ついでに、A の 前の道は 幅3.5m。\n建てるとき 少し 下がる「セットバック」が いるね。','setback','youto'],bikou:['販売図面の いちばん下、小さな 字を 読んだ。','B：「再建築不可」「私道負担あり」\n……ちゃんと 書いてあった！','setsudo','shindou']},
+ tateuri:{yaku:['役所で、土地の 条件を しらべた。','B の うしろの 石垣は、昔の 古い 擁壁。\n今の 基準に 合っていない かもしれない。','youheki','しかも B は、細い 通路で 道に つながる「旗竿地」。\n車の 出し入れも ひと苦労だ。','hatazao'],bikou:['販売図面の 備考欄を 読んだ。','B：「がけ条例の 制限あり」「既存擁壁の 安全性は 未確認」\n……ちゃんと 書いてあった！','youheki']},
+ uriken:{yaku:['役所で しらべた。','B の 土地は 前の道が 狭く、建てられる 大きさが\nかなり 小さい。','setsudo','youto'],bikou:['販売図面の 備考欄を 読んだ。','B：「建築条件付。条件解除不可。\n指定業者の 標準プランに 限る」','間取りも ほとんど 選べない ということだ！','uriken']},
+ chuko:{yaku:['役所で、建物と 道路の 記録を しらべた。','B は 1978年の 建築。旧耐震の 建物だ。\nしかも 前の道が 建築基準法の 道路じゃない。','taishin','建て替えも できない「再建築不可」だった！','setsudo'],bikou:['販売図面の 備考欄を 読んだ。','B：「再建築不可」「現状有姿」「契約不適合責任 免責」\n……売主は なにも 責任を おわない 条件だ！','setsudo','futekigo']},
+ newman:{yaku:['管理の 計画書（長期修繕計画）を 見せてもらった。','B は 修繕積立金が 最初だけ 安い「段階増額」。\n10年後には 3倍の 計画だ。','houkoku'],bikou:['パンフレットの 小さな 字を 読んだ。','B：「修繕積立金は 段階的に 改定予定」\n「駐車場は 抽選」……ちゃんと 書いてあった！','houkoku']},
+ usedman:{yaku:['管理会社の「重要事項調査報告書」を 取りよせた。','B の マンションは、修繕積立金が 計画より 大幅に 不足。\n管理費の 滞納も 多い。','houkoku','大規模修繕が 先のばしに なっている。\n近いうちに 値上げか、一時金の 可能性が 高い。','taishin'],bikou:['販売図面の 備考欄を 読んだ。','B：「修繕積立金 改定予定あり」「旧耐震」\n……ピカピカなのは、部屋の 中だけ だった！','taishin','houkoku']},
+ heiyou:{yaku:['まちの 賃貸の ようすを しらべた。','B の まわりは 空室の アパートが 3割。\n家賃も 下がりつづけている。','juyou','C の 大学は、5年後に 都心へ 移転する 計画が 発表ずみ……！'],bikou:['不動産会社に 賃貸の 需要を 聞いた。','「A の あたりは 単身の 社会人が 多くて、\n空いても すぐ 決まりますよ」','B は「募集しても 半年 決まらない ことも」……','juyou']},
+ shacho:{yaku:['税理士さんに 電話して 聞いた。','B は 延床 300㎡、しかも プールつき。\nこれは「豪華社宅」に あたる かもしれない。','gouka','社宅に するなら、家賃の 基準が\n計算式では なく「時価」に なる。'],bikou:['物件の 資料を 読んだ。','B：「延床 300㎡、屋外プール、サウナ」\n……維持費も 社長級だ。','gouka']}
 };
 async function qCh3(){
- const T=qT(),ch=Q.type==='chumon';
+ if(Q.type==='oya')return qCh3Oya();
+ const T=qT();
  qScene('lots',[{s:'sai',x:4,y:30,sc:2,bob:1}]);
  await qSay([`しょう3：${T.c3}`,`3つの ${T.unit}が 見つかった。`,...['a','b','c'].map(k=>`${T.lots[k][0]}\n${T.lots[k][1]}`)]);
- // 営業の おしの つよさ
  qScene('lots',[{s:'sales',x:120,y:24,sc:3},{s:'sai',x:4,y:30,sc:2,bob:1}]);
- await qSay(['えいぎょうまんが あらわれた！','えいぎょうまん「B は 大人気で、ほかに 2組 検討中です！\n今日 申し込めば 50万円 おまけします！」']);
- const pr=await qAsk('どうする？',[['いますぐ 申し込む！','now'],['いったん 持ちかえって しらべる','home'],['「その 2組って、本当に いるんですか？」','ask']],'one');
+ await qSay(['えいぎょうまんが あらわれた！',qPick({newman:'えいぎょうまん「A は 抽選に なります！\nいま 申し込み金を 入れて いただければ、優先で……」',shacho:'えいぎょうまん「社長ほどの 方なら、B しか ありませんよ！\n今日 申し込めば 200万円 おまけします！」',heiyou:'えいぎょうまん「B なら 30年 家賃保証の\nサブリースつき！ 今日 決めれば 50万円 おまけ！」'},'えいぎょうまん「B は 大人気で、ほかに 2組 検討中です！\n今日 申し込めば 50万円 おまけします！」')]);
+ const pr=await qAsk('どうする？',[['いますぐ 申し込む！','now'],['いったん 持ちかえって しらべる','home'],['「その 話、本当ですか？」と 聞く','ask']],'one');
  if(pr==='now'){qHP(-10);await qSay(['……申し込んだ あとで、サイさんが 青い 顔を している。','サイさん「申し込みは、契約の 前なら 取り消せる。\nでも『今日だけ』に 押されて 決めるのが\nいちばん 多い 失敗なんだ」','申し込みを 取り消して、しらべなおす ことにした。'])}
- else if(pr==='ask')await qSay(['えいぎょうまん「……え、ええ、まあ……」','サイさん「（いい 度胸だ）」','本当に いる ことも あるけど、\nくらべる 材料が そろうまで 決めない。これが 鉄則。']);
+ else if(pr==='ask')await qSay(['えいぎょうまん「……え、ええ、まあ……」','サイさん「（いい 度胸だ）」','本当の ことも あるけど、くらべる 材料が\nそろうまで 決めない。これが 鉄則。']);
  else await qSay(['えいぎょうまん「……わかりました」','サイさん「えらい。くらべる 材料が そろうまで\n決めない。これが 鉄則だよ」']);
  await qSay([qZ('sokketsu')]);
  qScene('lots',[{s:'sai',x:4,y:30,sc:2,bob:1}]);
@@ -340,19 +413,20 @@ async function qCh3(){
  if(pins.length)await qSay([`あれ、きみの 地図メモに「${pins[0].t||pins[0].addr}」が あるね。`,'その場所も、いまから やる しらべかたで\n見てみると いいよ。（ハザードの ちずなら\n洪水や 土砂災害の 想定を かさねて 見られる）']);
  else await qSay(['サイさん「ハザードの ちず（住まいの地図メモ）は\nまだ もってない？ 気になる 場所に ピンを たてて、\nハザードマップも かさねて 見られるんだ」']);
  await qSay(['しらべる 方法は 4つ。\nでも、つかえるのは 2回まで。\n（実際の 家さがしも、時間は かぎられてるからね）']);
- const tools=[[qIsMan()?'管理会社の 報告書を とりよせる':'役所で しらべる（道路・法律）','yaku'],['ハザードマップを 見る','haz'],['夜と 休日に 行ってみる','yoru'],['販売図面の 備考欄を 読む','bikou']];
+ const tools=[[qPick({newman:'長期修繕計画を 見せてもらう',usedman:'管理会社の 報告書を とりよせる',heiyou:'まちの 賃貸の ようすを しらべる',shacho:'税理士さんに 聞く'},'役所で しらべる（道路・法律）'),'yaku'],['ハザードマップを 見る','haz'],['夜と 休日に 行ってみる','yoru'],[qPick({heiyou:'不動産会社に 賃貸の 需要を 聞く',newman:'パンフレットの 小さな 字を 読む'},'販売図面の 備考欄を 読む'),'bikou']];
  let left=2;const used={};const F=QFIND[Q.type];
  while(left>0){const c=await qAsk(`どれで しらべる？（のこり ${left}回）`,tools.filter(t=>!used[t[1]]),'one');used[c]=1;left--;
-  if(c==='yaku'||c==='bikou'){Q.found.b=1;const L=F[c].map(x=>QZ[x]?qZ(x):x);await qSay(L)}
+  if(c==='yaku'||c==='bikou'){Q.found.b=1;await qSay(F[c].map(x=>QZ[x]?qZ(x):x))}
   if(c==='haz'){Q.found.c=1;await qSay(['ハザードマップを かさねて みた。',`C の ${T.unit}は、洪水で 0.5〜3mの\n浸水が 想定される 区域だった。`,qIsMan()?'しかも 1階。電気の 設備が 地下に ある マンションは、\n浸水で 停電する ことも あるんだ。':'住めない わけじゃない。\nでも 水災の 保険や、1階の つくりを 考えたいね。',qZ('hazard')])}
-  if(c==='yoru')await qSay(['夜と 休日に、3つの 場所へ 行ってみた。','A は 夜も 明るくて、人どおりも ある。\nC は 街灯が すくなく、まっくら だった。',ch?'休日の 昼、B の まわりは 車が とおれない ほど\n道が せまかった。':'B の まわりは 空き家が 多くて、\n夜は しんと していた。',qZ('yoru')]);
+  if(c==='yoru')await qSay(['夜と 休日に、3つの 場所へ 行ってみた。','A は 夜も 明るくて、人どおりも ある。\nC は 街灯が すくなく、まっくら だった。','B の まわりは しんと していて、\n空き家も 目立った。',qZ('yoru')]);
  }
  const pick=await qAsk('どれに する？',['a','b','c'].map(k=>[T.lots[k][0],k]),'one');Q.lot=pick;qSave();
+ const trap=qPick({chumon:'再建築不可',tateuri:'古い 擁壁',uriken:'条件が きびしすぎ',chuko:'再建築不可で 旧耐震',newman:'積立金が 段階増額',usedman:'積立金 不足',heiyou:'賃貸の 需要が ない',shacho:'豪華社宅'},'ワナ');
  if(pick==='b'){qFlash();
-  if(Q.found.b){await qSay([`サイさん「えっ、B に するの？\n${{chumon:'再建築不可',tateuri:'古い 擁壁',chuko:'再建築不可で 旧耐震',mansion:'積立金 不足'}[Q.type]}だって わかってるのに……」`]);const c=await qAsk('ほんとうに B に する？',[['やっぱり やめる（A に する）','a'],['C に する','c'],['それでも B！','b']],'one');Q.lot=c}
-  else{await qSay(['安い！ と 思って B に きめかけた そのとき……','宅建士の なかまが かけつけた！',{chumon:'宅建士「まって。この 土地、前の道が\n建築基準法の 道路じゃない。再建築不可です」',tateuri:'宅建士「まって。うしろの 擁壁、今の 基準に\n合ってない かもしれない。作りなおしなら 数百万円です」',chuko:'宅建士「まって。旧耐震で、しかも 再建築不可。\nしかも 売主は 責任を おわない 条件ですよ」',mansion:'宅建士「まって。修繕積立金が 大きく 足りてない。\n近いうちに 値上げか、一時金です」'}[Q.type],'安いのには、やっぱり 理由が あった。',qZ(Q.type==='mansion'?'houkoku':Q.type==='tateuri'?'youheki':'setsudo')]);qHP(-10);Q.lot='a';await qSay(['……A に きりかえた。'])}}
+  if(Q.found.b){await qSay([`サイさん「えっ、B に するの？\n${trap}だって わかってるのに……」`]);Q.lot=await qAsk('ほんとうに B に する？',[['やっぱり やめる（A に する）','a'],['C に する','c'],['それでも B！','b']],'one')}
+  else{await qSay(['安い！（または すごい！）と 思って B に きめかけた そのとき……','宅建士の なかまが かけつけた！',`宅建士「まって。B は ${trap}。\n安いのには、理由が あるんです」`]);qHP(-10);Q.lot='a';await qSay(['……A に きりかえた。'])}}
  qSave();
- if(Q.lot==='b'){qHP(-25);await qSay(['……B を 買った。','この せんたくは、さいごの 章で\nきみを くるしめる かもしれない。'])}
+ if(Q.lot==='b'){qHP(-25);await qSay(['……B に した。','この せんたくは、さいごの 章で\nきみを くるしめる かもしれない。'])}
  if(Q.lot==='c')await qSay([Q.found.c?'C に きめた。浸水の 想定を 知ったうえでの えらびかた。いいね。':'C に きめた。……でも、ハザードマップは 見てないよね？',qIsMan()?'水災の 保険と、管理組合の 浸水対策を 確かめよう。':'水災の 保険と、1階の 高さを 考えよう。']);
  if(Q.lot==='a')await qSay(['A に きめた。高いけど、人気が つづく 場所だ。']);
  const sb=qSouba();
@@ -361,71 +435,202 @@ async function qCh3(){
 }
 async function qCh3Money(){
  const T=qT(),cr=T.cost/100;
- if(Q.type==='chumon'){
+ if(qLand()){
   await qSay(['土地は もう ひとつ、しらべものが ある。','前の道に 水道管と ガス管は 来てる？\n来てないと、引き込みに 数十万〜百万円 以上。',qZ('infra'),'地盤は、買ってから 調査する ことが 多い。\n弱ければ 地盤改良で 30万〜150万円 以上。',qZ('jiban')]);
-  const land=Math.round(Q.gold*(Q.lot==='a'?.42:.3)/10)*10,fee=chukaiCalc({price:land}).total,reg=20;Q.land=land;Q.paid=Math.round(fee+reg);Q.cash-=Q.paid;qSave();
-  await qSay([`土地の 価格は ${qm(land)}万円。`,`仲介手数料は 法律の 上限で ${qm(fee)}万円（税込）。\n（${qm(land)}万円×3%＋6万円）×1.1 の 計算だよ。`,qHave('chukai')?'てすうりょうの そろばん（仲介手数料の計算）の とおりだね。':'仲介手数料の計算ツールで、ほかの 価格でも ためせるよ。',`登記などと あわせて、現金が ${qm(Q.paid)}万円 へった。`,`建物に つかえるのは、のこりの 約${qm(Q.gold-land-Q.gold*cr/(1+cr))}万円。\n（付帯工事も ここから。土地と 建物の 配分は\n建築会社と 相談しよう）`]);
+  const land=Math.round(Q.gold*(Q.lot==='a'?.42:.3)/10)*10,fee=Q.type==='uriken'?0:chukaiCalc({price:land}).total,reg=20;Q.land=land;Q.paid=Math.round(fee+reg);Q.cash-=Q.paid;qSave();
+  await qSay([`土地の 価格は ${qm(land)}万円。`,fee?`仲介手数料は 法律の 上限で ${qm(fee)}万円（税込）。\n（${qm(land)}万円×3%＋6万円）×1.1 の 計算だよ。`:'売主から 直接 買う 条件つき 土地だから、\n仲介手数料は かからない。',fee?(qHave('chukai')?'てすうりょうの そろばん（仲介手数料の計算）の とおりだね。':'仲介手数料の計算ツールで、ほかの 価格でも ためせるよ。'):'',`登記などと あわせて、現金が ${qm(Q.paid)}万円 へった。`,`建物に つかえるのは、のこりの 約${qm(Q.gold-land-Q.gold*cr/(1+cr))}万円。`]);
  }else{
-  const reno=Q.type==='chuko'?300:Q.type==='mansion'&&Q.lot!=='c'?150:0,price=Math.round((Q.gold-reno)/(1+cr)/10)*10;Q.land=price;Q.reno=reno;qSave();
-  const viaAgent=!(Q.type==='tateuri'&&Q.lot!=='b')&&!(Q.type==='mansion'&&Q.lot==='c');
+  const reno=Q.type==='chuko'?300:Q.type==='usedman'&&Q.lot!=='c'?150:0,price=Math.round((Q.gold-reno)/(1+cr)/10)*10;Q.land=price;Q.reno=reno;qSave();
+  const viaAgent=!(Q.type==='tateuri'&&Q.lot!=='b')&&Q.type!=='newman';
   const fee=viaAgent?chukaiCalc({price}).total:0;
-  await qSay([`${T.s}は、土地と 建物が セット。\nくらべるのは「総額」だよ。`,`この よさんで 買える ${T.unit}の 価格は、約${qm(price)}万円。`,reno?`（${Q.type==='chuko'?'水まわりなどの リフォーム費':'内装の 手直し費'} ${reno}万円を 先に よけた）`:'',viaAgent?`不動産会社の 仲介で 買うから、仲介手数料は\n上限で ${qm(fee)}万円（税込）。諸費用に ふくめて おくね。`:'売主から 直接 買うから、仲介手数料は かからない。\nその ぶん 諸費用が 少し 軽い。',qIsMan()?`それと 毎月、管理費と 修繕積立金で\n約${T.hold}万円。ローンと べつに ずっと つづく。`:`それと 毎月、固定資産税と 修繕の つみたてで\n約${T.hold}万円。ローンと べつに かかるよ。`]);
+  await qSay([`${T.s}は、土地と 建物が セット。\nくらべるのは「総額」だよ。`,`この よさんで 買える ${T.unit}の 価格は、約${qm(price)}万円。`,reno?`（${Q.type==='chuko'?'水まわりなどの リフォーム費':'内装の リノベ費'} ${reno}万円を 先に よけた）`:'',viaAgent?`不動産会社の 仲介で 買うから、仲介手数料は\n上限で ${qm(fee)}万円（税込）。諸費用に ふくめて おくね。`:'売主から 直接 買うから、仲介手数料は かからない。\nその ぶん 諸費用が 少し 軽い。',qIsMan()?`それと 毎月、管理費と 修繕積立金で\n約${T.hold}万円。ローンと べつに ずっと つづく。`:`それと 毎月、固定資産税と 修繕の つみたてで\n約${T.hold}万円。ローンと べつに かかるよ。`]);
  }
 }
+/* 親・祖父母の 土地 */
+async function qCh3Oya(){
+ qScene('room',[{s:'takken',x:90,y:46,sc:3},{s:'sai',x:6,y:76,sc:2,bob:1}]);
+ await qSay(['しょう3：おやの とちの やしき','実家の となりの 畑。ここに 家を 建てる 計画だ。','宅建士「まず 登記を 見ましょう。\n土地の 持ち主は、だれに なっていますか？」','……登記簿を とりよせた。','名義は……おじいちゃん。\n10年前に 亡くなった 祖父の ままだった！']);
+ await qSay(['宅建士「このままでは 建てられません。\nまず 相続登記。祖父の 相続人 全員で\nだれが この土地を つぐか、話し合いが いります」','相続人は、おばあちゃん、お父さん、それに\nお父さんの 兄弟 2人……。','しかも 相続登記は、2024年から 3年以内の 義務に なった。',qZ('meigi')]);
+ const m=await qAsk('どう する？',[['親と 親せきに、正直に 相談する','talk'],['だまって 建てちゃう','silent']],'one');
+ if(m==='silent'){qHP(-15);await qSay(['……だまって 進めようと したら、\n銀行に「土地の 名義が 違うので 融資 できません」と\n言われた。','結局、親せきに 頭を さげることに なった。'])}
+ await qSay(['お盆に 親せきが あつまった。','おじ「あの 土地は 兄貴（お父さん）が つげば いい。\nその かわり……」','遺産分割協議が まとまり、土地は お父さんの 名義に なった！','（司法書士への 報酬と 登録免許税で 20万円。\n親が 出してくれた）']);
+ const u=await qAsk('お父さんの 土地を、どう つかう？',[['ただで 借りる（使用貸借）','shiyou'],['地代を はらって 借りる','chidai'],['土地を もらう（贈与）','zoyo'],['土地を 買いとる','kau']],'one');Q.oyaUse=u;
+ if(u==='shiyou')await qSay(['ただで 借りる「使用貸借」に した。','親子の あいだで 地代を はらわなければ、\n贈与税は かからない。いちばん よく ある 形だ。','ただし、お父さんが 亡くなったとき、土地は\nお父さんの 財産として 相続税の 計算に 入るよ。',qZ('shiyou')]);
+ if(u==='chidai'){qHP(-5);await qSay(['地代を はらって 借りる ことに した。','……宅建士の 顔が くもった。','宅建士「親子で ふつうの 地代を はらうと、\n『借地権』の 話に なって、権利金の 贈与を\nうたがわれる ことが あるんです」','「この形に するなら、税理士さんに 必ず 相談を」',qZ('shiyou')])}
+ if(u==='zoyo'){await qSay(['土地を もらう ことに した。','ふつうの 贈与だと 税金が 大きい。','「相続時精算課税」なら、2,500万円まで\n贈与の ときは 税金が かからない（あとで 相続税で 精算）。','ただ、いちど えらぶと 元には もどせない。\n兄弟との バランスも 考えよう。',qZ('zouyo')]);if(!qHave('zoyo'))await qOffer('zoyo','暦年課税と 相続時精算課税を くらべられるよ')}
+ if(u==='kau'){await qSay(['お父さんから 土地を 買いとる ことに した。','宅建士「親子の 売買は、相場より 安すぎると\n差額が 贈与と みなされます。\n価格の 根拠を 残しましょう」','土地の 代金 600万円を 自己資金から はらった。',qZ('oyakobaibai')]);Q.cash-=600;Q.land=600}
+ qSave();
+ await qSay(['つぎに、銀行へ。','ぎんこういん「建物だけでなく、土地にも\n抵当権を つけさせて いただきます」','土地は お父さんの もの（または 共有）。\nお父さんの 承諾と、実印・印鑑証明が いる。',qZ('tanpo')]);
+ await qQuiz('お父さんは 82歳。気をつけたい ことは？',[['お父さんが 元気な うちに、手続きを すませる',true],['ゆっくりで いい。いつでも できる',false]],['そのとおり。','親が 認知症に なると、土地を 貸す・担保に する\n契約が できなくなる。成年後見を つけても、\n家庭裁判所の 許可が いる 場面も ある。'],['……実は、いつでも は できないんだ。','親が 認知症に なると、契約が できなくなる。\n元気な うちが 勝負だよ。'],'ninchi',10);
+ await qSay(['畑には 古い 物置小屋が あった。','解体する 前に、アスベストの 事前調査が 原則 必要。\n解体したら、1か月以内に 建物の 滅失登記。','解体費 50万円を はらった。',qZ('kaitai')]);Q.cash-=50;
+ const nis=await qAsk('サイさん「親と いっしょに 住む 二世帯住宅に する？」',[['二世帯に する','yes'],['となりに 別の 家を 建てる','no']],'one');Q.nisetai=nis;
+ await qSay([nis==='yes'?'二世帯住宅に した。':'となりに 自分たちの 家を 建てる ことに した。','親と 同居していた 子が 自宅の 土地を 相続すると、\n「小規模宅地等の特例」で 評価が 最大80%\n下がる ことが ある。',nis==='yes'?'二世帯なら この 特例を つかえる 可能性が 高い。\n（登記の しかたで かわるので、税理士に 確認を）':'別の 家だと 条件は きびしく なる。\nどちらが いいかは、相続全体で 考えよう。',qZ('nisetai')]);
+ await qSay(['それと……兄弟には 話した？','お兄さん「親の 土地に 家を 建てるなら、\n相続のとき、その ぶん ちゃんと 考えて くれよ」','親の 土地を つかう ことは、将来の 相続の\n「前もらい」の ように 見られる ことも ある。','相続の準備チェックシート（遺す方へ）を、\n親と いっしょに ひらいておこう。',qHave('souzoku')?'（のこす人の まきもの、もう もってるね。さすが）':'']);
+ if(!qHave('souzoku'))await qOffer('souzoku','親が 元気な うちに 話しておく ことが 12問で わかるよ');
+ if(qHave('souzokuzei')||qTool('souzokuzei'))await qSay(['相続税の チェックも してあるね。土地を つかう 形で、\n将来の 相続税が かわるから、もう一度 見てみて。']);
+ await qSay(['前の道に 水道管は 来てる？\n畑だった 土地は、引き込みが いる ことが 多い。',qZ('infra'),'地盤も 畑だと やわらかい ことが ある。',qZ('jiban')]);
+ Q.lot='a';Q.paid=0;qSave();
+ await qSay([`土地代が かからない ぶん、建物に つかえるのは\n約${qm(Q.gold-(Q.land||0)-Q.gold*.06)}万円。`,'……と 思ったら、登記・解体・引き込みで\nけっこう お金が 出ていったね。','「土地代 ゼロ」でも「費用 ゼロ」では ないんだ。']);
+}
 
+/* ---- 4章 買い方ごとの 本番 */
 async function qCh4(){
- const t=Q.type,T=qT();
- if(t==='chumon'){qScene('office',[{s:'takken',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
-  const bld=Math.max(800,Math.round((Q.gold-Q.land-Q.gold*T.cost/(100+T.cost))/10)*10),X=Math.round(bld*.92/10)*10,Y=Math.round(bld*.8/10)*10;Q.bld=bld;qSave();
-  await qSay([`しょう4：${T.c4}`,`建物に つかえるのは 約${qm(bld)}万円。\n2社から 見積もりが とどいた。`,`X社「本体工事 一式 ${qm(X)}万円」\nY社「本体工事 ${qm(Y)}万円＋別途工事 いろいろ」`,'サイさん「X社の ほうが 高いけど、ぜんぶ 入り……？\n『一式』って、なにが 入ってるんだろう」']);
-  const items=[['地盤改良','jiban',100],['外構（駐車場・フェンス）','gaikou',180],['給排水の 引き込み','kyuhai',80],['照明・カーテン','shoumei',50],['キッチン','kit',0],['屋根','yane',0]];
-  await qSay(['X社の「一式」に ふくまれて いないかも しれない ものを、\nぜんぶ えらぼう。（えらんだら「おわり」）']);
-  const pickd={};while(true){const c=await qAsk('えらんだもの：'+(Object.keys(pickd).map(k=>items.find(i=>i[1]===k)[0]).join('・')||'なし'),[...items.filter(i=>!pickd[i[1]]).map(i=>[i[0],i[1]]),['おわり','end']]);if(c==='end')break;pickd[c]=1}
-  let hit=0,miss=0,wrong=0,add=0;Q.est={};items.forEach(([l,k,v])=>{if(v>0){if(pickd[k]){hit++;add+=v}else{miss++;Q.est[k]=v}}else if(pickd[k])wrong++});qSave();
-  await qSay([`見ぬいた 別途工事：${hit}/4`,hit===4?'かんぺき！ 宅建士「付帯工事は、本体の 2〜3割 かかることも 多いんです」':`見のがした ものが ${miss}つ ある……。\nこれは あとで ひびくよ。`,wrong?'キッチンや 屋根は、ふつう 本体工事に 入っているよ。':'',`見ぬいた 別途工事 ${add}万円は、はじめから 予算に 入れた。`,'X社に「一式」の 中身と「別途」の 金額を\n書面で 出してもらった。これが 正解。',qZ('isshiki'),qZ('futai')]);
-  qScene('office',[{s:'sales',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
-  await qSay(['ショールームの おねえさん「床暖房！ 食洗機！\nタッチレス水栓！ どれも 人気ですよ〜」','オプションの ゆうわくが はじまった！']);
-  const OP=[['床暖房','60'],['大きい 食洗機','25'],['タッチレス水栓','8'],['全室 ダウンライト','30'],['屋上 テラス','150']];let op=0;
-  for(const [l,v] of OP){const c=await qAsk(`「${l}」（＋${v}万円）つける？`,[['つける！','y'],['いらない','n']],'one');if(c==='y')op+=+v}
-  Q.opt=op;const opm=qPMT(op,Q.rate,35);if(op){Q.loan+=op;Q.monthly=Math.round((Q.monthly+opm)*10)/10}qSave();qHud();
-  if(op)await qSay([`オプションの ${op}万円は、借入に のせた。\n毎月の 返済が 約${opm.toFixed(1)}万円 ふえた。`]);
-  if(op>=150){qHP(-12);await qSay([`オプションで ＋${op}万円……！`,'サイさん「1こ 数十万円でも、つみかさなると\n車が 1台 買える。しかも ローンで 35年 払う」','（オプションは 生活が 本当に かわる ものだけに。\n後から つけられる ものは 後で いい）'])}
-  else await qSay([`オプションは ＋${op}万円。おさえたね！`,'サイさん「本当に 毎日 つかう ものだけ えらぶ。\nそれが いちばん かしこい オプションの つけかた」']);
-  await qSay([qZ('option'),'サイさん「つぎは、お金を はらう タイミング」','注文住宅は、契約・着工・上棟・引き渡しの\n数回に わけて はらうことが 多い。','でも 住宅ローンは、ふつう 家が\n完成してから 出るんだ。',qZ('shiharai')]);
-  const ts=await qAsk('完成前の 支払いは、どう する？',[['つなぎ融資・分割実行の ローンを つかう','tsunagi'],['自己資金で はらう','self'],['なにも しない','none']],'one');Q.tsunagi=ts;
-  if(ts==='none'){qHP(-15);await qSay(['……着工金の 請求書が とどいた！ はらえない！','宅建士「先に 金融機関と 相談しておかないと。\nつなぎ融資か、分割で 出してくれる ローンを」','あわてて つなぎ融資を くんだ。']);Q.tsunagi='tsunagi'}
-  if(Q.tsunagi==='tsunagi'){Q.cash-=30;await qSay(['つなぎ融資の 利息と 手数料で、\n現金が 30万円 へった。',qZ('tsunagi')])}
-  else await qSay(['自己資金で はらう。利息は かからないけど、\n手元の お金が 一時的に へる。','生活費の よびまで つかわないように 気をつけて。',qZ('tsunagi')]);
-  qSave();
- }else if(t==='tateuri'){qScene('field',[{s:'house',x:50,y:44,sc:3},{s:'sai',x:4,y:100,sc:2,bob:1}]);
-  await qSay([`しょう4：${T.c4}`,'完成した 建売の 内覧の 日。','キッチンは ピカピカ、照明は おしゃれ。','サイさん「さあ、ここからが 見る目の 勝負だよ。\nキッチンの 色は、あとで 変えられる。\n変えられない ものを 見よう」']);
-  const C=[['となりの 窓との 位置','mado',1],['日当たり（何時に 日が 入るか）','hi',1],['境界の しるし（境界標）','kyokai',1],['キッチンの 扉の 色','iro',0],['外構は どこまで ついているか','gaikou',1],['モデルの 家具の センス','kagu',0]];
-  await qSay(['チェックする ところを えらぼう。\n（えらんだら「おわり」）']);
-  const pk={};while(true){const c=await qAsk('えらんだもの：'+(Object.keys(pk).map(k=>C.find(x=>x[1]===k)[0]).join('・')||'なし'),[...C.filter(x=>!pk[x[1]]).map(x=>[x[0],x[1]]),['おわり','end']]);if(c==='end')break;pk[c]=1}
-  const good=C.filter(x=>x[2]&&pk[x[1]]).length,bad=C.filter(x=>!x[2]&&pk[x[1]]).length;
-  await qSay([`変えられない ところの チェック：${good}/4`,pk.mado?'となりの 窓と まどが むかいあわせ……気づけた！\n別の 区画に した。':'住んでから、となりの 窓が まる見えと 気づいた……\nカーテンを あけられない 毎日。',pk.gaikou?'外構は 駐車場の コンクリートまで。\nフェンスと 植栽は 別だと わかった。':'あとで「フェンスは 別料金です」と 言われた……',bad?'扉の 色や 家具は、あとから どうにでも なるよ。':'',qZ('naiken')]);
-  if(good<3)qHP(-10);
-  await qSay(['宅建士「建売は、売主が 不動産会社なので\n契約不適合責任の 通知期間は 引き渡しから\n2年以上に なるのが ふつうです」','「新築なので、柱や 基礎、雨もりは 10年。\n書類で ちゃんと 確かめましょう」',qZ('futekigo')]);
- }else if(t==='chuko'){qScene('battle',[{s:'shady',x:94,y:24,sc:3},{s:'hero',x:26,y:82,sc:4}]);
-  await qSay([`しょう4：${T.c4}`,'えらんだ 家。見た目は きれいだ。','でも、ほんとうの すがたは……？']);
-  const c=await qAsk('どうする？',[['建物の 調査（インスペクション）を たのむ（5〜10万円）','ins'],['見た目で 決める','eye']],'one');
-  if(c==='ins'){Q.cash-=7;await qSay(['床下に シロアリの あと、屋根に 雨もりの あと。','でも 直せる 程度。修理費を 見こんで\n価格の 相談が できた！ 調査費の 何倍も トクした。',qZ('futekigo')])}
-  else{qHP(-15);await qSay(['……住んで 3か月、雨もりが した。','売主は 個人。契約で「通知期間は 引き渡しから\n3か月」と 決まっていた。ぎりぎり……！','宅建士「個人が 売主の 中古は、責任の 期間が 短いか、\n責任を おわない 条件も 多いんです」',qZ('futekigo')])}
-  await qSay([Q.lot==='b'?'宅建士「それと、この 家は 1981年5月より 前の 旧耐震。\n耐震補強の 費用と、住宅ローン控除が つかえるか\n（耐震の 証明が いるか）を 先に 確かめましょう」':'宅建士「築年数で、住宅ローン控除の 条件が かわります。\n1982年以降の 建物なら、そのまま 対象に なります。\nそれより 古い 旧耐震なら、耐震の 証明が いります」',qZ('kyutaishin'),`リフォームの 見積もりは ${Q.reno||300}万円。\n購入と リフォームを まとめて 借りられる ローンも あるよ。`]);
-  const ck=qCnt('sainomado-chuko-v1');if(ck)await qSay([`ちゅうこの しらべがき（中古住宅チェックシート）、\n${ck}こ チェック ずみだね。のこりも 内見で 確かめよう。`]);else await qOffer('chuko','道路・耐震・雨もり・設備まで、内見で 見る ところを まとめてあるよ');
- }else{qScene('castle',[{s:'takken',x:20,y:70,sc:3},{s:'sai',x:4,y:110,sc:1}]);
-  await qSay([`しょう4：${T.c4}`,'えらんだ 部屋の、管理の ようすを しらべよう。','宅建士「管理会社の『重要事項調査報告書』を 読みます。\nあやしい ところを 見つけて ください」']);
-  const C={a:[['修繕積立金の 残高は 計画どおり','zan',0],['管理費の 滞納は ほぼ なし','tai',0],['機械式駐車場の 空きが 多い','kikai',1],['大規模修繕は 3年前に 実施ずみ','okure',0],['修繕積立金は 5年後に 1.3倍の 計画','up',1],['ペット 可','pet',0]],
-   b:[['修繕積立金の 残高が 計画より 少ない','zan',1],['管理費の 滞納が 多い','tai',1],['機械式駐車場が ガラガラ','kikai',1],['ペット 可','pet',0],['大規模修繕が 予定より 遅れている','okure',1],['宅配ボックス あり','box',0]],
-   c:[['修繕積立金が とても 安い（段階的に 上がる 計画）','up',1],['電気の 設備が 地下に ある','denki',1],['機械式駐車場の 台数が 多い','kikai',1],['管理人さんは 日中 常駐','kanri',0],['宅配ボックス あり','box',0],['共用部に ラウンジ','lounge',0]]}[Q.lot]||[];
-  const need=C.filter(x=>x[2]).length;
-  const pk={};while(true){const c=await qAsk('あやしい ものを えらぼう：'+(Object.keys(pk).length?Object.keys(pk).length+'こ':'なし'),[...C.filter(x=>!pk[x[1]]).map(x=>[x[0],x[1]]),['おわり','end']]);if(c==='end')break;pk[c]=1}
-  const good=C.filter(x=>x[2]&&pk[x[1]]).length,wrong=C.filter(x=>!x[2]&&pk[x[1]]).length;
-  await qSay([`見ぬいた あやしい ところ：${good}/${need}`,wrong?'ペット可や 宅配ボックスは、あやしい ところでは ないよ。':'',Q.lot==='b'?'積立金の 不足や 滞納は、将来の 値上げや 一時金の サイン。':Q.lot==='c'?'新築の 積立金は、最初は 安く、あとで 上がる 計画が 多い。\n地下の 電気設備は、浸水の 想定と セットで 見よう。':'管理が ていねいでも、積立金の 値上げ計画は ふつうに ある。\n毎月の 負担が いつ・いくら 上がるかを 見ておこう。','機械式駐車場は、空きが 多いと 維持費が\n管理組合の 重荷に なることも あるんだ。',qZ('houkoku'),qZ('shuzen')]);
-  if(good<need-1){qHP(-12);await qSay([Q.lot==='b'?'……入居 2年後、修繕積立金が 2倍に なった。':'……入居 5年後、修繕積立金の 値上げの 知らせが きた。','報告書を もっと 読んでいれば、予算に 入れておけたのに……'])}
- }
+ const t=Q.type;
+ if(t==='chumon'||t==='oya')return qCh4HM();
+ if(t==='uriken')return qCh4Uriken();
+ if(t==='tateuri')return qCh4Tateuri();
+ if(t==='chuko')return qCh4Chuko();
+ if(t==='newman')return qCh4NewMan();
+ if(t==='usedman')return qCh4UsedMan();
+ if(t==='heiyou')return qCh4Heiyou();
+ if(t==='shacho')return qCh4Shacho();
+}
+async function qCh4HM(){
+ const T=qT();qScene('office',[{s:'takken',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay([`しょう4：${T.c4}`,'住宅展示場に やってきた。\nのぼりが はためいている。','サイさん「まずは、どんな 会社に たのむか だ」']);
+ const hm=await qAsk('どこに 相談する？',[['大手ハウスメーカー','big'],['地元の 工務店','local'],['ローコスト住宅の 会社','low'],['設計事務所（建築家）','arch']],'one');Q.hm=hm;
+ await qSay([{big:'大手は、性能・保証・会社の あんしん感が つよい。\nそのぶん 価格は 高め。広告や 展示場の 費用も 入っている。',local:'地元の 工務店は、自由が きいて、価格も 手ごろな ことが 多い。\nでも 会社に よって 実力の 差が 大きい。\n建てた 家を 見せてもらおう。',low:'ローコストは、間取りや 仕様を しぼって 安くしている。\n「標準」で どこまで 入るかが 勝負だ。',arch:'設計事務所は、設計と 工事が 別。\n建築家が きみの 側に 立って 工事を チェックしてくれる。\nそのぶん 設計料が かかる。'}[hm],qZ('hmtype')]);
+ const bld=Math.max(800,Math.round((Q.gold-(Q.land||0)-Q.gold*T.cost/(100+T.cost))/10)*10);Q.bld=bld;qSave();
+ await qQuiz('A社「坪単価 60万円！」 B社「坪単価 75万円」\nどっちが 安い？',[['A社',false],['B社',false],['同じ 条件の 総額で くらべないと わからない',true]],['せいかい！','坪単価に ふくまれる 範囲は 会社ごとに ばらばら。\n延床面積で 割るか、ベランダや 玄関ポーチも 入れた\n「施工面積」で 割るかでも ちがうんだ。'],['ざんねん。こたえは「わからない」。','坪単価に ふくまれる 範囲や、割る 面積は\n会社ごとに ちがう。総額で くらべよう。'],'tsubo',8);
+ await qQuiz('モデルハウスの キッチン、すてき！ これって……',[['この 会社の 家は ぜんぶ この 仕様',false],['ほとんどが オプション。標準仕様を 見せてもらう',true]],['そう。モデルハウスは オプション山盛りの 見本。','天井の 高さも、広さも、ふつうの 家とは ちがう。\n「標準仕様の 家」を 見せてもらおう。'],['……じつは モデルハウスは オプション山盛り。','標準仕様の 家を 見せてもらおう。'],'model',6);
+ const mk=await qAsk('えいぎょう「プランを つくるので、申込金 10万円 お願いします」',[['はらう','pay'],['返金の 条件を 書面で もらってから','check']],'one');
+ if(mk==='pay'){qHP(-5);Q.cash-=10;await qSay(['……ほかの 会社に 決めたら、\n「申込金は 返金できません」と 言われた。','10万円、パー。',qZ('moushikomi')])}else await qSay(['「契約に 進まなければ 全額 返金」と 書面で もらった。\nこれで あんしんして 比べられる。',qZ('moushikomi')]);
+ const X=Math.round(bld*.92/10)*10,Y=Math.round(bld*.8/10)*10;
+ await qSay([`建物に つかえるのは 約${qm(bld)}万円。\n2社から 見積もりが とどいた。`,`X社「本体工事 一式 ${qm(X)}万円」\nY社「本体工事 ${qm(Y)}万円＋別途工事 いろいろ」`,'サイさん「X社の ほうが 高いけど、ぜんぶ 入り……？\n『一式』って、なにが 入ってるんだろう」']);
+ const items=[['地盤改良','jiban',100],['外構（駐車場・フェンス）','gaikou',180],['給排水の 引き込み','kyuhai',80],['照明・カーテン','shoumei',50],['キッチン','kit',0],['屋根','yane',0]];
+ await qSay(['X社の「一式」に ふくまれて いないかも しれない ものを、\nぜんぶ えらぼう。（えらんだら「おわり」）']);
+ const pickd={};while(true){const c=await qAsk('えらんだもの：'+(Object.keys(pickd).map(k=>items.find(i=>i[1]===k)[0]).join('・')||'なし'),[...items.filter(i=>!pickd[i[1]]).map(i=>[i[0],i[1]]),['おわり','end']]);if(c==='end')break;pickd[c]=1}
+ let hit=0,miss=0,wrong=0,add=0;Q.est={};items.forEach(([l,k,v])=>{if(v>0){if(pickd[k]){hit++;add+=v}else{miss++;Q.est[k]=v}}else if(pickd[k])wrong++});qSave();
+ await qSay([`見ぬいた 別途工事：${hit}/4`,hit===4?'かんぺき！ 宅建士「付帯工事は、本体の 2〜3割 かかることも 多いんです」':`見のがした ものが ${miss}つ ある……。\nこれは あとで ひびくよ。`,wrong?'キッチンや 屋根は、ふつう 本体工事に 入っているよ。':'','X社に「一式」の 中身と「別途」の 金額を\n書面で 出してもらった。これが 正解。',qZ('isshiki'),qZ('futai')]);
+ const ks=await qAsk('えいぎょう「今月が 決算なんです！ 今月中の 契約なら\n200万円 値引き します！」',[['今月中に 契約する！','now'],['値引き前の 見積もりの 中身を 確かめてから','check']],'one');
+ if(ks==='now'){qHP(-10);Q.cash-=80;await qSay(['急いで 契約した。','……でも、間取りが 決まりきって いなかったので、\n契約後の 変更が つぎつぎ 発生。','変更の 追加費用で 80万円……。\n値引きぶん、けっこう 取り返された。',qZ('kessan')])}
+ else await qSay(['見積もりを 確かめたら、値引き前の 金額が\nもともと 高めに なっていた ところが あった。','間取りを 固めてから、値引きも 交渉して 契約した。','決算の 値引きは 本当に ある ことも。\nでも、急がされた 契約は あとで 高くつきがち。',qZ('kessan')]);
+ qScene('office',[{s:'sales',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay(['ショールームの おねえさん「床暖房！ 食洗機！\nタッチレス水栓！ どれも 人気ですよ〜」','オプションの ゆうわくが はじまった！']);
+ const OP=[['床暖房','60'],['大きい 食洗機','25'],['タッチレス水栓','8'],['全室 ダウンライト','30'],['屋上 テラス','150']];let op=0;
+ for(const [l,v] of OP){const c=await qAsk(`「${l}」（＋${v}万円）つける？`,[['つける！','y'],['いらない','n']],'one');if(c==='y')op+=+v}
+ Q.opt=op;const opm=qPMT(op,Q.rate,35);if(op){Q.loan+=op;Q.monthly=Math.round((Q.monthly+opm)*10)/10}qSave();qHud();
+ if(op)await qSay([`オプションの ${op}万円は、借入に のせた。\n毎月の 返済が 約${opm.toFixed(1)}万円 ふえた。`]);
+ if(op>=150){qHP(-12);await qSay([`オプションで ＋${op}万円……！`,'サイさん「1こ 数十万円でも、つみかさなると\n車が 1台 買える。しかも ローンで 35年 払う」'])}
+ else await qSay([`オプションは ＋${op}万円。おさえたね！`]);
+ await qSay(['（オプションは、毎日 つかう ものだけに。\n後から つけられる ものは 後で いい）',qZ('option')]);
+ const kr=await qAsk('打ち合わせは 全部で 15回。決めた ことは どう 残す？',[['毎回、議事録を もらって サインする','doc'],['担当さんを 信じて 口約束','oral']],'one');Q.kiroku=kr;
+ qFlash();await qSay(['……着工の 直前。','担当さん「じつは 退職する ことに なりまして……。\n後任に 引きつぎます！」',kr==='doc'?'議事録が あったので、後任の 人とも\n話が ぴったり 通じた。こまらなかった！':'「その 約束は 聞いていません」\n口約束の コンセントや 棚が、図面に 入っていなかった……']);if(kr!=='doc')qHP(-12);await qSay([qZ('kiroku')]);
+ await qSay(['サイさん「つぎは、お金を はらう タイミング」','注文住宅は、契約・着工・上棟・引き渡しの\n数回に わけて はらうことが 多い。','でも 住宅ローンは、ふつう 家が\n完成してから 出るんだ。',qZ('shiharai')]);
+ const ts=await qAsk('完成前の 支払いは、どう する？',[['つなぎ融資・分割実行の ローンを つかう','tsunagi'],['自己資金で はらう','self'],['なにも しない','none']],'one');Q.tsunagi=ts;
+ if(ts==='none'){qHP(-15);await qSay(['……着工金の 請求書が とどいた！ はらえない！','宅建士「先に 金融機関と 相談しておかないと」','あわてて つなぎ融資を くんだ。']);Q.tsunagi='tsunagi'}
+ if(Q.tsunagi==='tsunagi'){Q.cash-=30;await qSay(['つなぎ融資の 利息と 手数料で、現金が 30万円 へった。',qZ('tsunagi')])}
+ else await qSay(['自己資金で はらう。利息は かからないけど、\n手元の お金が 一時的に へる。',qZ('tsunagi')]);
+ qFlash();await qSay(['地盤調査の 結果が でた。','「柱状改良が 必要です。約100万円」',Q.est.jiban!==undefined?'見積もりに 入れて なかった……！ 現金で はらう ことに。':'はじめから 予算に 入れて あった。セーフ！']);
+ await qQuiz('えいぎょう「うちは 30年保証です！」 これって……',[['なにも しなくても 30年 守られる',false],['10年ごとの 点検や 有償の 補修が 条件の ことが 多い',true]],['そのとおり。','法律で 決まっているのは 構造と 雨もりの 10年。\nそれより 長い 保証は、会社の 有償メンテナンスを\n受けることが 延長の 条件に なっていることが 多いんだ。'],['ざんねん。','長期保証は、有償の 点検・補修が 条件の ことが 多い。\n30年・60年の メンテ費用も 出してもらって 比べよう。'],'hoshou30',8);
+ qSave();
+}
+async function qCh4Uriken(){
+ qScene('office',[{s:'sales',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay(['しょう4：3か月の しれん','土地の 契約を した。ここから 時計が 動きだす。','えいぎょう「建築条件つき なので、3か月以内に\nうちと 工事の 契約を お願いします」','サイさん「売建の キモは、この 3か月。\n間取りを 決めきれるか、勝負だよ」',qZ('uriken')]);
+ await qQuiz('もし 3か月で 間取りが まとまらなかったら？',[['土地の 契約は そのまま。違約金を はらう',false],['工事の 契約が 成立しなければ、土地の 契約は 白紙。手付も 返る（が 原則）',true]],['せいかい。','建築条件つき 土地は、工事の 契約が 成り立たなければ\n土地の 契約も 白紙に もどすのが 原則。\n契約書の「停止条件」「解除条件」の 書きかたを 確かめよう。'],['ちがうよ。','原則は 白紙で、手付も 返る。\nただし 契約書の 書きかたしだい。必ず 確かめて。'],'uriken',8);
+ const c=await qAsk('えいぎょう「標準プランなら すぐ 決まりますよ」',[['標準プランで 決める','std'],['家族の 要望を 3か月で つめきる','custom']],'one');
+ if(c==='custom')await qSay(['毎週 打ち合わせ。家族会議も 毎晩。','1章で 決めた「ぜったい」が、ここで 役に立った！',Q.over?'……でも「ぜったい」が 多すぎて、なかなか まとまらない。\nなんとか ぎりぎりで 間に合った。':'']);else await qSay(['標準プランで 決めた。早い！ でも 自由は 少ない。','売建は、建売と 注文住宅の あいだ。\n「どこまで 変えられるか」を 先に 聞こう。']);
+ if(Q.over&&c==='custom')qHP(-10);
+ const items=[['地盤改良','jiban',100],['外構','gaikou',150],['給排水の 引き込み','kyuhai',60]];Q.est={};
+ const f=await qAsk('見積もりの「標準価格」に、外構や 地盤改良は 入ってる？',[['確かめる','chk'],['入ってるでしょ','skip']],'one');
+ if(f==='chk')await qSay(['「外構・地盤改良・給排水は 別途」と わかった。\n予算に 入れておいた。',qZ('isshiki'),qZ('futai')]);else{items.forEach(i=>Q.est[i[1]]=i[2]);await qSay(['……確かめなかった。',qZ('isshiki')])}
+ Q.opt=0;await qSay([qZ('option')]);qSave();
+}
+async function qCh4Tateuri(){
+ qScene('field',[{s:'house',x:50,y:44,sc:3},{s:'sai',x:4,y:100,sc:2,bob:1}]);
+ await qSay(['しょう4：かんせいぶっけんの まち','完成した 建売の 内覧の 日。','キッチンは ピカピカ、照明は おしゃれ。','サイさん「キッチンの 色は、あとで 変えられる。\n変えられない ものを 見よう」']);
+ const C=[['となりの 窓との 位置','mado',1],['日当たり（何時に 日が 入るか）','hi',1],['境界の しるし（境界標）','kyokai',1],['キッチンの 扉の 色','iro',0],['外構は どこまで ついているか','gaikou',1],['モデルの 家具の センス','kagu',0]];
+ await qSay(['チェックする ところを えらぼう。（えらんだら「おわり」）']);
+ const pk={};while(true){const c=await qAsk('えらんだもの：'+(Object.keys(pk).map(k=>C.find(x=>x[1]===k)[0]).join('・')||'なし'),[...C.filter(x=>!pk[x[1]]).map(x=>[x[0],x[1]]),['おわり','end']]);if(c==='end')break;pk[c]=1}
+ const good=C.filter(x=>x[2]&&pk[x[1]]).length,bad=C.filter(x=>!x[2]&&pk[x[1]]).length;
+ await qSay([`変えられない ところの チェック：${good}/4`,pk.mado?'となりの 窓と まどが むかいあわせ……気づけた！':'住んでから、となりの 窓が まる見えと 気づいた……',pk.gaikou?'外構は 駐車場の コンクリートまで。\nフェンスと 植栽は 別だと わかった。':'あとで「フェンスは 別料金です」と 言われた……',bad?'扉の 色や 家具は、あとから どうにでも なるよ。':'',qZ('naiken')]);
+ if(good<3)qHP(-10);
+ await qSay(['となりの 区画は、まだ 工事中。','えいぎょう「こちらは 完成前ですが、\n図面で 先に 決めて いただけます！」','未完成の 建売は、図面と 仕様書が すべて。\n完成後の 立ち会いで、図面どおりか 確かめよう。',qZ('aota'),'（完成して 半年 以上 売れていない 建売は、\n値引きの 相談に のって くれる ことも あるよ）']);
+ await qSay(['宅建士「売主が 不動産会社なので、\n契約不適合責任の 通知期間は 2年以上が ふつう。\n新築なので 柱や 基礎、雨もりは 10年です」',qZ('futekigo')]);
+}
+async function qCh4Chuko(){
+ qScene('battle',[{s:'shady',x:94,y:24,sc:3},{s:'hero',x:26,y:82,sc:4}]);
+ await qSay(['しょう4：ちゅうこの ラビリンス','中古の ダンジョンは 5かい だて。\nひとつずつ 進もう。']);
+ await qSay(['B1：ものがたりの へや','売主から「物件状況報告書」と「告知書」を もらった。']);
+ await qQuiz('告知書に「5年前、前の 住人が 室内で 自然死」……\nこれは 告知が 必要な こと？',[['自然死は、原則として 告知しなくても よい',true],['人が 亡くなった ことは、すべて 告知が 必要',false]],['せいかい。','国の ガイドラインでは、売買でも 自然死や\n日常の 事故は 原則 告知不要。\nただし 発見が おくれて 特殊清掃が 必要だった ときなどは別。','気になるなら、きみから 聞いて いいんだよ。'],['じつは、自然死は 原則 告知不要なんだ。','事件・自殺など、買う人の 判断に 大きく ひびく\nことは、時期に かかわらず 告知が 原則。'],'kokuchi',6);
+ await qSay(['B2：かたむきの へや','ビー玉を 床に おいたら……ころころ ころがった！']);
+ const ins=await qAsk('どうする？',[['建物の 調査（インスペクション）を たのむ（5〜10万円）','ins'],['見た目で 決める','eye']],'one');
+ if(ins==='ins'){Q.cash-=7;await qSay(['調査の 結果、床の 傾きは 4/1000。','3/1000 未満なら 構造の 問題の 可能性は 低く、\n6/1000 以上なら 高い という 目安が ある。','この 家は 中くらい。床下に シロアリの あと、\n屋根に 雨もりの あとも 見つかった。','修理費を 見こんで 価格を 相談できた！\n調査費の 何倍も トクした。',qZ('katamuki')])}
+ else{qHP(-15);await qSay(['……住んで 3か月、雨もりが した。','売主は 個人。「通知期間は 引き渡しから 3か月」。\nぎりぎり……！','宅建士「個人が 売主の 中古は、責任の 期間が 短いか、\n責任を おわない 条件も 多いんです」',qZ('katamuki')])}
+ await qSay(['B3：さかいめの へや','となりの 家の 屋根の はしが、\nこちらの 敷地に 10cm 出ている……！']);
+ await qQuiz('どうする？',[['気に しない。むかしから だし',false],['売主と となりで 確認して、書面（覚書）に のこして もらう',true]],['そのとおり。','越境は、売る ときや 建て替えの ときに もめる 原因。\n境界標が あるかも 確かめよう。'],['……あとで もめる もとだよ。','越境は 書面で 確認しておくのが 鉄則。'],'ekkyou',8);
+ await qSay(['B4：しょるいの へや']);
+ await qQuiz('建てた ときの「検査済証」が ない……。どう なる？',[['とくに こまらない',false],['増築が むずかしく、ローンや 売却で 苦労する ことが ある',true]],['せいかい。','検査済証は、建てたとき 完了検査に 合格した 証明。\nない 家は、違反が ないか 調べる 手間が かかる。'],['ちがうよ。','検査済証が ないと、増築や ローンで 苦労することがある。'],'kensazumi',8);
+ await qSay([Q.lot==='b'?'しかも この 家は 1978年 建築。旧耐震だ。':'この 家は 新耐震（1982年以降）の 建物だ。','中古の 住宅ローン控除は、1982年以降に 建てた 家なら 対象。\nそれより 前なら、耐震基準適合証明などが いる。',qZ('taishin')]);
+ const kh=await qAsk('既存住宅売買瑕疵保険に 入る？（検査と 保険料で 10万円前後）',[['入る','yes'],['入らない','no']],'one');
+ if(kh==='yes'){Q.cash-=10;await qSay(['保険に 入った。引き渡し後に 構造や 雨もりの\n不具合が 見つかっても、保険で 補修できる。',qZ('kashiho')])}else await qSay(['入らなかった。','（個人が 売主の 中古は、売主の 責任が 短い ぶん、\nこの 保険が たよりに なるんだ）',qZ('kashiho')]);
+ await qSay(['B5：うりぬしの へや','もう 1軒、気になる 家が あった。','不動産会社が 買いとって リフォームした「買取再販」。','売主が 業者なので、契約不適合責任は\n引き渡しから 2年以上が 原則。\n個人の 売主より 守られる。値段は 少し 高め。',qZ('kaitori')]);
+ await qSay([`リフォームの 見積もりは ${Q.reno||300}万円。\n給排水の 配管の 交換も 入れておいた。`,'購入と リフォームを まとめて 借りられる\n一体型の ローンも あるよ。']);
+ const ck=qCnt('sainomado-chuko-v1');if(ck)await qSay([`ちゅうこの しらべがき（中古住宅チェックシート）、\n${ck}こ チェック ずみだね。のこりも 内見で 確かめよう。`]);else await qOffer('chuko','道路・耐震・雨もり・設備まで、内見で 見る ところを まとめてあるよ');
+}
+async function qCh4NewMan(){
+ qScene('castle',[{s:'sales',x:20,y:70,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay(['しょう4：かんせいまちの とう','モデルルームは、ホテルの ロビーみたいだ。','えいぎょう「この 部屋、人気 なんですよ〜」']);
+ await qQuiz('モデルルームの 部屋は……',[['買う 部屋と 同じ 仕様',false],['オプションと 家具で 飾った 見本',true]],['そう。','床材も 照明も 家具も、オプション山盛り。\n標準仕様の 一覧を もらおう。'],['……じつは オプション山盛りの 見本なんだ。'],'model',6);
+ const OP=[['食洗機','20'],['フロアコーティング','25'],['カップボード','40']];let op=0;
+ for(const [l,v] of OP){const c=await qAsk(`オプション「${l}」（＋${v}万円）つける？`,[['つける','y'],['いらない','n']],'one');if(c==='y')op+=+v}
+ Q.opt=op;if(op){Q.loan+=op;Q.monthly=Math.round((Q.monthly+qPMT(op,Q.rate,35))*10)/10;qHud()}await qSay([op?`オプションは ＋${op}万円。借入に のせた。`:'オプションは なし。かしこい。','（外の 業者に たのむと 安い ことも あるよ）',qZ('option')]);
+ await qSay(['えいぎょう「完成は 1年半後です」']);
+ await qQuiz('住宅ローンの 金利は、いつの 金利に なる？',[['申し込んだ ときの 金利',false],['借りる とき（引き渡しの とき）の 金利',true]],['せいかい。','新築マンションは 契約から 引き渡しまで 1〜2年 あくことも。\nその 間に 金利が 上がれば、返済も 上がる。'],['ちがうよ。','金利は、実際に 借りる とき（実行時）の 金利。\n1〜2年 先の 金利は、だれにも わからない。'],'jikkou',8);
+ await qSay(['長期修繕計画を 見た。','修繕積立金は、最初は 月7,000円。\n10年後には 2.5倍の 計画だ。','新築マンションの 積立金は、最初は 安く、\nあとで 上がる「段階増額」が 多いんだ。',qZ('houkoku')]);
+}
+async function qCh4UsedMan(){
+ qScene('castle',[{s:'takken',x:20,y:70,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay(['しょう4：かんりの とう','えらんだ 部屋の、管理の ようすを しらべよう。','宅建士「管理会社の『重要事項調査報告書』を 読みます。\nあやしい ところを 見つけて ください」']);
+ const C={a:[['修繕積立金の 残高は 計画どおり','zan',0],['管理費の 滞納は ほぼ なし','tai',0],['機械式駐車場の 空きが 多い','kikai',1],['大規模修繕は 3年前に 実施ずみ','okure',0],['修繕積立金は 5年後に 1.3倍の 計画','up',1],['ペット 可','pet',0]],
+  b:[['修繕積立金の 残高が 計画より 少ない','zan',1],['管理費の 滞納が 多い','tai',1],['機械式駐車場が ガラガラ','kikai',1],['ペット 可','pet',0],['大規模修繕が 予定より 遅れている','okure',1],['宅配ボックス あり','box',0]],
+  c:[['修繕積立金の 残高は ほぼ 計画どおり','zan',0],['電気の 設備が 地下に ある','denki',1],['機械式駐車場の 台数が 多い','kikai',1],['管理人さんは 日中 常駐','kanri',0],['宅配ボックス あり','box',0],['共用部の 雨もりの 修理あと','ame',1]]}[Q.lot]||[];
+ const need=C.filter(x=>x[2]).length;
+ const pk={};while(true){const c=await qAsk('あやしい ものを えらぼう：'+(Object.keys(pk).length?Object.keys(pk).length+'こ':'なし'),[...C.filter(x=>!pk[x[1]]).map(x=>[x[0],x[1]]),['おわり','end']]);if(c==='end')break;pk[c]=1}
+ const good=C.filter(x=>x[2]&&pk[x[1]]).length,wrong=C.filter(x=>!x[2]&&pk[x[1]]).length;
+ await qSay([`見ぬいた あやしい ところ：${good}/${need}`,wrong?'ペット可や 宅配ボックスは、あやしい ところでは ないよ。':'',Q.lot==='b'?'積立金の 不足や 滞納は、将来の 値上げや 一時金の サイン。':'管理が ていねいでも、積立金の 値上げ計画は ふつうに ある。\n毎月の 負担が いつ・いくら 上がるかを 見ておこう。','機械式駐車場は、空きが 多いと 維持費が\n管理組合の 重荷に なることも あるんだ。',qZ('houkoku')]);
+ if(good<need-1){qHP(-12);await qSay([Q.lot==='b'?'……入居 2年後、修繕積立金が 2倍に なった。':'……入居 5年後、修繕積立金の 値上げの 知らせが きた。','報告書を もっと 読んでいれば、予算に 入れておけたのに……'])}
+ await qQuiz('リノベで 床を フローリングに したい！ まず 確かめるのは？',[['好きな 床材の 色',false],['管理規約の 床材の 遮音の 決まり',true]],['せいかい。','マンションは、下の 階への 音の ため、\n床材の 遮音等級が 決まっている ことが 多い。\nペット・民泊・リフォームの 決まりも 管理規約に。'],['まずは 管理規約だよ。','床材の 遮音の 決まりで、つかえる 床材が かわる。'],'kiyaku',8);
+ await qSay([Q.lot==='b'?'それと この マンションは 旧耐震。\n住宅ローン控除や ローンの 条件を 確かめよう。':'1982年以降の 建物なので、住宅ローン控除の 対象に なる。',qZ('taishin'),'告知書も 読んだ。とくに 気になる ことは なかった。',qZ('kokuchi')]);
+}
+async function qCh4Heiyou(){
+ qScene('office',[{s:'sales',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay(['しょう4：おおやさんの みち','1階に ワンルームを 2戸、2〜3階が 自宅。','サイさん「きみは 今日から、大家さんでも あるんだ」']);
+ await qQuiz('えいぎょう「30年 家賃保証の サブリースなら、\n空室の 心配 ゼロです！」 本当？',[['本当。30年 同じ 家賃が 入る',false],['家賃は 見直される ことが あり、こちらから 解約しにくい 契約も ある',true]],['せいかい。','「保証」でも、家賃は 数年ごとに 見直される ことが 多い。\n契約書の 家賃改定と 解約の 条項を 必ず 読もう。'],['……そう 言いたく なる 気もちは わかる。','でも 家賃は 見直される ことが 多く、\nこちらから やめにくい 契約も ある。'],'sublease',10);
+ const m=await qAsk('賃貸の 部屋の 間取りは？',[['ワンルーム（単身むけ）','one'],['2LDK（ファミリーむけ）','fam']],'one');
+ const near=Q.lot==='a';
+ await qSay([m==='one'?(near?'駅ちかの 単身むけ。需要と ぴったり！':'郊外の ワンルーム……借り手が 見つかりにくい。'):(near?'駅ちかの ファミリー。家賃は 高いが 借り手は 少なめ。':'郊外の ファミリーむけ。車 2台 とめられれば 人気。'),'賃貸の 間取りは「まちの 需要」に 合わせるのが 鉄則。',qZ('juyou')]);
+ if((m==='one')!==near)qHP(-8);
+ const inc=Q.rentIn||12,vac=Q.lot==='b'?.3:Q.lot==='c'?.2:.08;
+ const net=Math.round(inc*(1-vac)*.85*10)/10;
+ await qSay(['1年目の 大家さん 決算。',`家賃 満室で 月${inc}万円。空室を 見こむと ${Math.round(inc*(1-vac)*10)/10}万円。`,`管理の 手数料・修繕を 引いて、手残り 月${net}万円。`,net>=(Q.rentNet||9)?'計画どおり。ローンの 返済を しっかり 助けてくれた！':'計画より 少ない……。ローンの 返済が 重く なった。']);
+ if(net<(Q.rentNet||9))qHP(-10);
+ await qSay(['家賃の 収入が あると、毎年 確定申告が いる。','家賃から 経費（管理費・修繕・建物の 減価償却・\nローンの 利息のうち 賃貸ぶん など）を 引いた\n不動産所得を 申告するんだ。','住宅ローン控除は 自宅の 部分の 面積ぶんだけ。',qZ('shotoku')]);
+ if(qHave('kasu'))await qSay(['かす？うる？の はかりで 見た「手残り」の 考えかたが、\nそのまま 大家さんの 決算だね。']);
+ const items=[['地盤改良','jiban',100],['外構','gaikou',150],['給排水の 引き込み（2系統）','kyuhai',120]];Q.est={};
+ const f=await qAsk('建築の 見積もり、別途工事は 確かめた？',[['確かめた','chk'],['あとで いいや','skip']],'one');
+ if(f==='chk')await qSay(['賃貸の 部屋の ぶん、給排水も 2系統。\n別途工事を 予算に 入れておいた。',qZ('isshiki'),qZ('futai')]);else{items.forEach(i=>Q.est[i[1]]=i[2]);await qSay(['……確かめなかった。',qZ('isshiki')])}
+ await qSay(['支払いは 注文住宅と 同じく、着工・上棟・引き渡しの 数回。','つなぎ融資を つかった。',qZ('shiharai'),qZ('tsunagi')]);Q.cash-=30;Q.tsunagi='tsunagi';qSave();
+}
+async function qCh4Shacho(){
+ qScene('castle',[{s:'takken',x:20,y:70,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+ await qSay(['しょう4：しゃたくの とう','税理士さんと 宅建士が まっていた。']);
+ if(Q.co!=='co'){await qSay(['個人で 買う ルートだね。','自宅の 一部を 会社の 事務所に するなら、\n面積などで 按分して、事務所の 部分だけ 会社の 経費に。','住宅ローン控除は、自宅の 部分だけ。\n事務所が 半分を こえると、控除が つかえなくなる。',qZ('anbun')]);
+  await qQuiz('会社の 応接室も かねて、リビングを 60㎡に。\nこれは 事務所？ 自宅？',[['ぜんぶ 事務所に して 経費に',false],['実際に つかう 割合で 合理的に 按分する',true]],['せいかい。','家族も つかう リビングを ぜんぶ 経費は むずかしい。\n実態に 合った 按分を、税理士と 決めよう。'],['……税務調査で つっこまれる パターンだ。','実態に 合った 按分を。'],'anbun',8);
+  await qSay(['それと、豪華すぎる 家は、のちのち 会社に\n売ったり 貸したり する ときにも 注目される。',qZ('gouka')]);return}
+ await qSay(['会社が 持つ 社宅に 社長が 住む。','社長が 会社に はらう 家賃が「賃貸料相当額」より\n安いと、差額が 社長の 給与と みなされる。','国税庁の 計算式で、実際に 計算してみよう。',qZ('shataku')]);
+ const area=Q.lot==='b'?300:Q.lot==='c'?160:120,bt=1200,lt=1500;
+ const small=area<=132;let fee;
+ if(small)fee=bt*0.002+12*(area/3.3)/10000+lt*0.0022;else fee=(bt*0.12+lt*0.06)/12;
+ const gou=area>240;
+ await qSay([`この 家は 木造、延床 ${area}㎡。\n建物の 固定資産税の 課税標準 ${qm(bt)}万円、土地 ${qm(lt)}万円 とする。`,small?`木造で 132㎡以下なので「小規模な 住宅」。\n① 建物 ${qm(bt)}万×0.2%\n② 12円×（${area}㎡÷3.3㎡）\n③ 土地 ${qm(lt)}万×0.22%`:`132㎡を こえるので「小規模で ない 住宅」。\n（建物 ${qm(bt)}万×12% ＋ 土地 ${qm(lt)}万×6%）÷12`,gou?'……でも まって。240㎡を こえて プールつき。\nこれは「豪華社宅」。計算式は つかえず、\n時価の 家賃が 基準に なる！':`賃貸料相当額は、月 約${(Math.round(fee*10)/10).toLocaleString('ja-JP')}万円。`,gou?'':small?'小規模な 住宅は、この 額が かなり おさえられる。\n家の 広さで、社長の 負担が 大きく かわるんだ。':'小規模な 住宅と くらべると、ぐっと 高く なる。\n広さの 線引きが 大事。']);
+ if(gou){qHP(-10);await qSay(['社長「……プールは あきらめるか」',qZ('gouka')])}else await qSay([qZ('gouka')]);
+ await qQuiz('社長が 家賃を 1円も はらわないと？',[['会社の 経費に なって おトク',false],['賃貸料相当額が まるごと 社長の 給与と みなされる',true]],['せいかい。','給与と みなされれば、所得税や 社会保険料に ひびく。\n会社も 源泉徴収の 問題に なる。','社宅規程を つくって、家賃を 給与から 天引きする のが 基本。'],['ざんねん。','はらわなければ、その ぶんが 給与と みなされる。'],'shataku',10);
+ await qSay(['出口も 考えておこう。','社長を 退任したら？ 会社を つがせたら？\nその 家は 会社の もの。','個人で 買い取るなら、時価で。\n安く 買えば、差額が 給与や 贈与に なる。','税理士さんと、10年先・20年先の 形まで\n話しておこう。']);
 }
 
+/* ---- 5章 契約の城 */
 async function qCh5(){
  qScene('castle',[{s:'sai',x:4,y:96,sc:2,bob:1}]);
  await qSay(['しょう5：けいやくの しろ','この しろには、ボスが いるらしい。']);
@@ -433,74 +638,89 @@ async function qCh5(){
  await qSay([Q.juusetsu?'えらい！ ボスの 弱点が 見えた。（ヒントつきで たたかえる）':'……当日に 読み切るのは むずかしいよ。\nヒントなしで たたかうことに なる。',qZ('juusetsu')]);
  qFlash();qScene('battle',[{s:'boss',x:94,y:18,sc:4},{s:'hero',x:26,y:82,sc:4}]);
  await qSay(['「みっつの きげん」が あらわれた！','ボス「ふっふっふ……契約書の 小さな 字を\n読まない やつは、みんな 食べて やる」']);
- const H=Q.juusetsu,T=qT();let win=0;
- const q3=T.new?['ボス「住んでから 雨もり？ もう おそい！」',[['新築の 雨もりは、引き渡しから 10年 責任を 問える','o'],['なにも できない','x']],'futekigo','（ヒント：新築は、構造と 雨もりは 10年と 法律で 決まっている）']
-  :['ボス「住んでから 不具合？ もう おそい！」',[['通知期間の 中なら 売主に 責任を 問える。だから 期間を 確かめる','o'],['中古だから なにも できない','x']],'futekigo','（ヒント：重説と 契約書の「契約不適合責任」の 通知期間。個人の 売主だと 短い ことが 多い）'];
+ const H=Q.juusetsu;let win=0;
+ const q3=qNB()?['ボス「住んでから 雨もり？ もう おそい！」',[['新築の 雨もりは、引き渡しから 10年 責任を 問える',true],['なにも できない',false]],'futekigo','（ヒント：新築は、構造と 雨もりは 10年と 法律で 決まっている）']
+  :['ボス「住んでから 不具合？ もう おそい！」',[['中古だから なにも できない',false],['通知期間の 中なら 売主に 責任を 問える。だから 期間を 確かめる',true]],'futekigo','（ヒント：契約不適合責任の 通知期間。個人の 売主だと 短い ことが 多い）'];
  const Qs=[
-  ['ボス「手付を 放棄すれば、いつでも 契約を やめられる。……そうだろう？」',[['いつでも やめられる','x'],['相手が 契約の 実行に 着手するまで（または 決めた 期日まで）','o']],'tetsuke','（ヒント：重説の「手付解除」の 欄に 期日が 書いてあった）'],
-  ['ボス「ローンが 通らなくても、手付は 返ってこないぞ！」',[['期限内なら、ローン特約で 白紙にできる','o'],['あきらめるしか ない','x']],'loantoku','（ヒント：「住宅ローン特約」の 期限の 日付に 丸を つけておいた）'],q3];
- for(const [q,o,z,hint] of Qs){await qSay([q,H?hint:'']);const a=await qAsk('どうする？',o,'one');
-  if(a==='o'){win++;QR.shake=10;await qSay(['こうかは ばつぐんだ！',qZ(z)])}else{qHP(-12);await qSay(['……ちがった！ HPが 12 へった。',`正しくは「${o.find(x=>x[1]==='o')[0]}」。`,qZ(z)])}}
+  ['ボス「手付を 放棄すれば、いつでも 契約を やめられる。……そうだろう？」',[['いつでも やめられる',false],['相手が 契約の 実行に 着手するまで（または 決めた 期日まで）',true]],'tetsuke','（ヒント：重説の「手付解除」の 欄に 期日が 書いてあった）'],
+  ['ボス「ローンが 通らなくても、手付は 返ってこないぞ！」',[['期限内なら、ローン特約で 白紙にできる',true],['あきらめるしか ない',false]],'loantoku','（ヒント：「住宅ローン特約」の 期限の 日付に 丸を つけておいた）'],q3];
+ const extra={oya:['ボス「土地を 担保に するのに、親の ハンコは いらないぞ！」',[['親の 承諾（実印・印鑑証明）が いる',true],['いらない',false]],'tanpo','（ヒント：担保提供者は 土地の 持ち主）'],
+  uriken:['ボス「3か月で まとまらなくても、土地は 買ってもらう！」',[['工事の 契約が 成り立たなければ 白紙が 原則',true],['しかたない',false]],'uriken','（ヒント：建築条件の 条項を 読んだ）'],
+  heiyou:['ボス「サブリース契約は、家賃が ずっと 同じだ！」',[['家賃改定の 条項を 確かめる',true],['信じる',false]],'sublease','（ヒント：契約書の「賃料の改定」の 条）'],
+  shacho:['ボス「社宅の 家賃は、てきとうに 決めて いいぞ！」',[['賃貸料相当額の 計算で 決め、社宅規程に 書く',true],['てきとうで いい',false]],'shataku','（ヒント：国税庁の 計算式）'],
+  newman:['ボス「完成前でも、もう 解約は できないぞ！」',[['手付を 放棄すれば、相手が 着手するまで 解約できる（が 原則）',true],['ぜったい できない',false]],'tetsuke','（ヒント：手付解除の 期限）']}[Q.type];
+ if(extra)Qs.push(extra);
+ for(const [q,o,z,hint] of Qs){await qSay([q,H?hint:'']);const a=await qAsk('どうする？',o.map(([t,v],i)=>[t,v?'o':'x'+i]),'one');
+  if(a==='o'){win++;QR.shake=10;await qSay(['こうかは ばつぐんだ！',qZ(z)])}else{qHP(-12);await qSay(['……ちがった！ HPが 12 へった。',`正しくは「${o.find(x=>x[1])[0]}」。`,qZ(z)])}}
  Q.boss=win;qSave();
- await qSay([win===3?'「みっつの きげん」を たおした！':'「みっつの きげん」は 去っていった……','サイさん「この 3つの 期限は、手帳と スマホの\n両方に 書いておこう。契約で いちばん だいじな 日付だよ」',Q.type==='chumon'?'（注文住宅は、土地の 売買契約と 建物の 工事請負契約の\nふたつが ある。工事の 契約は、図面と 見積もりが\nかたまってから 結ぼう）':'']);
+ await qSay([win===Qs.length?'ボスを たおした！':'ボスは 去っていった……','サイさん「この 期限は、手帳と スマホの\n両方に 書いておこう。契約で いちばん だいじな 日付だよ」',['chumon','oya','heiyou'].includes(Q.type)?'（注文住宅は、土地の 売買契約と 建物の 工事請負契約の\nふたつ。工事の 契約は、図面と 見積もりが\nかたまってから 結ぼう）':'']);
 }
 
+/* ---- 6章 引き渡し */
 async function qCh6(){
  const T=qT();
  qScene('port',[{s:'sai',x:20,y:58,sc:2,bob:1},{s:'hero',x:44,y:52,sc:3}]);
  await qSay(['しょう6：ひきわたしの みなと','いよいよ 引き渡し。でも その前に……']);
- if(T.new){const s=await qAsk(`サイさん「${Q.type==='chumon'?'施主検査':'引き渡し前の 立ち会い'}、どう する？」`,[['マスキングテープと 図面を 持って、2〜3時間 見る','good'],['ざっと 10分で','fast']],'one');
+ if(qNB()){const s=await qAsk(`サイさん「${['chumon','oya','heiyou','uriken'].includes(Q.type)?'施主検査':Q.type==='newman'?'内覧会':'引き渡し前の 立ち会い'}、どう する？」`,[['マスキングテープと 図面を 持って、2〜3時間 見る','good'],['ざっと 10分で','fast']],'one');
   if(s==='good')await qSay(['壁の キズ、扉の たてつけ、コンセントの 位置。\n7か所に テープを はった。','いつまでに 直すか、書面で もらった！',qZ('seshu')]);
   else{qHP(-8);await qSay(['住んでから、床の キズと 扉の ずれに 気づいた……','引き渡しの あとだと、もとから あったか\nわかりにくいんだ。',qZ('seshu')])}}
  else{const s=await qAsk('サイさん「引き渡しの 前に、なにを 確かめる？」',[['付帯設備表と 物件状況報告書を 見ながら、現地で 確認','good'],['カギを もらえば OK','fast']],'one');
   if(s==='good')await qSay(['エアコンは 2台 のこる、照明は 撤去、\n給湯器は 去年 交換ずみ。書類と 現地が 一致した！','物置に 前の 持ち主の 荷物（残置物）が あったので、\n引き渡しまでに 片づけて もらった。',qZ('fuzoku')]);
   else{qHP(-8);await qSay(['入ってみたら、エアコンが ぜんぶ ない！\n物置には 前の 持ち主の 荷物が どっさり……','付帯設備表を 見ていれば、気づけたのに。',qZ('fuzoku')])}}
+ if(Q.type==='heiyou')await qSay(['賃貸の 部屋の 入居者 募集も はじまった。','管理会社に 募集と 管理を まかせた。\n（管理の 手数料は 家賃の 5%前後が 多い）']);
+ if(Q.type==='oya')await qSay(['建物は きみの 名義で 登記。土地は お父さんの まま。','土地と 建物の 持ち主が ちがう 形だ。\n将来の 相続で、この 土地を だれが つぐか、\n家族で 話しておこう。']);
  const cr=T.cost,base=Math.round(Q.gold*cr/100/(1+cr/100)),cost=Math.max(0,base-(Q.paid||0));
- await qSay([`諸費用の 請求が きた。\n登記・ローンの 手数料・火災保険・印紙${T.new&&Q.type!=='chumon'?'':'・仲介手数料'}など、${qm(cost)}万円。`,(Q.paid?`（土地の 分 ${qm(Q.paid)}万円は もう 払ったから、その のこり）\n`:'')+'これは 現金で はらう ものが 多いんだ。',qZ('shokei')]);
- Q.cash-=cost;const miss=Object.values(Q.est||{}).reduce((a,b)=>a+b,0);
- if(miss){Q.cash-=miss;qFlash();await qSay([`さらに……見積もりで 見のがした 別途工事の 請求、${qm(miss)}万円！`,Q.est.gaikou?'外構が まだ できていない。\nこのままだと 駐車場が 砂利の ままだ……':'追加の 工事費が とどいた……'])}
- if(Q.opt)Q.cash-=0; // オプションは借入に入れた扱い（毎月の返済がふえる）
+ await qSay([`諸費用の 請求が きた。\n登記・ローンの 手数料・火災保険・印紙など、${qm(cost)}万円。`,(Q.paid?`（土地の 分 ${qm(Q.paid)}万円は もう 払ったから、その のこり）\n`:'')+'これは 現金で はらう ものが 多いんだ。',qZ('shokei')]);
+ const coPay=Q.type==='shacho'&&Q.co==='co';if(coPay)await qSay(['（社宅なので、この 諸費用は 会社が はらう。\n会社の 経費や 資産に なる ぶんは、税理士さんと 整理しよう）']);else Q.cash-=cost;const miss=coPay?0:Object.values(Q.est||{}).reduce((a,b)=>a+b,0);
+ if(miss){Q.cash-=miss;qFlash();await qSay([`さらに……見のがした 別途工事の 請求、${qm(miss)}万円！`,Q.est&&Q.est.gaikou?'外構が まだ できていない。\nこのままだと 駐車場が 砂利の ままだ……':'追加の 工事費が とどいた……'])}
  qSave();
  if(Q.cash<0){qHP(-20);await qSay([`現金が ${qm(-Q.cash)}万円 たりない！`,'生活費の よびを 取りくずして、なんとか はらった。\nHPが 20 へった。','サイさん「諸費用と 付帯工事は、\nはじめから よさんに 入れておくのが 鉄則だよ」'])}
  else await qSay([`手元に のこった 現金は ${qm(Q.cash)}万円。`,Q.cash<n(Q.inp.live)*3?'ちょっと 心ぼそいね。':'よゆうを 残せた。えらい！']);
- const k=await qAsk('サイさん「住宅ローン控除、1年目は どうする？」',[['会社の 年末調整で やってもらう','nen'],['自分で 確定申告する','kaku']],'one');Q.koujo=k;
- const kt=qTool('koujo');const yr=kt&&kt.R.rows[0]?Math.round(kt.R.rows[0].got*10)/10:0;
- if(k==='kaku')await qSay(['せいかい！ 1年目は 自分で 確定申告。\n2年目からは、会社員なら 年末調整で できる。',kt?`こうじょの ふくろ（住宅ローン控除の目安）では、\n1年目に 約${yr}万円、${kt.R.years}年で 合計 約${qm(kt.R.tot)}万円 もどる 計算だね。`:'',Q.type==='chuko'||Q.type==='mansion'?'（中古は、建てた 年や 耐震の 証明で\n使えるか どうかが かわるよ）':'',qZ('koujo')]);
- else{qHP(-8);await qSay(['……1年目は 会社では やってくれないんだ。','申告しないと、1年目の 控除が 受けられない。\n（5年以内なら さかのぼって 申告できるけど）',qZ('koujo')])}
- if(!kt)await qOffer('koujo','家の 種類と 借入額から、何年で いくら もどるか わかるよ');
- if(qHave('furusato'))await qSay(['ふるさとの つぼ（ふるさと納税）も もってるね。','ローン控除が 住民税からも 引かれると、\nふるさと納税の 上限が 下がることが あるよ。\n控除が 始まった年は、上限を 計算しなおそう。']);
- await qSay(['それと、団体信用生命保険（団信）。','ローンを 借りた 人に もしものことが あったら、\nのこりの ローンは 保険で 返される。','つまり 家族に 必要な 保障額が 下がる。\n生命保険の 見なおしどき なんだ。']);
- const hs=qTool('hoshou');
- if(hs)await qSay(['まもりの たて（必要保障額）を 見たよ。\n家を 買う 前の 計算なら、団信で 住居費が\nなくなる 分、必要な 額は もっと 下がるはず。\nもう一度 計算してみて。']);else await qOffer('hoshou','遺族年金と 貯蓄で たりない 分だけを 計算できるよ');
- if(qHave('iryou'))await qSay(['いやしの くすりばこ（病気・けがの備え）も もってるね。\n団信の がん・疾病の 特約と、医療保険の 重なりも 見ておこう。']);
+ if(Q.type==='shacho'&&Q.co==='co')await qSay(['会社の 社宅なので、住宅ローン控除は なし。','そのかわり、毎月の 家賃を 給与から 天引き する\n社宅規程を 会社で つくった。']);
+ else{const k=await qAsk('サイさん「住宅ローン控除、1年目は どうする？」',[['会社の 年末調整で やってもらう','nen'],['自分で 確定申告する','kaku']],'one');Q.koujo=k;
+  const kt=qTool('koujo');const yr=kt&&kt.R.rows[0]?Math.round(kt.R.rows[0].got*10)/10:0;
+  if(k==='kaku')await qSay(['せいかい！ 1年目は 自分で 確定申告。\n2年目からは、会社員なら 年末調整で できる。',kt?`こうじょの ふくろ（住宅ローン控除の目安）では、\n1年目に 約${yr}万円、${kt.R.years}年で 合計 約${qm(kt.R.tot)}万円 もどる 計算だね。`:'',Q.type==='heiyou'?'（賃貸併用は、自宅の 部分の 面積ぶんだけ。\n不動産所得の 申告と いっしょに やろう）':'',['chuko','usedman'].includes(Q.type)?'（中古は、建てた 年や 耐震の 証明で\n使えるか どうかが かわるよ）':'',Q.type==='shacho'?'（社長は 会社員と ちがい、毎年 自分で 確定申告する ことも 多いね）':'',qZ('koujo')]);
+  else{qHP(-8);await qSay(['……1年目は 会社では やってくれないんだ。','申告しないと、1年目の 控除が 受けられない。\n（5年以内なら さかのぼって 申告できるけど）',qZ('koujo')])}
+  if(!kt)await qOffer('koujo','家の 種類と 借入額から、何年で いくら もどるか わかるよ');
+  if(qHave('furusato'))await qSay(['ふるさとの つぼ（ふるさと納税）も もってるね。','ローン控除が 住民税からも 引かれると、\nふるさと納税の 上限が 下がることが あるよ。'])}
+ if(!(Q.type==='shacho'&&Q.co==='co')){await qSay(['それと、団体信用生命保険（団信）。','ローンを 借りた 人に もしものことが あったら、\nのこりの ローンは 保険で 返される。','つまり 家族に 必要な 保障額が 下がる。\n生命保険の 見なおしどき なんだ。']);
+  const hs=qTool('hoshou');
+  if(hs)await qSay(['まもりの たて（必要保障額）を 見たよ。\n家を 買う 前の 計算なら、団信で 住居費が\nなくなる 分、必要な 額は もっと 下がるはず。']);else await qOffer('hoshou','遺族年金と 貯蓄で たりない 分だけを 計算できるよ');
+  if(qHave('iryou'))await qSay(['いやしの くすりばこ（病気・けがの備え）も もってるね。\n団信の がん・疾病の 特約と、医療保険の 重なりも 見ておこう。'])}
  const s=await qAsk(qIsMan()?'さいごに。修繕積立金とは べつに、\n部屋の 中の 修理の つみたては？':'さいごに。修繕の つみたては？',[['毎月 1〜2万円 つみたてる','yes'],['こわれたら 考える','no']],'one');Q.shuzen=s;qSave();
  if(s==='yes')await qSay([qIsMan()?'いい こころがけ。給湯器や 水まわり、内装は\n自分もちだからね。':'いい こころがけ。10〜15年で 外壁や 屋根の\n工事が くるからね。',qZ('shuzen')]);
  else await qSay(['……その ことばを、10年後の きみに\nとどけておくよ。',qZ('shuzen')]);
 }
 
+/* ---- 7章 20年後 */
 async function qCh7(){
  qScene('future',[{s:'sai',x:6,y:108,sc:2,bob:1}]);
  await qSay(['しょう7：20年後の みらい','時は ながれ……']);
- if(Q.rtype==='hendo'){const m0=qPMT(Q.loan,Q.rate,35),m1=qPMT(Q.loan,Q.rate+1.5,35);qFlash();
+ if(Q.rtype==='hendo'&&!(Q.type==='shacho'&&Q.co==='co')){const m0=qPMT(Q.loan,Q.rate,35),m1=qPMT(Q.loan,Q.rate+1.5,35);qFlash();
   await qSay(['5年目。ニュース「政策金利、ひきあげ」',`変動金利が 1.5%あがった。\n毎月の 返済は ${m0.toFixed(1)}万 → 約${m1.toFixed(1)}万円。`,'（5年ルールで すぐには かわらない 銀行も あるけど、\n利息は 消えない。あとに まわるだけ）']);
   const pp=qTool('prepay');
   const c=await qAsk('どうする？',[['繰上げ返済で 元金を へらす','pre'],['このまま がんばる','stay']],'one');
   if(c==='pre'){await qSay([pp?`くりあげの つるはしを つかった！\n繰上げ返済シミュレーターの 計算では、${qm(n(pp.V.amount))}万円で\n利息が 約${qm(pp.R.short.saved)}万円 へる はずだったね。`:'繰上げ返済で 元金を へらした！\n利息が かかる もとが へるから、上がった 金利の 影響も 小さくなる。','ただし、手元の お金を 使いすぎないこと。\n生活費の よびは のこしておこう。']);qHP(Q.gate==='max'?-10:0);if(!pp)await qOffer('prepay','期間短縮と 返済額軽減、どっちが トクか わかるよ')}
   else if(Q.gate==='max'){qHP(-25);await qSay(['借りられる額の 門を くぐった きみには、\nかなり きつい……！ HPが 25 へった。'])}else{qHP(-5);await qSay(['返せる額で 借りていたから、\nなんとか もちこたえた！'])}}
+ else if(Q.type==='shacho'&&Q.co==='co')await qSay(['5年目。金利が あがった。','会社の 借入の 金利も あがって、\n社宅の 費用が 会社の 利益を 少し けずった。']);
  else await qSay(['5年目。金利が あがった ニュース。','でも 固定金利の きみの 返済は かわらない。\nあんしんを 買っていたんだね。']);
+ if(Q.type==='heiyou'){await qSay(['10年目。賃貸の 部屋の 1戸が 半年 空室……','エアコンと 壁紙の 交換で 40万円。','賃貸は「空室」と「入れかわりの 修繕」が つきもの。']);if(Q.lot!=='a')qHP(-12);await qSay(['でも……15年目。子どもが 結婚して、\n賃貸の 部屋に 住みたいと 言いだした。','賃貸併用は、将来 二世帯に できるのも つよみだ。'])}
  if(qIsMan()){await qSay(['12年目。管理組合から おしらせ。\n「修繕積立金を 1.5倍に 改定します」','マンションの 積立金は、段階的に 上がる\n計画も 多いんだ。']);if(Q.lot==='b'){qHP(-15);await qSay(['B の マンションは、さらに 一時金 80万円……！'])}}
- else{await qSay([`12年目。${Q.type==='chuko'?'屋根と 外壁、それに 給湯器も 寿命':'外壁と 屋根の 塗りかえ'}。\n見積もりは ${Q.type==='chuko'?200:150}万円。`])}
+ else if(Q.type!=='heiyou')await qSay([`12年目。${Q.type==='chuko'?'屋根と 外壁、それに 給湯器も 寿命':'外壁と 屋根の 塗りかえ'}。\n見積もりは ${Q.type==='chuko'?200:150}万円。`]);
  if(Q.shuzen==='yes')await qSay(['つみたてて おいた お金で はらえた！']);else{qHP(-15);await qSay(['……つみたてて いなかった。\n教育費と かさなって、きびしい 年に なった。'])}
- const ev=await qAsk('15年目。会社から「転勤」の 話が……！',[['単身赴任する','tan'],['家を 貸して 家族で 引っ越す','kasu'],['家を 売って 引っ越す','uru']],'one');
- if(ev==='kasu')await qSay(['家を 貸すことに した。','ただし 住宅ローンは「自分が 住む 家」の ための ローン。\n貸すなら、まず 金融機関に 相談が いる。','家賃から 管理の 手数料・固定資産税・ローンを\n引いた「手残り」が プラスか どうかが 勝負。',qHave('kasu')?'かす？うる？の はかりで くらべた とおりだね。':'「貸す・売る 比べる診断」で くらべられるよ。',qZ('tenkin')]);
- else if(ev==='uru')await qSay(['家を 売ることに した。','売った お金で ローンを 返し切れるか が 勝負。',qHave('sell')?'すみかえの かぎ（売却・住み替え）で 計算した とおり。':'「売却・住み替えシミュレーター」で、\n返し切れる 価格が わかるよ。',qZ('tenkin')]);
- else await qSay(['単身赴任を えらんだ。家族の 時間は へったけど、\n家は そのまま 守れた。','（どれが 正解かは、家族しだい。\n「貸す」「売る」の 道を 知っておく だけで、\n選べる はばが 広がるんだ）',qZ('tenkin')]);
- await qSay(['20年後。子どもは 巣立っていった。','ふたりには、少し 広すぎる 家。','サイさん「さあ、この 家は……\n売れるかな？ 貸せるかな？」']);
- const lot=Q.lot;let r;
- if(lot==='b'){qHP(-20);r={chumon:['再建築不可の 土地は、買い手が ほとんど いない。','思った 値段の 半分以下でも 売れなかった……'],tateuri:['古い 擁壁の ある 旗竿地は、買い手が 少ない。','擁壁の 作りなおしを 見こまれて、大きく 値引き された……'],chuko:['旧耐震で 再建築不可。建物の 価値は ほぼ ゼロ。','土地としても 売りにくく、買い手が 見つからない……'],mansion:['積立金 不足の 古い マンションは、買い手が 慎重。','相場より かなり 安くしか 売れなかった……']}[Q.type]}
- else if(lot==='c')r=['郊外の 物件。買い手は ゆっくり 見つかった。','浸水の 想定は、買う 人も 気にする ポイントだ。'];
+ if(Q.type==='oya'){await qSay(['18年目。お父さんが 亡くなった。','土地は 遺産分割で きみが つぐ ことに。',Q.nisetai==='yes'?'同居していたので「小規模宅地等の特例」が つかえて、\n相続税の 評価が 大きく 下がった。':'別の 家だったので、特例の 条件が きびしく、\n相続税の 計算が 重く なった……',Q.oyaUse==='chidai'?'地代を はらっていた 件で、税務署から\n「借地権は？」と 聞かれた……税理士さんに 助けられた。':'','兄弟とは、生前に 話していたので、\nもめずに すんだ。']);if(Q.nisetai!=='yes')qHP(-8);if(Q.oyaUse==='chidai')qHP(-8)}
+ if(Q.type==='shacho'){await qSay(['20年後。社長を 退任して、息子に 会社を つがせる 日。',Q.co==='co'?'社宅は 会社の もの。住みつづけるなら、\n時価で 買いとるか、家賃を はらいつづけるか。\n税理士さんと 決めておいて よかった。':'家は 個人の もの。会社の 事務所に していた 部分は、\n按分を 整理して、事業承継の 話から 切りはなした。']);if(Q.lot==='b')qHP(-12)}
+ else{const ev=await qAsk('15年目。会社から「転勤」の 話が……！',[['単身赴任する','tan'],['家を 貸して 家族で 引っ越す','kasu'],['家を 売って 引っ越す','uru']],'one');
+  if(ev==='kasu')await qSay(['家を 貸すことに した。','ただし 住宅ローンは「自分が 住む 家」の ための ローン。\n貸すなら、まず 金融機関に 相談が いる。','家賃から 管理の 手数料・固定資産税・ローンを\n引いた「手残り」が プラスか どうかが 勝負。',qHave('kasu')?'かす？うる？の はかりで くらべた とおりだね。':'「貸す・売る 比べる診断」で くらべられるよ。',qZ('tenkin')]);
+  else if(ev==='uru')await qSay(['家を 売ることに した。','売った お金で ローンを 返し切れるか が 勝負。',qHave('sell')?'すみかえの かぎ（売却・住み替え）で 計算した とおり。':'「売却・住み替えシミュレーター」で、\n返し切れる 価格が わかるよ。',qZ('tenkin')]);
+  else await qSay(['単身赴任を えらんだ。家族の 時間は へったけど、\n家は そのまま 守れた。','（「貸す」「売る」の 道を 知っておく だけで、\n選べる はばが 広がるんだ）',qZ('tenkin')])}
+ await qSay(['20年後。子どもは 巣立っていった。','サイさん「さあ、この 家は……\n売れるかな？ 貸せるかな？」']);
+ let r;
+ if(Q.type==='oya')r=['親の 土地の 家は、親せきとの 関係も あって\nかんたんには 売れない。','でも、家族の 土地を つぎの 世代に つなげた。\nそれも ひとつの 答えだ。'];
+ else if(Q.lot==='b'){qHP(-20);r=qPick({chumon:['再建築不可の 土地は、買い手が ほとんど いない。','思った 値段の 半分以下でも 売れなかった……'],tateuri:['古い 擁壁の ある 旗竿地は、買い手が 少ない。','擁壁の 作りなおしを 見こまれて、大きく 値引き された……'],uriken:['小さな 家しか 建たない 土地は、買い手が 少ない。'],chuko:['旧耐震で 再建築不可。建物の 価値は ほぼ ゼロ。','土地としても 売りにくく、買い手が 見つからない……'],newman:['郊外の バス便。積立金も 高くなって、\n買い手が つかない……'],usedman:['積立金 不足の 古い マンションは、買い手が 慎重。','相場より かなり 安くしか 売れなかった……'],heiyou:['空室だらけの 地域の 賃貸併用。\n「収益物件」としても 自宅としても 売りにくい……'],shacho:['300㎡の 邸宅は、買い手が かぎられる。','プールの 維持費も 重く、値段を 大きく 下げた……']},['売りにくかった……'])}
+ else if(Q.lot==='c')r=['郊外の 物件。買い手は ゆっくり 見つかった。','浸水の 想定は、買う 人も 気にする ポイントだ。'];
  else r=['駅ちかは、建物が 古くなっても 人気。','すぐに 買い手が 見つかった！'];
- if(Q.over&&Q.type==='chumon')r.push('ただ、こだわりを つめこんだ 間取りは、\n次の 買い手の 好みとは ちがったみたい。');
+ if(Q.over&&['chumon','oya'].includes(Q.type))r.push('ただ、こだわりを つめこんだ 間取りは、\n次の 買い手の 好みとは ちがったみたい。');
  await qSay([...r,qZ('deguchi'),'家は 一生ものとは かぎらない。\n次の 住まいを 選べる 買いかたが、いちばん つよいんだ。','そして いつか……きみが 家を「のこす」側に なる。',qHave('souzoku')?'のこす人の まきものも もう もってるね。さすが。':'その ときは「相続の準備チェックシート」を ひらいてね。']);
 }
 
@@ -510,9 +730,9 @@ async function qRescue(){if(Q.hp>0)return;qScene('field',[SAI_A]);qFlash();
 
 async function qEnding(){
  qScene('field',[SAI_A]);Q.done=true;qSave();track('quest_clear',{type:Q.type,z:Object.keys(Q.zukan).length,hp:Q.hp});
- const zc=Object.keys(Q.zukan).length,reach=QZBASE.length+(QZTYPE[Q.type]||[]).length,score=Math.max(0,Math.round(Math.min(1,zc/(reach-2))*70+Q.hp*.3)-(Q.ko||0)*5);
+ const zc=Object.keys(Q.zukan).length,reach=QZBASE.length+(QZTYPE[Q.type]||[]).length,score=Math.max(0,Math.round(Math.min(1,zc/(reach-3))*70+Q.hp*.3)-(Q.ko||0)*5);
  const rank=score>=85?'S':score>=70?'A':score>=55?'B':'C';
- await qSay(['おつかれさま！\nいえさがしの たびを クリアした！',`いえずかん：${zc}（この 買い方で 見つかるのは ${reach}こ・ぜんぶで ${QZN}こ）\nのこりHP：${Q.hp}${Q.ko?`\n（たおれた 回数：${Q.ko}）`:''}`,`家づくりの 解像度は……\nランク ${rank}（${score}点）！`,{S:'すごい……！ 家づくりの プロの 目線だ。\nサイさん、ちょっと 泣いた。',A:'りっぱ！ 落とし穴の ほとんどを 見ぬいた。',B:'いい たびだった。見のがした ずかんは、\nもう一度 あそぶと 見つかるよ。',C:'たいへんな たびだったね……。\nでも、ゲームで 失敗して よかった。\n本番は ここからだ。'}[rank]]);
+ await qSay(['おつかれさま！\nいえさがしの たびを クリアした！',`いえずかん：${zc}（この ルートで 見つかるのは 約${reach}こ・ぜんぶで ${QZN}こ）\nのこりHP：${Q.hp}${Q.ko?`\n（たおれた 回数：${Q.ko}）`:''}`,`家づくりの 解像度は……\nランク ${rank}（${score}点）！`,{S:'すごい……！ 家づくりの プロの 目線だ。\nサイさん、ちょっと 泣いた。',A:'りっぱ！ 落とし穴の ほとんどを 見ぬいた。',B:'いい たびだった。見のがした ずかんは、\nもう一度 あそぶと 見つかるよ。',C:'たいへんな たびだったね……。\nでも、ゲームで 失敗して よかった。\n本番は ここからだ。'}[rank],'（ほかの ルートには、ちがう ワナと ずかんが あるよ。\n全9ルート、ぜんぶ まわれるかな？）']);
  const life=qLife(),hv=QITEM.filter(i=>qHave(i[0])).length,todo=QITEM.filter(i=>!qHave(i[0])&&['lifeplan','loan','koujo','chizu','souba','rent2buy','vs'].includes(i[0]));
  await qSay([`どうぐぶくろは ${hv}/${QITEM.length}。`]);
  if(todo.length)await qSay(['でも……サイさんは 見のがさないよ。',`まだ ${todo.slice(0,3).map(x=>x[2]).join('・')}${todo.length>3?' ほか':''}を\nやってないね？`,!life?'とくに ライフプラン診断。\n……ゆびきり、したよね？':'','ゲームの 数字は ざっくり。\nほんものの きみの 数字で、もう一度 たしかめよう。']);
@@ -520,13 +740,13 @@ async function qEnding(){
  await qSay(['きみの「ぼうけんのしょ」を\n家づくりカルテに まとめたよ。\n（画面の 下に 出てるよ）']);
  qKarte();
  await qSay(['こまったら、サイさんの なかまの 宅建士に\nそうだん できるよ。','さいごに……\n家さがしの たびは、ここからが 本番だ。\nいってらっしゃい！']);
- const c=await qAsk('どうする？',[['いえずかんを 見る','z'],['べつの 買い方で もういちど','re']],'one');
- if(c==='z'){qZukan();await qAsk('いえずかんは 画面の 下に ひらいたよ。',[['べつの 買い方で もういちど','re']],'one')}
- Q=qNew();qSave();qRun();
+ const c=await qAsk('どうする？',[['いえずかんを 見る','z'],['べつの ルートで もういちど','re']],'one');
+ if(c==='z'){qZukan();await qAsk('いえずかんは 画面の 下に ひらいたよ。',[['べつの ルートで もういちど','re']],'one')}
+ const keepZ=Q.zukan;Q=qNew();Q.zukan=keepZ;qSave();qRun();
 }
 function qKarte(){const el=document.getElementById('qkarte');if(!el)return;const life=qLife(),lt=qTool('loan'),T=qT();
- const lot=T.lots[Q.lot]?T.lots[Q.lot][0].replace(/^[ABC]：/,''):'—';
- const rows=[['めざす家',T.n],['えらんだ'+T.unit,lot],['総予算（ゲームの中）',qm(Q.gold)+'万円'],['自己資金／借入',qm(Q.gold-Q.loan)+'万円／'+qm(Q.loan)+'万円'],['毎月の返済の目安',(Math.round(Q.monthly*10)/10)+'万円（手取りの'+(n(Q.inp.take)?Math.round(Q.monthly/n(Q.inp.take)*100):'—')+'%）＋'+T.s+'の維持費 約'+T.hold+'万円'],['金利のタイプ',Q.rtype==='flat'?'全期間固定':'変動'],['えらんだ門',Q.gate==='max'?'借りられる額':'返せる額'],['ライフプラン診断',life?life.s.st.t:'まだ'],['住宅ローン診断の無理のない借入',lt?qm(lt.R.ok)+'万円':'まだ']];
+ const lot=Q.type==='oya'?'親の土地（'+({shiyou:'使用貸借',chidai:'地代を払って借りる',zoyo:'贈与',kau:'買い取り'}[Q.oyaUse]||'—')+'）':T.lots&&T.lots[Q.lot]?T.lots[Q.lot][0].replace(/^[ABC]：/,''):'—';
+ const rows=[['めざす家',T.n],['えらんだ'+T.unit,lot],['総予算（ゲームの中）',qm(Q.gold)+'万円'],['自己資金／借入',qm(Q.gold-Q.loan)+'万円／'+qm(Q.loan)+'万円'+(Q.type==='shacho'&&Q.co==='co'?'（会社）':'')],['毎月の返済の目安',(Math.round(Q.monthly*10)/10)+'万円（手取りの'+(n(Q.inp.take)?Math.round(Q.monthly/n(Q.inp.take)*100):'—')+'%）＋'+T.s+'の維持費 約'+T.hold+'万円'],['金利のタイプ',Q.rtype==='flat'?'全期間固定':'変動'],['えらんだ門',Q.gate==='max'?'借りられる額':'返せる額'],['ライフプラン診断',life?life.s.st.t:'まだ'],['住宅ローン診断の無理のない借入',lt?qm(lt.R.ok)+'万円':'まだ']];
  const must=Object.entries(Q.wish).filter(([k,v])=>v==='must').map(([k])=>({eki:'駅まで歩ける',ldk:'広いリビング',kids:'子ども部屋2つ',car:'車2台',work:'在宅ワークの部屋',niwa:'庭',school:'小学校が近い',setsubi:'新しい設備'})[k]);
  el.hidden=false;el.innerHTML=`<h2>家づくりカルテ</h2><p class="qnote">ゲームでえらんだことと、この端末に保存されたツールの結果からまとめています（送信していません）。</p>
  <dl class="qkv">${rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}<div><dt>ぜったいの条件</dt><dd>${esc(must.join('、')||'—')}</dd></div></dl>
@@ -534,14 +754,14 @@ function qKarte(){const el=document.getElementById('qkarte');if(!el)return;const
  <div class="qact"><a class="qbtn" href="${pageURL('matome')}">わが家のまとめ（ツールの結果を1枚に）</a><a class="qbtn" href="${pageURL('lifeplan')}">ライフプラン診断で確かめる</a><a class="qbtn" href="${pageURL('loan')}">住宅ローン診断で確かめる</a>${SITE.contactUrl?`<a class="qbtn p" href="${esc(SITE.contactUrl)}" target="_blank" rel="noopener">宅建士に相談する（お問い合わせ）</a>`:''}</div>
  <p class="qnote">相談フォームには、このカルテは自動では送られません。相談したいときは、必要なところだけ書き写してください。</p>`;}
 function qZukan(){const el=document.getElementById('qzukan');if(!el)return;el.hidden=false;
- el.innerHTML=`<h2>いえずかん <small>${Object.keys(Q.zukan).length}/${QZN}</small></h2><p class="qnote">買い方によって、出てくる ものが ちがいます。ぜんぶ うめるには、べつの 買い方でも あそんでみてください。</p><ol class="qzl">${Object.entries(QZ).map(([k,[t,d]])=>Q.zukan[k]?`<li class="on"><b>${t}</b><span>${d}</span></li>`:`<li><b>？？？</b><span>まだ 見ぬいていない</span></li>`).join('')}</ol>`;try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
+ el.innerHTML=`<h2>いえずかん <small>${Object.keys(Q.zukan).length}/${QZN}</small></h2><p class="qnote">ルートによって、出てくる ものが ちがいます。ずかんは ルートを かえても 引きつがれます。ぜんぶ うめるには、9つの ルートを まわってみてください。</p><ol class="qzl">${Object.entries(QZ).map(([k,[t,d]])=>Q.zukan[k]?`<li class="on"><b>${t}</b><span>${d}</span></li>`:`<li><b>？？？</b><span>まだ 見ぬいていない</span></li>`).join('')}</ol>`;try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
 
 const QCH=[qCh1,qCh2,qCh3,qCh4,qCh5,qCh6,qCh7];
-const QCHN=['かぞくかいぎの むら','よさんの とりで','物件・土地の もり','買い方ごとの 章','けいやくの しろ','ひきわたしの みなと','20年後の みらい'];
+const QCHN=['かぞくかいぎの むら','よさんの とりで','物件・土地の もり（親の土地なら やしき）','ルートごとの 章（ハウスメーカーえらび・中古の ラビリンス・社宅の 塔 など）','けいやくの しろ','ひきわたしの みなと','20年後の みらい'];
 async function qRun(){
  qHud();
  if(!Q.type&&Q.back){Q.back='';qSave();qScene('field',[SAI_A]);await qSay(['おかえり！ どうぐは 手に入ったかな？']);await qPrologue()}
- else if(!Q.type){qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（15〜20分）']);await qAsk('',[['はじめる','s']],'one');await qPrologue()}
+ else if(!Q.type){qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（1ルート 15〜20分・全9ルート）']);await qAsk('',[['はじめる','s']],'one');await qPrologue()}
  else if(Q.ch>0||Q.back){qScene('field',[SAI_A]);const back=Q.back;Q.back='';qSave();
   await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。',back&&qHave(back)?`${qItemName(back)}、たしかに 受けとった！`:'']);if(back==='lifeplan'&&qLife()){await qScan()}}
  while(Q.ch<QCH.length){await qWalk(Q.ch+1);document.getElementById('qst').textContent=`しょう ${Q.ch+1}/7`;await QCH[Q.ch]();Q.ch++;qSave();await qRescue()}
