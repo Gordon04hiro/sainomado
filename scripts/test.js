@@ -213,6 +213,14 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('サービスワーカーはほかのサイト（広告・解析）に触れない',/u\.origin!==location\.origin/.test(sw));
    const w=await open('loan.html'),d=w.document;click(w,'[data-act="pwa"]');await wait(30);
    check('フッターの「ホーム画面に追加」で手順が出る',!!d.getElementById('pwasheet')&&/ホーム画面に追加/.test(d.getElementById('pwasheet').textContent));click(w,'[data-act="pwaclose"]');check('閉じられる',!d.getElementById('pwasheet'));w.close();}
+  {const cm={};const w=await open('chizu.html','',w=>{Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]}}})}),d=w.document;w.fetch=()=>Promise.reject(new Error('offline'));
+   check('住まいの地図メモ：ハザードの重ね合わせ（洪水・土砂・津波・高潮）とピンの一覧',['flood','dosha','tsunami','takashio'].every(k=>d.querySelector(`[data-czov="${k}"]`))&&!!d.getElementById('czpins'));
+   click(w,'[data-act="czadd"]');await wait(150);const t=d.querySelector('[id^="czt_"]');
+   check('ピンを立てると、名前・種類・メモを入れられる',!!t&&!!d.querySelector('[id^="czm_"]'));
+   if(t){t.value='候補A';d.querySelector('[id^="czm_"]').value='前の道が狭い';click(w,'[data-act="czsavepin"]');await wait(50)}
+   check('保存したピンが一覧に出て、CSVで保存できる',/候補A/.test(d.getElementById('czpins').textContent)&&/前の道が狭い/.test(d.getElementById('czpins').textContent)&&!!d.querySelector('[data-act="czcsv"]'));
+   check('ピンはこの端末に保存される（送信しない）',/候補A/.test(cm['sainomado-chizu-v1']||''));
+   check('地図のページに国土地理院・ハザードマップポータルサイトの出典',/国土地理院/.test(d.body.textContent)&&/ハザードマップポータルサイト/.test(d.body.textContent));w.close();}
   console.log('\n■ 入口ツールの計算');
   {const w=await open('rent2buy.html');check('家賃9万円で買える家が2,417万円',(T(w.document,'.panel .kv b')[0]||'').startsWith('2,417'),T(w.document,'.panel .kv b')[0]);w.close();}
   {const w=await open('prepay.html');const b=T(w.document,'.panel .kv b');const s=parseFloat(b[0].replace(/,/g,'')),l=parseFloat(b[3].replace(/,/g,''));
