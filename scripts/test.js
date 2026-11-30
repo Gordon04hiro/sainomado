@@ -221,6 +221,13 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('保存したピンが一覧に出て、CSVで保存できる',/候補A/.test(d.getElementById('czpins').textContent)&&/前の道が狭い/.test(d.getElementById('czpins').textContent)&&!!d.querySelector('[data-act="czcsv"]'));
    check('ピンはこの端末に保存される（送信しない）',/候補A/.test(cm['sainomado-chizu-v1']||''));
    check('地図のページに国土地理院・ハザードマップポータルサイトの出典',/国土地理院/.test(d.body.textContent)&&/ハザードマップポータルサイト/.test(d.body.textContent));w.close();}
+  {const cm={};const w=await open('chizu.html','',w=>{Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]}}})}),d=w.document;
+   const J=o=>Promise.resolve({ok:true,json:()=>Promise.resolve(o)});
+   w.fetch=u=>/address-search/.test(u)?J([{geometry:{coordinates:[137.7,34.7]},properties:{title:'x'}}]):/reverse-geocoder/.test(u)?J({results:{muniCd:'22138',lv01Nm:'上島三丁目'}}):/souba\/22\/22138/.test(u)?J({'上島':{m:{n:9}},'上':{m:{n:5}}}):/souba\/22\.json/.test(u)?J({C:{'22138':{name:'浜松市中央区'}}}):Promise.reject(new Error('x'));
+   d.getElementById('cz_q').value='テスト';click(w,'[data-act="czsearch"]');await wait(150);
+   check('地図で探した地点に、市区町村の売却相場へのボタンが出る',!!d.querySelector('[data-act="czsouba"]'));
+   try{click(w,'[data-act="czsouba"]')}catch(e){}await wait(150);const sb=JSON.parse(cm['sainomado-souba-v1']||'{}');
+   check('売却相場に、市区町村と町名（○丁目は町名に合わせる）を入れて開く',sb.city==='22138'&&sb.town==='上島',JSON.stringify(sb));w.close();}
   console.log('\n■ 入口ツールの計算');
   {const w=await open('rent2buy.html');check('家賃9万円で買える家が2,417万円',(T(w.document,'.panel .kv b')[0]||'').startsWith('2,417'),T(w.document,'.panel .kv b')[0]);w.close();}
   {const w=await open('prepay.html');const b=T(w.document,'.panel .kv b');const s=parseFloat(b[0].replace(/,/g,'')),l=parseFloat(b[3].replace(/,/g,''));

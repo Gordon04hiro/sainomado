@@ -111,7 +111,7 @@ function sbFields(A){
 function vSouba(v){
   v.innerHTML=`<div class="wrap"><div class="crumb"><a href="#home">サイのまど</a> › 売却相場の目安</div>
   <div class="thead"><h1>売却相場の目安</h1><p>国土交通省が公開している、実際の不動産の取引価格（直近5年分）から、地域・種類・広さ・築年数が近い物件の価格の幅を出します。売り出す前に「だいたいの相場」をつかむためのツールです。</p>
-   <div class="safe">✓ 入力内容はこの端末の中だけに保存され、どこにも送信されません。名前や連絡先も聞きません</div></div>
+   <div class="safe">✓ 入力内容はこの端末の中だけに保存され、どこにも送信されません。名前や連絡先も聞きません</div>${(()=>{let t='';try{t=sessionStorage.getItem('sainomado-sb-townnote')||'';sessionStorage.removeItem('sainomado-sb-townnote')}catch(e){}return t?`<p class="unit sbtnote">地図で選んだ「${esc(t)}」は、取引が5件未満のため町名ごとの相場を出せません。市区町村全体の相場で表示しています。</p>`:''})()}</div>
   <div class="formgrid"><details class="grp" open><summary>物件のこと</summary><div class="body" id="sbform">${sbFields(SBD[SB.pref])}</div></details></div>
   <section class="result" id="sbresult"><p class="unit">データを読み込んでいます…</p></section></div>`;
   sbLoad(SB.pref).then(()=>Promise.all([sbTowns(SB.pref,SB.city),sbChika(SB.pref,SB.city)])).then(()=>{if(route()!=='souba')return;document.getElementById('sbform').innerHTML=sbFields(SBD[SB.pref]);sbRender()}).catch(e=>{if(e==='nofetch')return;const r=document.getElementById('sbresult');if(r)r.innerHTML='<p class="unit">データを読み込めませんでした。通信の状態を確かめて、ページを読み込み直してください。</p>'});
