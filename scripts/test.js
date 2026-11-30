@@ -228,6 +228,10 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('地図で探した地点に、市区町村の売却相場へのボタンが出る',!!d.querySelector('[data-act="czsouba"]'));
    try{click(w,'[data-act="czsouba"]')}catch(e){}await wait(150);const sb=JSON.parse(cm['sainomado-souba-v1']||'{}');
    check('売却相場に、市区町村と町名（○丁目は町名に合わせる）を入れて開く',sb.city==='22138'&&sb.town==='上島',JSON.stringify(sb));w.close();}
+  {const w=await open('news.html'),d=w.document;let u='';w.open=x=>{u=x};
+   check('お知らせの1件ごとに「Xに投稿」',d.querySelectorAll('[data-act="newsx"]').length>=3);
+   click(w,'[data-act="newsx"][data-i="0"]');await wait(20);const q=new URL(u),t=q.searchParams.get('text')||'',W=[...t].reduce((a,c)=>a+(/[\u0000-\u10FF]/.test(c)?1:2),0);
+   check('押すと、お知らせの文章とリンク入りでXの投稿画面を開く（文字数に収まる）',q.host==='x.com'&&/^【お知らせ】/.test(t)&&/news\.html$/.test(q.searchParams.get('url')||'')&&W+24<=280,W);w.close();}
   console.log('\n■ 入口ツールの計算');
   {const w=await open('rent2buy.html');check('家賃9万円で買える家が2,417万円',(T(w.document,'.panel .kv b')[0]||'').startsWith('2,417'),T(w.document,'.panel .kv b')[0]);w.close();}
   {const w=await open('prepay.html');const b=T(w.document,'.panel .kv b');const s=parseFloat(b[0].replace(/,/g,'')),l=parseFloat(b[3].replace(/,/g,''));
