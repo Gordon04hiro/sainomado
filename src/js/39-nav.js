@@ -2,7 +2,7 @@
    PURPOSE（目的ごとのツール）と HUBS（ガイド）から作る。ツールやガイドを足すと、メニューにも自動で並ぶ */
 const NAVSHORT={'p-buy':'家を買う','p-sell':'売る・住み替え','p-inherit':'相続・実家','p-life':'家計・老後'};
 function navCols(){return PURPOSE.map(p=>{const h=HUBS.find(x=>x.slug===p.hub);
-  return `<div class="mcol"><p class="mh">${esc(NAVSHORT[p.id]||p.t)}</p><ul>${p.tools.map(t=>TITLES[t]?`<li><a href="#${t}">${esc(TITLES[t])}</a></li>`:'').join('')}</ul>${h?`<a class="mguide" href="#g-${h.slug}" title="${esc(h.title)}">ガイドを読む →</a>`:''}</div>`}).join('')}
+  return `<div class="mcol"><p class="mh">${esc(NAVSHORT[p.id]||p.t)}</p><ul>${p.id==='p-buy'?'<li><a href="#start"><b>家を買う スタートガイド</b></a></li>':''}${p.tools.map(t=>TITLES[t]?`<li><a href="#${t}">${esc(TITLES[t])}</a></li>`:'').join('')}</ul>${h?`<a class="mguide" href="#g-${h.slug}" title="${esc(h.title)}">ガイドを読む →</a>`:''}</div>`}).join('')}
 function navInit(){
   const nav=document.querySelector('.gnav');if(!nav||nav.dataset.done)return;nav.dataset.done='1';
   nav.innerHTML=`<button type="button" class="gmenu" aria-expanded="false" aria-controls="mega"><span class="gm-l">目的から探す</span><span class="gm-s" aria-hidden="true">メニュー</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>

@@ -228,6 +228,20 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('地図で探した地点に、市区町村の売却相場へのボタンが出る',!!d.querySelector('[data-act="czsouba"]'));
    try{click(w,'[data-act="czsouba"]')}catch(e){}await wait(150);const sb=JSON.parse(cm['sainomado-souba-v1']||'{}');
    check('売却相場に、市区町村と町名（○丁目は町名に合わせる）を入れて開く',sb.city==='22138'&&sb.town==='上島',JSON.stringify(sb));w.close();}
+  {const cm={};const w=await open('start.html','',w=>{Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]},key:i=>Object.keys(cm)[i],get length(){return Object.keys(cm).length}}})}),d=w.document;
+   check('家を買う スタートガイド：冒頭の動画（音なし・ループ）と6つのパート',!!d.querySelector('video.sthero-v[muted][loop][playsinline]')&&['st-type','st-flow','st-budget','st-wish','st-check','st-after'].every(id=>d.getElementById(id)));
+   check('総予算の入力例は2,960万円（自己資金350万円＋借入2,610万円）',d.getElementById('st-T').textContent==='2,960'&&d.getElementById('st-A2').textContent==='350万円'&&d.getElementById('st-C2').textContent==='2,610万円',d.getElementById('st-T').textContent);
+   check('注文住宅は「建築会社を選ぶ」ステップがある',/建築会社を選び/.test(d.getElementById('st-steps').textContent));
+   click(w,'[data-st="type"][data-k="tateuri"]');await wait(30);
+   check('建売に切り替えると、建築会社のステップがなくなり、保存される',!/建築会社を選び/.test(d.getElementById('st-steps').textContent)&&/"type":"tateuri"/.test(cm['sainomado-start-v1']||''));
+   const cb=d.querySelector('[data-stc="k1"]');cb.checked=true;cb.dispatchEvent(new w.Event('change',{bubbles:true}));
+   check('チェックするとこの端末に保存され、進み具合が増える',/"k1":1/.test(cm['sainomado-start-v1']||'')&&d.getElementById('st-pct').textContent!=='0');
+   set(w,'st-ratep','');const r=d.querySelector('[data-stb="rent"]');r.value='12';r.dispatchEvent(new w.Event('input',{bubbles:true}));
+   check('家賃を変えると総予算が計算し直される',d.getElementById('st-T').textContent!=='2,960');
+   click(w,'[data-st="wish"][data-k="0-0"]');await wait(10);
+   check('要望を押すと「必須」になり、条件シートに入る',/駅まで歩ける/.test(d.querySelector('#st-sum .must').textContent));
+   check('契約不適合責任を「保証」と言い換えていない',!/契約不適合責任[^。]*保証/.test(d.getElementById('st-check').textContent));
+   w.close();}
   {const w=await open('news.html'),d=w.document;let u='';w.open=x=>{u=x};
    check('お知らせの1件ごとに「Xに投稿」',d.querySelectorAll('[data-act="newsx"]').length>=3);
    click(w,'[data-act="newsx"][data-i="0"]');await wait(20);const q=new URL(u),t=q.searchParams.get('text')||'',W=[...t].reduce((a,c)=>a+(/[\u0000-\u10FF]/.test(c)?1:2),0);
