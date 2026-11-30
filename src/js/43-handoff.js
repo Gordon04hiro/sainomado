@@ -113,6 +113,7 @@ function vMatome(v){
    ${it.length?G.map(g=>{const a=it.filter(x=>x.g===g);if(!a.length)return '';return `<section class="mtsec"><h2>${{家計:'家計の見通し',買う:'家を買う・借りる',売る:'家を売る・住み替える',相続:'相続・実家'}[g]}</h2>${a.map(x=>`<div class="mtrow"><label class="mtck noprint" title="PDFに入れる"><input type="checkbox" data-mtsel="${x.k}"${off[x.k]?'':' checked'} aria-label="${esc(x.t)}をPDFに入れる"></label><div class="mtb"><p class="mtt">${esc(x.t)}</p><p class="mtv">${esc(x.v)}</p>${x.s?`<p class="mts">${x.c?`<span class="chip ${x.c}">${esc(x.s)}</span>`:esc(x.s)}</p>`:''}</div><a class="noprint" href="#${x.h}"${x.svopen?` data-svopen="${esc(x.svopen)}"`:''}>開く →</a></div>`).join('')}</section>`}).join(''):
     `<section class="mtsec"><p>まだ結果がありません。ライフプラン診断や売却相場の目安などのツールで、自分の数字を入れてみてください。入力はこの端末に保存され、ここに集まります。</p><a class="btn primary" href="#lifeplan" data-lpguide="1">ライフプラン診断をはじめる</a></section>`}
    <section class="mtsec"><h2>相談したいこと・メモ</h2><textarea id="mt_memo" rows="5" placeholder="例：住み替えの時期、親の家をどうするか、ローンの組み方など。ここに書いた内容もこの端末にだけ保存されます">${esc(memo)}</textarea></section>
+   ${bkHTML()}
    <p class="unit mtnote">数字はすべて、入力した条件にもとづく目安です。税金や制度の扱いは、個別の事情で変わることがあります。くわしくは税理士・金融機関・不動産会社などの専門家に確かめてください。</p></div>`;
   mtCount();
   const ld=[...new Set(it.filter(x=>x.load).map(x=>x.load))];if(ld.length&&typeof sbLoad==='function')Promise.all(ld.map(p=>sbLoad(p).catch(()=>{}))).then(()=>{if(route()==='matome')vMatome(v)}).catch(()=>{});

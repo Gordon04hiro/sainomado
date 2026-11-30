@@ -65,7 +65,9 @@ function resSaveMenu(t){
   return `<div class="savemenu" role="dialog" aria-label="保存"><p class="unit">入力は自動でこの端末に残ります。閉じても、次に開けば続きから使えます。</p>
    <button type="button" class="btn small primary" data-act="ressavename">名前を付けて保存（いくつでも）</button>
    ${t==='lifeplan'?'<button type="button" class="btn small" data-act="pdf">PDFで保存</button><button type="button" class="btn small" data-act="xlsx">Excelで保存</button>':''}
-   <a class="btn small ghost" href="#matome">わが家のまとめを見る（PDFにもできます）</a></div>`;
+   <a class="btn small ghost" href="#matome">わが家のまとめを見る（PDFにもできます）</a>
+   ${typeof PWA==='object'&&PWA.standalone?'':`<p class="unit smhint">iPhoneのSafariでは、7日以上開かないと保存が消えることがあります。ホーム画面に追加して使うと、消えにくくなります。</p><button type="button" class="btn small ghost" data-act="pwa">ホーム画面に追加する</button>`}
+   <button type="button" class="btn small ghost" data-act="bkexport">バックアップを書き出す（機種変更用）</button></div>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act="ressave"],[data-act="ressavename"]');
@@ -77,3 +79,30 @@ document.addEventListener('click',e=>{
   if(t==='lifeplan'){const d=document.querySelector('.lpsaves');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});const i=document.getElementById('lpsname');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(err){}},350)}return}
   SVOPEN=true;svRedraw(t,'名前を入れて「今の入力を保存」を押してください。保存したものは、ここからいつでも呼び出せます。');const bar=document.querySelector('.svbar');if(bar){bar.scrollIntoView({behavior:'smooth',block:'start'});const i=document.getElementById('sv_name');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(err){}},350)}
 });
+
+/* ---------- バックアップ（すべてのツールの保存を1つのファイルに書き出す・読み込む） ----------
+   機種変更や、別の端末・ブラウザで続きを使いたいとき用。ファイルはその人の端末に保存され、どこにも送信しない */
+const BKAPP='sainomado-backup';
+function bkKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sainomado-'))ks.push(k)}}catch(e){}return ks.sort()}
+function bkExport(){
+  const data={};bkKeys().forEach(k=>{try{data[k]=localStorage.getItem(k)}catch(e){}});
+  const n=Object.keys(data).length;if(!n){toast('まだ保存されている入力がありません');return}
+  const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const blob=new Blob([JSON.stringify({app:BKAPP,v:1,at:d.toISOString(),data},null,1)],{type:'application/json'});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sainomado-backup-'+ds+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('書き出せませんでした');return}
+  track('backup_export',{n});toast('バックアップのファイルを書き出しました');
+}
+/* 読み込み：ファイルの中身を確かめてから、この端末の保存を置き換える（読み込む前の状態も、念のため控える） */
+function bkImport(text){
+  let o=null;try{o=JSON.parse(text)}catch(e){}
+  if(!o||o.app!==BKAPP||!o.data||typeof o.data!=='object'){toast('サイのまどのバックアップのファイルではないようです');return false}
+  const ks=Object.keys(o.data).filter(k=>k.startsWith('sainomado-')&&typeof o.data[k]==='string');
+  if(!ks.length){toast('ファイルに入力が入っていません');return false}
+  try{const prev={};bkKeys().forEach(k=>{if(k!=='sainomado-backup-prev')prev[k]=localStorage.getItem(k)});localStorage.setItem('sainomado-backup-prev',JSON.stringify({at:Date.now(),data:prev}));ks.forEach(k=>localStorage.setItem(k,o.data[k]))}catch(e){toast('読み込めませんでした（ブラウザの設定で保存が止められている可能性があります）');return false}
+  track('backup_import',{n:ks.length});return true;
+}
+function bkHTML(){return `<section class="mtsec bkbox noprint"><h2>バックアップ</h2><p class="unit">すべてのツールの入力と保存を、1つのファイルにまとめて書き出せます。機種変更のときや、別のスマホ・パソコンで続きを使いたいときに読み込んでください。ファイルはこの端末に保存され、どこにも送信されません。</p>
+  <div class="macts"><button type="button" class="btn small" data-act="bkexport">バックアップを書き出す</button><label class="btn small ghost">ファイルから読み込む<input type="file" accept="application/json,.json" id="bk_file" hidden></label></div></section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="bkexport"]'))bkExport()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='bk_file'||!t.files||!t.files[0])return;const f=t.files[0];t.value='';
+  const rd=new FileReader();rd.onload=()=>{if(bkImport(String(rd.result||''))){toast('読み込みました。表示を更新します');setTimeout(()=>{try{location.reload()}catch(err){}},800)}};rd.readAsText(f)});

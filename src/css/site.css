@@ -892,3 +892,4 @@ table.cf.hs.ks th:first-child{position:sticky;left:0;z-index:1;background:var(--
 .savemenu p{margin:0;font-size:12.5px;line-height:1.6}
 .savemenu .btn{justify-content:center}
 @media print{.savemenu{display:none}}
+.savemenu .smhint{padding-top:6px;border-top:1px solid var(--line)}
