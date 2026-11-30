@@ -83,6 +83,22 @@ const QZ={
  kaitai:['古家の解体','アスベストの事前調査が原則必要。解体後1か月以内に建物の滅失登記'],
  nisetai:['二世帯住宅と相続','親と同居していた子が土地を相続すると、小規模宅地等の特例で評価が最大80%下がることがある'],
  ninchi:['親の判断能力','親が認知症になると、土地の貸し借りや担保提供の契約ができなくなる。元気なうちに'],
+ shoukai:['紹介制度の つかいかた','はじめて 住宅会社に 連絡する 前に 登録しないと、対象外に なることが 多い。特典の 中身は 書面で'],
+ stema:['SNSの 家づくり情報の 読みかた','広告なら「PR」などの 表示が 必要（2023年10月から）。坪単価や 後悔ポイントは、時期・地域・家族構成で ちがう'],
+ mado:['窓と となりの 家','境界から1m未満で となりを 見通せる 窓には、目隠しが 必要（民法）。となりの 窓の 位置は 現地で 確かめる'],
+ fukinuke:['吹き抜け・リビング階段','開放感の かわりに、冷暖房・音・においが 家じゅうに 広がる。断熱性能と 空調の 計画しだい'],
+ konsento:['コンセントの 位置と 数','家具の 配置を 決めてから 決める。掃除機・スマホの 充電・玄関・屋外も わすれずに'],
+ shuunou:['収納は 量より 場所','使う 場所の 近くに。1か所に まとめると、遠くて 結局 使わなく なる'],
+ dousen:['家事動線','洗う→干す→しまうを 近くに。毎日 何回も 歩く 道は、短いほど ラク'],
+ kodomo:['子ども部屋の つくりかた','小さいうちは 広い 1部屋、大きく なったら 仕切れる つくりも。巣立った あとの 使い道も 考える'],
+ shitsugaiki:['室外機・給湯器の 位置','となりの 寝室や 窓の 前は、音や 排気の トラブルの もと。配置図で 確かめる'],
+ shoene:['新築の 省エネ基準と ローン控除','2024年以降に 建築確認を 受けた 新築は、省エネ基準に 適合しないと 住宅ローン控除の 対象外（例外あり）'],
+ nise_type:['二世帯住宅の 3つの 形','完全同居・一部共用・完全分離。分けるほど 建築費は 上がるが、プライバシーと 将来の 使いみち（貸す・売る）が 広がる'],
+ mochibun:['出した お金と 登記の 持分','親が 建築費を 出したのに 名義が 子だけだと、贈与と みなされる ことがある。出した 割合で 持分を そろえるのが 基本'],
+ kubun:['二世帯の 区分登記','建物を 2つに 分けて 登記すると、小規模宅地等の特例が 親の 住む 部分だけに なることがある'],
+ relay:['親子リレーローン・親子ペアローン','親の 年齢でも 長い 期間で 組みやすいが、最後に 返すのは 子。親の 定年後の 返済も 計画に'],
+ nise_hiyou:['二世帯の お金の ルール','光熱費・食費・修繕費の 分担は、建てる 前に 決める。メーターを 分ける 手も'],
+ daishou:['家を 継ぐ 子と ほかの 兄弟','遺産が 家と 土地ばかりだと、ほかの 兄弟の 取り分が ない。代償金や 遺言を、親が 元気な うちに 話しておく'],
  deguchi:['出口（売れるか・貸せるか）','こだわりの強い家ほど、次の買い手が限られる。土地の価値と立地が支えになる']
 };
 const QZN=Object.keys(QZ).length;
@@ -168,6 +184,16 @@ const QBG={
    if(qIsMan()){x.fillStyle=k==='b'?'#8a8296':'#e8e2d6';x.fillRect(lx+8,k==='c'?54:44,28,k==='c'?32:42);x.fillStyle=k==='b'&&Q.found.b?QP.r:'#7ec8ff';for(let r=0;r<(k==='c'?3:4);r++)for(let cc=0;cc<3;cc++)x.fillRect(lx+11+cc*9,(k==='c'?58:48)+r*9,5,4)}
    else if(!qLand()){qSpr(x,QS.house,lx+6,56,2);if(k==='b'&&Q.type==='tateuri'){x.fillStyle='#8a8a8a';x.fillRect(lx,80,44,6)}}
    x.fillStyle=QP.k;x.font='10px monospace';x.fillText('ABC'[i],lx+19,82);if(k==='b'&&Q.found.b){x.fillStyle=QP.r;x.fillRect(lx+4,120,36,3)}});x.fillStyle='#8a8a8a';x.fillRect(0,118,160,8);x.fillStyle=QP.w;for(let i=0;i<160;i+=14)x.fillRect(i,121,7,1)},
+ madori(x){x.fillStyle='#efe8d6';x.fillRect(0,0,160,144);x.strokeStyle='rgba(120,140,170,.25)';x.lineWidth=1;for(let i=0;i<160;i+=8){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,144);x.stroke()}for(let j=0;j<144;j+=8){x.beginPath();x.moveTo(0,j+.5);x.lineTo(160,j+.5);x.stroke()}
+  const W=(a,b,c,d)=>{x.fillStyle=QP.k;x.fillRect(a,b,c,d)};x.font='8px "DotGothic16",monospace';
+  /* 1階 */W(8,14,72,2);W(8,94,72,2);W(8,14,2,82);W(78,14,2,82);W(8,58,44,2);W(50,14,2,46);W(50,40,30,2);
+  x.fillStyle=QP.k;x.fillText('1F',10,11);x.fillText('LDK',22,82);x.fillText('洗',58,30);x.fillText('浴',58,52);x.fillText('WC',14,40);
+  x.fillStyle='#7ec8ff';x.fillRect(16,94,26,2);x.fillRect(56,94,16,2);
+  x.strokeStyle=QP.k;for(let i=0;i<5;i++){x.strokeRect(56.5,62.5+i*5,18,5)}
+  /* 2階 */W(88,14,64,2);W(88,94,64,2);W(88,14,2,82);W(150,14,2,82);W(120,14,2,46);W(88,58,64,2);
+  x.fillText('2F',90,11);x.fillText('子1',96,40);x.fillText('子2',128,40);x.fillText('寝室',100,82);x.fillText('WIC',128,82);
+  x.fillStyle='#7ec8ff';x.fillRect(96,94,20,2);x.fillRect(130,94,14,2);
+  x.fillStyle='#d9622b';x.fillRect(64,100,10,6);x.fillStyle=QP.k;x.font='7px "DotGothic16",monospace';x.fillText('室外機',58,114);x.fillText('となりの 家 →',86,112);x.fillStyle='#b9c6d2';x.fillRect(86,116,70,24);x.fillStyle='#7ec8ff';x.fillRect(96,116,14,2)},
  office(x){x.fillStyle='#dfe7ee';x.fillRect(0,0,160,144);x.fillStyle='#b9c6d2';x.fillRect(0,96,160,48);x.fillStyle=QP.w;x.fillRect(84,20,62,74);x.strokeStyle=QP.k;x.strokeRect(84.5,20.5,61,73);x.fillStyle=QP.k;x.font='8px monospace';x.fillText('みつもり',96,32);
   for(let j=40;j<88;j+=8){x.fillStyle='#c7c1d6';x.fillRect(90,j,34,2);x.fillRect(128,j,12,2)}x.fillStyle=QP.r;x.fillRect(90,80,50,2)},
  castle(x){qSky(x,'#1a1830','#4a3a70');qGround(x,112,'#3a3a4a');x.fillStyle='#55557a';x.fillRect(20,40,120,72);for(let i=20;i<140;i+=12)x.fillRect(i,32,8,8);x.fillStyle='#44446a';x.fillRect(64,20,32,20);for(let i=64;i<96;i+=8)x.fillRect(i,14,5,6);
@@ -251,7 +277,7 @@ const QMUS={
   bass:'F2 - - - C3 - - - E2 - - - C3 - - - D2 - - - A2 - - - A#1 - - - F2 - - - F2 - - - C3 - - - C2 - - - G2 - - - A#1 - - - C2 - - - F2 - - - - - - -',
   drum:'k . . h . . h .'}
 };
-const QSCN_MUS={title:'town',field:'town',room:'town',map:'town',gate:'office',office:'office',lots:'forest',castle:'castle',battle:'battle',port:'calm',future:'calm'};
+const QSCN_MUS={title:'town',field:'town',room:'town',map:'town',gate:'office',office:'office',madori:'office',lots:'forest',castle:'castle',battle:'battle',port:'calm',future:'calm'};
 const QBGM={cur:'',want:'',timer:0,step:0,next:0,out:null,parsed:{}};
 const qHz=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);if(!m)return 0;const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(s+(+m[3]+1)*12-69)/12)};
 function qParse(name){if(QBGM.parsed[name])return QBGM.parsed[name];const t=QMUS[name];const v=s=>{const a=s.trim().split(/\s+/);return a.map((x,i)=>{if(x==='-'||x==='.')return null;let l=1;while(a[i+l]==='-')l++;return [qHz(x),l]})};
@@ -323,8 +349,10 @@ const qBuild=()=>['chumon','oya','uriken','heiyou'].includes(Q.type)||(Q.type===
 const qPick=(m,d)=>m[Q.type]!==undefined?m[Q.type]:d;
 /* 図鑑：だれでも見つかるものと、ルートごとのもの（ランクの分母に使う） */
 const QZBASE=['yuusen','kaesu','shinsa','jizen','hendo','zouyo','sokketsu','hazard','yoru','juusetsu','tetsuke','loantoku','futekigo','shokei','koujo','shuzen','tenkin','deguchi'];
-const QZTYPE={chumon:['setsudo','setback','youto','shindou','infra','jiban','hmtype','tsubo','model','kessan','moushikomi','kiroku','isshiki','futai','option','shiharai','tsunagi','hoshou30','seshu'],
- oya:['meigi','shiyou','tanpo','oyakobaibai','kaitai','nisetai','ninchi','infra','jiban','hmtype','tsubo','model','kessan','kiroku','isshiki','futai','option','shiharai','tsunagi','hoshou30','seshu'],
+const QZHM=['shoukai','stema','shoene','mado','fukinuke','konsento']; /* 間取りの まちがいさがしは 3つ えらぶので、数を あわせるため 3つぶん */
+const QZNISE=['nise_type','mochibun','kubun','relay','nise_hiyou','daishou'];
+const QZTYPE={chumon:[...QZHM,'setsudo','setback','youto','shindou','infra','jiban','hmtype','tsubo','model','kessan','moushikomi','kiroku','isshiki','futai','option','shiharai','tsunagi','hoshou30','seshu'],
+ oya:[...QZHM,'meigi','shiyou','tanpo','oyakobaibai','kaitai','nisetai','ninchi','infra','jiban','hmtype','tsubo','model','kessan','kiroku','isshiki','futai','option','shiharai','tsunagi','hoshou30','seshu'],
  tateuri:['youheki','hatazao','naiken','aota','seshu'],uriken:['setsudo','uriken','infra','jiban','isshiki','futai','option','seshu'],
  chuko:['setsudo','kokuchi','katamuki','ekkyou','kensazumi','taishin','kashiho','kaitori','fuzoku'],
  newman:['jikkou','model','option','houkoku','seshu'],usedman:['houkoku','kiyaku','taishin','kokuchi','fuzoku'],
@@ -341,11 +369,12 @@ async function qPrologue(){
  await qSay(['？？？「やあ！ ようこそ、\nいえさがしの せかいへ。」','ぼくは サイさん。\nサイのまどの あんないやくだよ。','せなかの すきまには、\nみんなの よさんが つまってるんだ。\n（100円 入れても よさんは ふえないよ）','この たびを クリアすると、\n家づくりの「ぜんたいず」が\nくっきり 見えるように なるよ。','さいしょに、きみの「ぼうけんのしょ」を\nよませて もらうね。\n（この たんまつに のこってる 結果を 読むだけ。\nどこにも おくらないよ）']);
  await qScan();
  let t=await qAsk('どの 家を めざす？',[['一戸建てを たてる・買う','house'],['マンション','man'],['ちょっと とくべつな 家','special'],['まだ わからない','?']],'one');
- if(t==='house')t=await qAsk('一戸建ての どれ？',[['注文住宅（土地を 買って）','chumon'],['注文住宅（親・祖父母の 土地に）','oya'],['建売住宅','tateuri'],['売建（建築条件つき 土地）','uriken'],['中古一戸建て（＋リフォーム）','chuko']],'one');
+ if(t==='house')t=await qAsk('一戸建ての どれ？',[['注文住宅（土地を 買って）','chumon'],['注文住宅（親・祖父母の 土地に）','oya'],['二世帯住宅（親と いっしょに 建てる）','nise'],['建売住宅','tateuri'],['売建（建築条件つき 土地）','uriken'],['中古一戸建て（＋リフォーム）','chuko']],'one');
  else if(t==='man')t=await qAsk('マンションの どれ？',[['新築マンション','newman'],['中古マンション（＋リノベ）','usedman']],'one');
  else if(t==='special')t=await qAsk('とくべつな 家？',[['賃貸併用住宅（家の 一部を 貸す）','heiyou'],['社長・役員の 家（役員社宅も）','shacho']],'one');
  else t=await qDiag();
- Q.type=t;qSave();track('quest_type',{type:t});
+ track('quest_type',{type:t});if(t==='nise'){t='oya';Q.nisetai='yes';Q.nise=1}Q.type=t;qSave();
+ if(Q.nise)await qSay(['「二世帯住宅」だね。親の 土地に、親と いっしょに 住む 家を 建てる。','土地代が かからず、子育ても 介護も 助けあえる。\nでも、お金・登記・相続・家族の きもち……\n決める ことは 注文住宅より さらに 多い。','不動産屋が いちばん「家族会議を 先に」と 言う 家だ。']);else
  await qSay(qPick({chumon:['「注文住宅」だね。いちばん 長い たびだ。','土地さがし、会社えらび、見積もり、工事。\n決めることが いちばん 多い。\nそのぶん、学べることも いちばん 多いよ。'],
   oya:['「親の 土地に 注文住宅」だね。','土地代が かからない。最強の カード……\nに 見えて、じつは 段取りの むずかしさも 最強。','宅建士いわく「親の土地は 段取りが 9割」。\nいっしょに 見ていこう。'],
   tateuri:['「建売住宅」だね。','土地と 建物が セットで、できあがった家を\n見て 決められるのが つよみ。','そのぶん「見る目」が すべて。\nキッチンの 色に 見とれてる ばあいじゃ ないよ。'],
@@ -546,7 +575,7 @@ async function qCh3Oya(){
  await qSay(['つぎに、銀行へ。','ぎんこういん「建物だけでなく、土地にも\n抵当権を つけさせて いただきます」','土地は お父さんの もの（または 共有）。\nお父さんの 承諾と、実印・印鑑証明が いる。',qZ('tanpo')]);
  await qQuiz('お父さんは 82歳。気をつけたい ことは？',[['お父さんが 元気な うちに、手続きを すませる',true],['ゆっくりで いい。いつでも できる',false]],['そのとおり。','親が 認知症に なると、土地を 貸す・担保に する\n契約が できなくなる。成年後見を つけても、\n家庭裁判所の 許可が いる 場面も ある。'],['……実は、いつでも は できないんだ。','親が 認知症に なると、契約が できなくなる。\n元気な うちが 勝負だよ。'],'ninchi',10);
  await qSay(['畑には 古い 物置小屋が あった。','解体する 前に、アスベストの 事前調査が 原則 必要。\n解体したら、1か月以内に 建物の 滅失登記。','解体費 50万円を はらった。',qZ('kaitai')]);Q.cash-=50;
- const nis=await qAsk('サイさん「親と いっしょに 住む 二世帯住宅に する？」',[['二世帯に する','yes'],['となりに 別の 家を 建てる','no']],'one');Q.nisetai=nis;
+ const nis=Q.nise?'yes':await qAsk('サイさん「親と いっしょに 住む 二世帯住宅に する？」',[['二世帯に する','yes'],['となりに 別の 家を 建てる','no']],'one');Q.nisetai=nis;
  await qSay([nis==='yes'?'二世帯住宅に した。':'となりに 自分たちの 家を 建てる ことに した。','親と 同居していた 子が 自宅の 土地を 相続すると、\n「小規模宅地等の特例」で 評価が 最大80%\n下がる ことが ある。',nis==='yes'?'二世帯なら この 特例を つかえる 可能性が 高い。\n（登記の しかたで かわるので、税理士に 確認を）':'別の 家だと 条件は きびしく なる。\nどちらが いいかは、相続全体で 考えよう。',qZ('nisetai')]);
  await qSay(['それと……兄弟には 話した？','お兄さん「親の 土地に 家を 建てるなら、\n相続のとき、その ぶん ちゃんと 考えて くれよ」','親の 土地を つかう ことは、将来の 相続の\n「前もらい」の ように 見られる ことも ある。','相続の準備チェックシート（遺す方へ）を、\n親と いっしょに ひらいておこう。',qHave('souzoku')?'（のこす人の まきもの、もう もってるね。さすが）':'']);
  if(!qHave('souzoku'))await qOffer('souzoku','親が 元気な うちに 話しておく ことが 12問で わかるよ');
@@ -568,11 +597,68 @@ async function qCh4(){
  if(t==='heiyou')return qCh4Heiyou();
  if(t==='shacho')return qCh4Shacho();
 }
+/* ---- 家づくりSNSと 紹介制度（注文住宅） */
+async function qSNS(){
+ qScene('room',[{s:'hero',x:30,y:84,sc:3},{s:'partner',x:58,y:84,sc:3}]);
+ await qSay(['その夜。パートナーが スマホを 見せてきた。','パートナー「この 家インフルエンサーさん、\nフォロワー 10万人！ この会社で 建てたんだって」','「#〇〇の家」の 投稿には、ルームツアーと\n「坪単価 55万円で 建てました！」の 文字。','しかも「わたしの 紹介コードで 50万円 おトク！」']);
+ const s1=await qAsk('紹介コード、いつ つかう？',[['まず 展示場で 見て、気に入ったら つかう','after'],['展示場に 行く 前に、紹介の 登録を すませる','before'],['つかわない','none']],'one');
+ if(s1==='after'){qHP(-5);await qSay(['展示場で 名前を 書いて、アンケートに 答えた。','あとで 紹介コードを 出すと……\n「すでに ご来場 いただいて いるので、対象外です」','紹介制度は、はじめて 会社に 連絡する\n「前」に 登録が 必要な ことが 多いんだ。',qZ('shoukai')])}
+ else if(s1==='before'){await qSay(['先に 紹介の 登録を すませた。','サイさん「えらい。紹介は、はじめて 会社に\n連絡する 前に 登録しないと、対象外に なりやすい」','「特典の 中身と 条件も、書面で もらっておこう」',qZ('shoukai')])}
+ else await qSay(['サイさん「つかわなくても いい。でも 知っておいて。\n紹介制度は、はじめて 連絡する 前に 登録しないと\n対象外に なることが 多いんだ」',qZ('shoukai')]);
+ await qSay(['サイさん「ここで、不動産屋の 小ネタを ひとつ」','「紹介の 特典や 謝礼は、住宅会社が 出す\n集客の 費用の ひとつ。悪い ことじゃない けど、\nその 人には 紹介する 理由が ある、と 知っておこう」']);
+ await qQuiz('インフルエンサーの「坪単価 55万円で 建てました！」\nこれを どう 読む？',[['うちも 55万円で 建てられる',false],['建てた 時期・地域・面積・ふくむ 範囲で かわる。参考ていど',true]],['そのとおり！','建築費は ここ数年で 大きく 上がった。\n数年前の 投稿の 金額は、いまは まず むり。','小さい 家ほど 坪単価は 高く なるし、\n外構や 付帯工事が 入って いない ことも 多い。'],['あぶない！','建築費は ここ数年で 大きく 上がった。\n数年前の 投稿の 金額は、いまは まず むり。','小さい 家ほど 坪単価は 高く なるし、\n外構や 付帯工事が 入って いない ことも 多い。'],'',5);
+ await qSay(['サイさん「もうひとつ。会社から お金や 家の 値引きを\nもらって 紹介している 投稿は「広告」だ」','「2023年10月からは、広告なのに 広告と わからない\n投稿（ステマ）は 法律違反。処分されるのは 依頼した 会社」','「#PR や『広告』の 表示を 見て、\n話を 半分くらいに 聞く くせを つけよう」','「後悔ポイント まとめも 参考には なる。\nでも その 家族の 正解が、きみの 正解とは かぎらない」',qZ('stema')]);
+ qScene('office',[{s:'takken',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+}
+/* ---- 間取りの まちがいさがし（注文住宅）。7つの うち 3つを しらべる */
+const QMADORI=[
+ ['南の 大きな 窓（となりの 家の 窓と 向かいあう）','mado',['となりの 窓と 向かいあうと、カーテンを 一日中 開けられない。','しかも 境界から 1m未満で となりを 見通せる 窓には、\n目隠しを つける 決まりが ある（民法）。','建物も、境界から 50cm 以上 はなすのが 原則。\nとなりの 窓の 位置は、図面じゃなく 現地で 見よう。']],
+ ['リビング階段と 大きな 吹き抜け','fukinuke',['開放感は ばつぐん。でも 冷暖房・テレビの 音・\n料理の においが 家じゅうに 広がる。','家の 断熱性能と エアコンの 計画しだいで、\n快適にも 寒い 家にも なる。','「冬の 足もとの 温度は どうなりますか」と 聞いてみよう。']],
+ ['コンセントは 各部屋 2こずつ','konsento',['家具を 置いたら、コンセントが ベッドの うら……\nあるある だ。','家具の 配置を 図面に 描いてから、高さと 位置を 決める。','掃除機・スマホの 充電・玄関・屋外・\nロボット掃除機の 基地も わすれずに。']],
+ ['収納は 2階の 大きな ウォークインクローゼット 1か所','shuunou',['量は 十分。でも 掃除機や 日用品は 1階で 使う。','1か所に まとめると、遠くて 結局 出しっぱなしに なる。','収納は 量より「使う 場所の 近く」。\n玄関・キッチン・洗面所に 少しずつ。']],
+ ['洗濯機は 1階、物干しは 2階の ベランダ','dousen',['ぬれた 洗濯物を もって、毎日 階段を 往復……。','洗う→干す→しまう を 近くに まとめると、\n家事が ぐっと ラクに なる。','共働きなら、室内干しの 場所や\n衣類乾燥機の 置き場も 考えておこう。']],
+ ['子ども部屋 6畳×2（最初から 壁で 区切る）','kodomo',['いまは 子どもが 小さくて、どうせ 一緒に 寝る。','小さいうちは 広い 1部屋、大きく なったら\n仕切れる つくり（ドアと 照明を 2つずつ）にする 手も ある。','巣立った あとの 使い道も、少しだけ 考えておこう。']],
+ ['エアコンの 室外機と 給湯器は、となりの 家の 寝室の 前','shitsugaiki',['夜中の 給湯器や 室外機の 音は、意外と ひびく。','となりの 寝室の 前だと、音や 排気で\nご近所トラブルの もとに なる。','配置図で、となりの 窓の 位置と\n見くらべて おこう。']]
+];
+async function qMadori(){
+ qScene('madori',[{s:'sai',x:4,y:112,sc:1,bob:1}]);
+ await qSay(['1回目の 間取りプランが できた！','えいぎょう「人気の ポイントを ぜんぶ 入れました！」','サイさん「ふっふっふ。不動産屋は、間取り図を\nたくさん 見てきたんだ。あやしい ところが あるぞ」','この 間取りで 気になる ところを、3つ しらべよう。']);
+ const done={};
+ for(let k=0;k<3;k++){const c=await qAsk(`どこを しらべる？（のこり ${3-k}つ）`,QMADORI.filter(m=>!done[m[1]]).map(m=>[m[0],m[1]]),'one');done[c]=1;const m=QMADORI.find(x=>x[1]===c);await qSay([...m[2],qZ(c)])}
+ const rest=QMADORI.filter(m=>!done[m[1]]).map(m=>'・'+m[0].replace(/（.*）/,''));
+ await qSay(['サイさん「ほかにも、こんな ところが 気に なったね」',rest.slice(0,2).join('\n'),rest.slice(2).join('\n'),'「もう1周 遊ぶと、ほかの ところも 見ぬけるよ」','「それから、図面に 家具を 描きこむと、\n広さの 感覚が つかめる。6畳でも、ベッドと 机で ほぼ うまる」','「間取りは、建築確認の 申請の 前に 固める。\nあとから 変えると、費用も 工期も ふえるんだ」']);
+}
+
+/* ---- 二世帯住宅（親の土地ルートで 二世帯に したとき） */
+async function qNisetai(){
+ qScene('room',[{s:'hero',x:24,y:84,sc:3},{s:'partner',x:52,y:84,sc:3},{s:'kid',x:84,y:98,sc:2}]);
+ await qSay(['二世帯の 打ち合わせ。お父さんと お母さんも いっしょだ。','えいぎょう「二世帯住宅には、大きく 3つの 形が あります」']);
+ const ty=await qAsk('どの 形に する？',[['完全同居（玄関・キッチン・おふろ ぜんぶ いっしょ）','dou'],['一部共用（玄関は いっしょ、キッチンは べつ など）','bu'],['完全分離（玄関から べつ。となりあう 2つの 家）','bun']],'one');Q.niseType=ty;
+ await qSay([...{dou:['いちばん 建築費が おさえられて、広く 使える。','でも 生活の リズム、来客、家事の やりかたの ちがいで\nぶつかりやすい。おふろの 時間、冷蔵庫の 中身、\n孫への おやつ……小さな ことが つもる。'],
+  bu:['バランス型。でも「どこを 分けて、どこを 共用に するか」で\n満足度が 大きく かわる。','とくに キッチンと おふろ。\n共用に するなら、使いかたの ルールを 先に 決めよう。'],
+  bun:['プライバシーは ばっちり。でも キッチン・おふろ・\nトイレが 2つずつ。建築費は 数百万円 上がる。','そのかわり、将来 親の 側を 貸したり、\n売りやすく したり できる 強みが ある。']}[ty],qZ('nise_type')]);
+ const mb=await qAsk('お父さん「建築費、うちからも 800万円 出すよ」\n建物の 名義（登記）は どうする？',[['ローンを 組む きみの 単独名義','tan'],['出した お金の 割合で、親子の 共有に','kyou']],'one');
+ if(mb==='tan'){qHP(-12);await qSay(['……あとで 税理士さんに 言われた。','「お父さんが 800万円 出したのに、名義が\nお子さんだけ だと、贈与と みなされる ことが あります」','（住宅資金の 贈与の 非課税を つかう 手も あるけど、\n条件と 翌年の 申告が 必要。先に 相談しよう）','（HPが 12 へった）',qZ('mochibun')])}
+ else await qSay(['せいかい！ お金を 出した 割合と、\n登記の 持分を そろえるのが 基本だ。','ずれると、その 差が 贈与に なる ことが ある。',qZ('mochibun')]);
+ if(ty==='bun')await qQuiz('えいぎょう「完全分離なので、登記も 2つに 分ける\n『区分登記』に しますか？」 これって……',[['分けた ほうが 相続で 有利',false],['分けると、相続税の 特例が 親の 部分だけに なる ことが ある',true]],['するどい！','建物を 区分登記に すると、親と「同居」していない\n扱いに なり、小規模宅地等の特例が\n親の 住む 部分だけに なる ことが ある。','登記の しかたは、税理士と 相談してから 決めよう。'],['じつは 逆の ことも……','建物を 区分登記に すると、親と「同居」していない\n扱いに なり、小規模宅地等の特例が\n親の 住む 部分だけに なる ことが ある。','登記の しかたは、税理士と 相談してから 決めよう。'],'kubun',10);
+ else await qSay(['サイさん「不動産屋の 小ネタ。玄関から 分けた 二世帯で\n建物の 登記まで 2つに 分ける（区分登記）と、\n小規模宅地等の特例が 親の 部分だけに なる ことが ある」','「二世帯の 登記は、建てる 前に 税理士に 相談だ」',qZ('kubun')]);
+ const ln=await qAsk('ローンは どう 組む？',[['きみ ひとりで 組む','solo'],['親子リレーローン（親が 返しはじめ、子が 引きつぐ）','relay'],['親子ペアローン（親子で それぞれ 組む）','pair']],'one');Q.niseLoan=ln;
+ await qSay([...{solo:['きみの 収入だけで 審査する。シンプルだけど、\n借りられる 額は 小さめ。','親が 出す お金と 合わせて 計画しよう。'],
+  relay:['親の 年齢だけだと 返済期間が 短く なるけど、\n子が 引きつぐ 前提で 長く 組める。','そのぶん、最後に 返すのは きみ。\n自分の 老後の 計画にも 入れておこう。'],
+  pair:['親子 それぞれが ローンを 組む。','親の 定年後の 返済と、親が 亡くなった あとの\n持分の 相続まで、考えておく ことに なる。']}[ln],qZ('relay')]);
+ const hy=await qAsk('光熱費や 食費は どう 分ける？',[['そのとき そのとき 話す','later'],['メーターを 分けるか、分担の ルールを 先に 決める','rule']],'one');
+ if(hy==='later'){qHP(-8);await qSay(['……3年後。電気代と 食費の 分担で、ぎくしゃく。','お金の 話は、住んでから だと 言いにくい。\n建てる 前に 決めて、メーターを 分ける 手も ある。','（HPが 8 へった）',qZ('nise_hiyou')])}
+ else await qSay(['先に 決めた。メーターも 分けたので、\n毎月の 精算で もめない。','修繕の 費用の 分担も、ついでに 決めておこう。',qZ('nise_hiyou')]);
+ await qSay(['サイさん「さいごに、いちばん 大事な 話」','「二世帯を 建てると、親の 土地と 家は\nたぶん きみが 継ぐ ことに なる」','「でも きみに 兄弟が いたら？ 遺産の ほとんどが\nこの 土地と 家なら、ほかの 兄弟の 取り分が ない」','「家を 継ぐ 人が ほかの 兄弟に お金を はらう\n（代償金）ことも ある。親が 元気な うちに、\n家族みんなで 話して おこう。遺言も 選択肢だ」',qZ('daishou')]);
+ qScene('office',[{s:'takken',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
+}
+
 async function qCh4HM(){
  const T=qT();qScene('office',[{s:'takken',x:20,y:52,sc:3},{s:'sai',x:4,y:110,sc:1}]);
  await qSay([`しょう4：${T.c4}`,'住宅展示場に やってきた。\nのぼりが はためいている。','サイさん「まずは、どんな 会社に たのむか だ」']);
  const hm=await qAsk('どこに 相談する？',[['大手ハウスメーカー','big'],['地元の 工務店','local'],['ローコスト住宅の 会社','low'],['設計事務所（建築家）','arch']],'one');Q.hm=hm;
  await qSay([{big:'大手は、性能・保証・会社の あんしん感が つよい。\nそのぶん 価格は 高め。広告や 展示場の 費用も 入っている。',local:'地元の 工務店は、自由が きいて、価格も 手ごろな ことが 多い。\nでも 会社に よって 実力の 差が 大きい。\n建てた 家を 見せてもらおう。',low:'ローコストは、間取りや 仕様を しぼって 安くしている。\n「標準」で どこまで 入るかが 勝負だ。',arch:'設計事務所は、設計と 工事が 別。\n建築家が きみの 側に 立って 工事を チェックしてくれる。\nそのぶん 設計料が かかる。'}[hm],qZ('hmtype')]);
+ await qSNS();
  const bld=Math.max(800,Math.round((Q.gold-(Q.land||0)-Q.gold*T.cost/(100+T.cost))/10)*10);Q.bld=bld;qSave();
  await qQuiz('A社「坪単価 60万円！」 B社「坪単価 75万円」\nどっちが 安い？',[['A社',false],['B社',false],['同じ 条件の 総額で くらべないと わからない',true]],['せいかい！','坪単価に ふくまれる 範囲は 会社ごとに ばらばら。\n延床面積で 割るか、ベランダや 玄関ポーチも 入れた\n「施工面積」で 割るかでも ちがうんだ。'],['ざんねん。こたえは「わからない」。','坪単価に ふくまれる 範囲や、割る 面積は\n会社ごとに ちがう。総額で くらべよう。'],'tsubo',8);
  await qQuiz('モデルハウスの キッチン、すてき！ これって……',[['この 会社の 家は ぜんぶ この 仕様',false],['ほとんどが オプション。標準仕様を 見せてもらう',true]],['そう。モデルハウスは オプション山盛りの 見本。','天井の 高さも、広さも、ふつうの 家とは ちがう。\n「標準仕様の 家」を 見せてもらおう。'],['……じつは モデルハウスは オプション山盛り。','標準仕様の 家を 見せてもらおう。'],'model',6);
@@ -597,6 +683,8 @@ async function qCh4HM(){
  if(op>=150){qHP(-12);await qSay([`オプションで ＋${op}万円……！`,'サイさん「1こ 数十万円でも、つみかさなると\n車が 1台 買える。しかも ローンで 35年 払う」'])}
  else await qSay([`オプションは ＋${op}万円。おさえたね！`]);
  await qSay(['（オプションは、毎日 つかう ものだけに。\n後から つけられる ものは 後で いい）',qZ('option')]);
+ await qMadori();
+ if(Q.type==='oya'&&Q.nisetai==='yes')await qNisetai();
  const kr=await qAsk('打ち合わせは 全部で 15回。決めた ことは どう 残す？',[['毎回、議事録を もらって サインする','doc'],['担当さんを 信じて 口約束','oral']],'one');Q.kiroku=kr;
  qFlash();await qSay(['……着工の 直前。','担当さん「じつは 退職する ことに なりまして……。\n後任に 引きつぎます！」',kr==='doc'?'議事録が あったので、後任の 人とも\n話が ぴったり 通じた。こまらなかった！':'「その 約束は 聞いていません」\n口約束の コンセントや 棚が、図面に 入っていなかった……']);if(kr!=='doc')qHP(-12);await qSay([qZ('kiroku')]);
  await qSay(['サイさん「つぎは、お金を はらう タイミング」','注文住宅は、契約・着工・上棟・引き渡しの\n数回に わけて はらうことが 多い。','でも 住宅ローンは、ふつう 家が\n完成してから 出るんだ。',qZ('shiharai')]);
@@ -605,6 +693,7 @@ async function qCh4HM(){
  if(Q.tsunagi==='tsunagi'){Q.cash-=30;await qSay(['つなぎ融資の 利息と 手数料で、現金が 30万円 へった。',qZ('tsunagi')])}
  else await qSay(['自己資金で はらう。利息は かからないけど、\n手元の お金が 一時的に へる。',qZ('tsunagi')]);
  qFlash();await qSay(['地盤調査の 結果が でた。','「柱状改良が 必要です。約100万円」',Q.est.jiban!==undefined?'見積もりに 入れて なかった……！ 現金で はらう ことに。':'はじめから 予算に 入れて あった。セーフ！']);
+ await qQuiz('この 家、住宅ローン控除は 使える？',[['新築なら かならず 使える',false],['省エネ基準に 適合している ことの 証明が 要る',true]],['そのとおり！','2024年以降に 建築確認を 受けた 新築は、\n省エネ基準に 適合しないと 控除の 対象外。','証明書（BELSなど）を だれが いつ 出すか、\n契約前に 住宅会社に 確かめよう。'],['じつは……','2024年以降に 建築確認を 受けた 新築は、\n省エネ基準に 適合しないと 控除の 対象外に なった。','いまの 注文住宅は 適合が ふつうだけど、\n証明書を 出してもらえるか 確かめよう。'],'shoene',6);
  await qQuiz('えいぎょう「うちは 30年保証です！」 これって……',[['なにも しなくても 30年 守られる',false],['10年ごとの 点検や 有償の 補修が 条件の ことが 多い',true]],['そのとおり。','法律で 決まっているのは 構造と 雨もりの 10年。\nそれより 長い 保証は、会社の 有償メンテナンスを\n受けることが 延長の 条件に なっていることが 多いんだ。'],['ざんねん。','長期保証は、有償の 点検・補修が 条件の ことが 多い。\n30年・60年の メンテ費用も 出してもらって 比べよう。'],'hoshou30',8);
  qSave();
 }
@@ -881,9 +970,9 @@ async function qRescue(){if(Q.hp>0)return;qScene('field',[SAI_A]);qFlash();
 
 async function qEnding(){
  qScene('field',[SAI_A]);qMusic('calm');Q.done=true;qSave();track('quest_clear',{type:Q.type,z:Object.keys(Q.zukan).length,hp:Q.hp});
- const zc=Object.keys(Q.zukan).length,reach=QZBASE.length+(QZTYPE[Q.type]||[]).length,score=Math.max(0,Math.round(Math.min(1,zc/(reach-3))*70+Q.hp*.3)-(Q.ko||0)*5);
+ const zc=Object.keys(Q.zukan).length,reach=QZBASE.length+(QZTYPE[Q.type]||[]).length+(Q.nisetai==='yes'&&Q.type==='oya'?QZNISE.length:0),score=Math.max(0,Math.round(Math.min(1,zc/(reach-3))*70+Q.hp*.3)-(Q.ko||0)*5);
  const rank=score>=85?'S':score>=70?'A':score>=55?'B':'C';
- qBeep('win');await qSay(['おつかれさま！\nいえさがしの たびを クリアした！',`いえずかん：${zc}（この ルートで 見つかるのは 約${reach}こ・ぜんぶで ${QZN}こ）\nのこりHP：${Q.hp}${Q.ko?`\n（たおれた 回数：${Q.ko}）`:''}`,`家づくりの 解像度は……\nランク ${rank}（${score}点）！`,Q.jumped?'（章を えらんで はじめたので、ずかんは 少なめ。\nランクは さいしょから 遊ぶと 上がるよ）':'',{S:'すごい……！ 家づくりの プロの 目線だ。\nサイさん、ちょっと 泣いた。',A:'りっぱ！ 落とし穴の ほとんどを 見ぬいた。',B:'いい たびだった。見のがした ずかんは、\nもう一度 あそぶと 見つかるよ。',C:'たいへんな たびだったね……。\nでも、ゲームで 失敗して よかった。\n本番は ここからだ。'}[rank],'（ほかの ルートには、ちがう ワナと ずかんが あるよ。\n全9ルート、ぜんぶ まわれるかな？）']);
+ qBeep('win');await qSay(['おつかれさま！\nいえさがしの たびを クリアした！',`いえずかん：${zc}（この ルートで 見つかるのは 約${reach}こ・ぜんぶで ${QZN}こ）\nのこりHP：${Q.hp}${Q.ko?`\n（たおれた 回数：${Q.ko}）`:''}`,`家づくりの 解像度は……\nランク ${rank}（${score}点）！`,Q.jumped?'（章を えらんで はじめたので、ずかんは 少なめ。\nランクは さいしょから 遊ぶと 上がるよ）':'',{S:'すごい……！ 家づくりの プロの 目線だ。\nサイさん、ちょっと 泣いた。',A:'りっぱ！ 落とし穴の ほとんどを 見ぬいた。',B:'いい たびだった。見のがした ずかんは、\nもう一度 あそぶと 見つかるよ。',C:'たいへんな たびだったね……。\nでも、ゲームで 失敗して よかった。\n本番は ここからだ。'}[rank],'（ほかの ルートには、ちがう ワナと ずかんが あるよ。\n全10ルート、ぜんぶ まわれるかな？）']);
  const life=qLife(),hv=QITEM.filter(i=>qHave(i[0])).length,todo=QITEM.filter(i=>!qHave(i[0])&&['lifeplan','loan','koujo','chizu','souba','rent2buy','vs'].includes(i[0]));
  await qSay([`どうぐぶくろは ${hv}/${QITEM.length}。`]);
  if(todo.length)await qSay(['でも……サイさんは 見のがさないよ。',`まだ ${todo.slice(0,3).map(x=>x[2]).join('・')}${todo.length>3?' ほか':''}を\nやってないね？`,!life?'とくに ライフプラン診断。\n……ゆびきり、したよね？':'','ゲームの 数字は ざっくり。\nほんものの きみの 数字で、もう一度 たしかめよう。']);
@@ -923,7 +1012,7 @@ async function qRun(){
  let RP=null;try{RP=JSON.parse(localStorage.getItem(QRK)||'null');localStorage.removeItem(QRK)}catch(e){}
  if(RP&&Array.isArray(RP.log)){QM.rp=RP.log.length?RP.log.slice():null;if(RP.seg==='pro'){qSeg('pro');await qPrologue()}}
  else if(!Q.type&&Q.back){Q.back='';qSave();qScene('field',[SAI_A]);await qSay(['おかえり！ どうぐは 手に入ったかな？']);qSeg('pro');await qPrologue()}
- else if(!Q.type){qClearHist();qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（1ルート 15〜20分・全9ルート）']);const st=await qAsk('',[['はじめる','s'],['章を えらんで はじめる','j']],'one');if(st==='j'){qJumpPanel();await qSay(['画面の 下で、ルートと 章を えらんでね。']);return}qSeg('pro');await qPrologue()}
+ else if(!Q.type){qClearHist();qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイさんと いっしょに 体験しよう。（1ルート 15〜20分・全10ルート）']);const st=await qAsk('',[['はじめる','s'],['章を えらんで はじめる','j']],'one');if(st==='j'){qJumpPanel();await qSay(['画面の 下で、ルートと 章を えらんでね。']);return}qSeg('pro');await qPrologue()}
  else if(Q.type&&Q.ch===0&&!Q.done&&(H0=>H0.cur&&H0.cur.seg==='pro'&&H0.cur.log.length)(qHist())){const H=qHist(),back=Q.back,z=Q.zukan;qScene('field',[SAI_A]);await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。']);
   Q=JSON.parse(JSON.stringify(H.cur.snap));Q.zukan=Object.assign({},Q.zukan,z);Q.back='';qSave();QM.rp=H.cur.log.slice();qSeg('pro');await qPrologue()}
  else if(Q.ch>0||Q.back){qScene('field',[SAI_A]);const back=Q.back;Q.back='';qSave();
