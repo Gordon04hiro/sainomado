@@ -950,3 +950,13 @@ body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,
 .qjump span{display:flex;flex-wrap:wrap;gap:4px}.qjump button{font:inherit;color:var(--qw);background:var(--qk);border:2px solid var(--qw);border-radius:4px;padding:3px 9px;font-size:13px;cursor:pointer}
 .qshot{display:block;width:100%;height:auto;border:2px solid var(--qw);border-radius:4px;margin:6px 0}
 .qact button.qbtn{font:inherit;background:none;cursor:pointer}.qact button.qbtn.p{background:#a3254f}
+
+/* ホームの いえさがしクエスト 案内 */
+.qpromo{padding-block:14px 0}
+.qpromo-in{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 18px;border-radius:14px;background:#1d1b2b;color:#f7f3e8;text-decoration:none;border:3px solid #14121f;box-shadow:0 0 0 2px #ffd25e inset}
+.qpromo-in:hover{box-shadow:0 0 0 2px #ffd25e inset,0 6px 18px rgba(0,0,0,.18)}
+.qpromo-px{width:56px;height:56px;border-radius:10px;background:#f7f3e8;padding:4px}
+.qpromo-tx{display:grid;gap:4px}.qpromo-tx b{font-size:20px;letter-spacing:.06em;color:#ffd25e}.qpromo-tx>span:last-child{font-size:14px;line-height:1.7;color:#e5e0f0}
+.qpromo-k{font-size:12px;color:#7ec8ff;letter-spacing:.08em}
+.qpromo-go{font-weight:700;white-space:nowrap;border:2px solid #f7f3e8;border-radius:6px;padding:8px 12px}
+@media (max-width:640px){.qpromo-in{grid-template-columns:1fr}.qpromo-px{display:none}.qpromo-go{justify-self:start}}

@@ -54,6 +54,7 @@ if(!window.PAGE)window.addEventListener('hashchange',()=>{const h=location.hash;
 /* ---------- home ---------- */
 function toolCard(t){return t.href?`<a class="tool" href="${t.href}"><span class="ic">${IC[t.ic]}</span><h3>${t.t}</h3><p>${t.d}</p><span class="go">使ってみる →</span></a>`:`<div class="tool off"><span class="ic">${IC[t.ic]}</span><h3>${t.t} <span class="chip soon">準備中</span></h3><p>${t.d}</p></div>`}
 const TOOLS=[
+ {ic:'key',href:'#quest',t:'いえさがしクエスト',d:'家づくりの順番とお金と落とし穴を、レトロRPGで体験。9つの買い方・契約のボス戦・ツールの結果を読むサイさん。'},
  {ic:'plan',href:'#lifeplan',t:'ライフプラン診断',d:'家族・収入・住まいから、95歳までのキャッシュフロー表（毎年の収支と貯蓄の推移）を作ります。',hide:true},
  {ic:'sell',href:'#sell',t:'売却・住み替えシミュレーター',d:'今の家がいくらで売れたら、住み替えられるか。手取り額とローン残高から逆算します。'},
  {ic:'loan',href:'#loan',t:'住宅ローン・購入予算診断',d:'年収と家族構成から、無理なく返せる借入額と物件価格の目安を出します。'},
@@ -157,6 +158,7 @@ function vHome(v){
    <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg></span><span><b>宅地建物取引士が作成</b>売買・相続の現場の目線で</span></div>
    <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></span><span><b>データの出典を公開</b><a href="#data">使っているデータ</a>で確認できます</span></div>
   </section>
+  <section class="wrap qpromo" aria-label="いえさがしクエスト"><a href="#quest" class="qpromo-in"><img class="qpromo-px" src="${window.BASE||''}assets/icon.svg" width="56" height="56" alt=""><span class="qpromo-tx"><span class="qpromo-k">NEW・ゲームで まなぶ</span><b>いえさがしクエスト</b><span>サイさんと7つの章をめぐる、家づくりのレトロRPG。注文住宅・建売・中古・マンション・賃貸併用・社長の家など9つの買い方を、予算・物件えらび・契約のボス戦・引き渡し・20年後まで遊びながら体験できます。サイのまどのツールの結果も読んでくれます。</span></span><span class="qpromo-go">あそんでみる →</span></a></section>
   ${exampleHTML(S)}
   ${lpViewsHTML('h2')}
   <section class="wrap sect" id="tools"><h2>ツール</h2><p class="lead">どれも無料・登録不要。計算はお使いの端末の中だけで行います。まず家計全体を見るなら、ライフプラン診断から。</p>
