@@ -48,7 +48,7 @@ function sbHandHTML(R,mid){
    <p class="unit" style="margin:6px 0 0">結果は<a href="#matome">わが家のまとめ</a>にも集まります。</p></section>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="sbhand"]');if(!b)return;const to=b.dataset.to,x=+b.dataset.x;
-  const v=to==='akiya'?(SB.k==='l'?{land:x}:{sell:x}):to==='chukai'?{price:x}:to==='kasu'?{price:x,struct:SB.k==='m'?'rc':'wood'}:(()=>{const Z=gtState(GDEF.souzokuzei);return{land:x,home:Math.max(n(Z.home),x)}})();
+  const v=to==='akiya'?(SB.k==='l'?{land:x}:{sell:x}):to==='chukai'?{price:x}:to==='kasu'?{price:x,struct:SB.k==='m'?'rc':'wood'}:{landHow:'direct',land:x};
   track('handoff',{tool:'souba',name:to});gtHand(to,v,'売却相場の目安')});
 
 /* ライフプラン（持ち家でローン返済中）→ 売却シミュレーター：ローンの残りを、毎月の返済額・金利・完済年齢から逆算して入れる */

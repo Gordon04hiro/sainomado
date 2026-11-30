@@ -74,29 +74,48 @@ const PREPAYDEF={id:'prepay',title:'繰上げ返済シミュレーター',exampl
 /* 相続税がかかるかチェック */
 /* 法定相続人の数（配偶者＋第1〜3順位のいずれか） */
 function zeiHeirs(V){if(V.sp==null&&V.heirs!=null)return Math.round(n(V.heirs));const k=Math.max(0,Math.round(n(V.kids))),p=Math.max(0,Math.min(2,Math.round(n(V.parents)))),b=Math.max(0,Math.round(n(V.sibs)));return (V.sp==='yes'?1:0)+(k>0?k:p>0?p:b)}
+/* 自宅の土地の相続税評価の目安。路線価は地価公示のおよそ8割、固定資産税評価額はおよそ7割が目安なので、固定資産税評価額÷0.7×0.8（約1.14倍）で路線価の水準に近づける */
+function zeiLand(V){const m=V.landHow;
+  if(m==='kotei')return Math.round(n(V.landKotei)/0.7*0.8);
+  if(m==='bai')return Math.round(n(V.landKotei)*n(V.bai));
+  if(m==='rosen')return Math.round(n(V.rosen)*n(V.area)/10);
+  if(m==='sell')return Math.round(n(V.landSell)*0.8);
+  return n(V.land)}
+const ZEILH={kotei:'土地は、固定資産税評価額を約1.14倍（地価公示の7割→8割の水準）にした目安です。路線価のある地域なら、路線価図で確かめるとより正確になります。',
+  bai:'土地は、固定資産税評価額×倍率（倍率方式）で計算しています。',
+  rosen:'土地は、路線価×面積で計算しています。実際は、奥行きや形、角地かどうかの補正で上下します。',
+  sell:'土地は、売れそうな値段の8割を目安にしています。いちばんざっくりした方法なので、固定資産税の課税明細書が手に入ったら入れなおしてみてください。',
+  direct:''};
 const ZEIDEF={id:'souzokuzei',title:'相続税がかかるかチェック',example:'配偶者と子ども2人・預貯金2,000万円・自宅2,500万円',
   lead:'財産の合計が、相続税の基礎控除（3,000万円＋600万円×法定相続人の数）を超えそうかを確かめます。税額は計算しません。超えそうな場合は、早めに税理士に相談するきっかけにしてください。',
-  base:()=>({sp:'yes',kids:2,parents:0,sibs:0,cash:2000,home:2500,land:1500,small:'no',other:0,stock:300,ins:1000,debt:200}),
-  fix:V=>{if(V.sp==null&&V.heirs!=null){const h=Math.max(1,Math.round(n(V.heirs)));Object.assign(V,{sp:'yes',kids:Math.max(0,h-1),parents:0,sibs:0})}},
+  base:()=>({sp:'yes',kids:2,parents:0,sibs:0,cash:2000,landHow:'kotei',landKotei:1300,rosen:'',area:'',bai:1.1,landSell:'',land:1500,bld:1000,small:'no',other:0,stock:300,ins:1000,debt:200}),
+  fix:V=>{if(V.landHow==null){V.landHow='direct';V.bld=Math.max(0,n(V.home)-n(V.land));['landKotei','rosen','area','landSell'].forEach(k=>{if(V[k]==null)V[k]=''});if(V.bai==null)V.bai=1.1}if(V.sp==null&&V.heirs!=null){const h=Math.max(1,Math.round(n(V.heirs)));Object.assign(V,{sp:'yes',kids:Math.max(0,h-1),parents:0,sibs:0})}},
   groups:[{g:'家族',s:'亡くなる方（財産を遺す方）から見た家族。法定相続人の数を自動で数えます',f:[
     {id:'sp',l:'配偶者',type:'sel',o:[['yes','いる'],['no','いない']]},
     {id:'kids',l:'子どもの人数',u:'人',h:'養子も含みます（実子がいる場合、数えられる養子は1人まで）。亡くなった子に子（孫）がいれば、その孫の人数で'},
     {id:'parents',l:'健在の親の人数',u:'人',h:'子どもがいない場合に相続人になります',show:V=>!(n(V.kids)>0)},
     {id:'sibs',l:'兄弟姉妹の人数',u:'人',h:'子どもも親もいない場合に相続人になります',show:V=>!(n(V.kids)>0)&&!(n(V.parents)>0)}]},
-   {g:'財産',s:'金額は評価額の目安で入れます',f:[
+   {g:'財産',s:'相続税の評価額の目安で入れます。手元にあると楽な書類：固定資産税の納税通知書（課税明細書）・通帳・保険証券',f:[
     {id:'cash',l:'預貯金',u:'万円'},{id:'stock',l:'株・投資信託など',u:'万円'},
-    {id:'home',l:'自宅（土地＋建物）',u:'万円',h:'土地は路線価、建物は固定資産税評価額が目安。売れる値段より低くなることが多い'},
-    {id:'land',l:'うち自宅の土地',u:'万円'},
+    {id:'landHow',l:'自宅の土地の評価額を、なにから出す？',type:'sel',o:[['kotei','固定資産税の評価額から（いちばん手軽）'],['rosen','路線価から（市街地ならより正確）'],['bai','倍率地域：固定資産税の評価額×倍率'],['sell','わからない：売れそうな値段から'],['direct','評価額を自分で入れる']],h:'毎年5月ごろ届く固定資産税の「納税通知書」があれば、それがいちばん手軽です'},
+    {id:'landKotei',l:'土地の固定資産税評価額',u:'万円',h:'納税通知書についている「課税明細書」の土地の「評価額（価格）」の欄。下の「課税標準額」ではありません。土地が何筆かあれば合計、共有なら持分の分だけ',show:V=>V.landHow==='kotei'||V.landHow==='bai'},
+    {id:'bai',l:'倍率',u:'倍',st:.1,keep:1,h:'国税庁の「評価倍率表」で、町名の行の「宅地」の倍率。路線価図に道路の数字がない地域は、この方式です',show:V=>V.landHow==='bai'},
+    {id:'rosen',l:'家の前の道路の路線価',u:'千円/㎡',h:'国税庁の「路線価図」で、家が面している道路に書かれた数字。「120D」なら120（千円/㎡）。アルファベットは借地権の割合なので入れません',show:V=>V.landHow==='rosen'},
+    {id:'area',l:'土地の面積',u:'㎡',h:'登記簿（登記事項証明書）か課税明細書の「地積」',show:V=>V.landHow==='rosen'},
+    {id:'landSell',l:'土地が売れそうな値段',u:'万円',h:'「売却相場の目安」で調べた値段などで大丈夫です。相続税の評価はその8割くらいとして計算します',show:V=>V.landHow==='sell'},
+    {id:'land',l:'自宅の土地の評価額',u:'万円',show:V=>V.landHow==='direct'},
+    {id:'bld',l:'自宅の建物の固定資産税評価額',u:'万円',h:'課税明細書の家屋の「評価額（価格）」。建物は、この額がそのまま相続税の評価額になります（人に貸している場合は少し下がります）'},
     {id:'small',l:'自宅の土地の特例',type:'sel',o:[['no','考えない'],['yes','小規模宅地等の特例を使う前提で計算する']],h:'配偶者や同居の家族が自宅を相続する場合などに、土地の評価額が最大80%減る特例があります。使えるかは要件しだいです'},
     {id:'other',l:'その他の不動産',u:'万円'},{id:'ins',l:'生命保険金（受け取る額）',u:'万円',h:'500万円×法定相続人の数までは非課税として計算します'},
     {id:'debt',l:'借入・葬式費用',u:'万円',h:'財産から差し引けます'}]}],
   calc(V){
     const h=Math.max(1,zeiHeirs(V));
     const insTax=Math.max(0,n(V.ins)-500*h);
-    const smallCut=V.small==='yes'?Math.min(n(V.land),n(V.home))*0.8:0;
-    const total=n(V.cash)+n(V.stock)+n(V.home)+n(V.other)+insTax-smallCut-n(V.debt);
+    const lv=zeiLand(V),home=lv+n(V.bld);
+    const smallCut=V.small==='yes'?lv*0.8:0;
+    const total=n(V.cash)+n(V.stock)+home+n(V.other)+insTax-smallCut-n(V.debt);
     const basic=3000+600*h;
-    return{h,insTax,smallCut,total,basic,over:total>basic};
+    return{h,insTax,smallCut,total,basic,over:total>basic,lv,home};
   },
   result(V,R){
     const st=R.over?['warn','基礎控除を超える可能性']:['good','基礎控除の範囲内の見込み'];
@@ -106,6 +125,7 @@ const ZEIDEF={id:'souzokuzei',title:'相続税がかかるかチェック',examp
     <section class="chartcard">${bars([{l:'財産の合計（目安）',v:R.total,c:R.over?'var(--coin)':'var(--accent)'},{l:'基礎控除',v:R.basic,c:'var(--muted)'}],'万円')}</section>
     <section class="advice"><h3>入力した条件では</h3><ul>
      ${R.over?`<li>財産の合計が基礎控除を約${fmt(R.total-R.basic)}万円上回る計算です。相続税の申告が必要になる可能性があります。生前の対策や特例の使い方で変わるので、早めに税理士への相談をおすすめします。</li>`:`<li>財産の合計は基礎控除を下回る計算です。ただし評価額の考え方で金額は変わります。財産が増えたときや、不動産の評価がはっきりしないときは、あらためて確かめましょう。</li>`}
+     <li>自宅は、土地${fmt(R.lv)}万円＋建物${fmt(n(V.bld))}万円＝${fmt(R.home)}万円で計算しています。${ZEILH[V.landHow]||''}</li>
      ${R.insTax<n(V.ins)?`<li>生命保険金のうち${fmt(n(V.ins)-R.insTax)}万円（500万円×${R.h}人）は非課税として差し引いています。</li>`:''}
      ${R.smallCut?`<li>小規模宅地等の特例を使う前提で、自宅の土地の評価額から${fmt(R.smallCut)}万円を差し引いています。この特例は、相続税がかからない場合でも申告しないと使えません。</li>`:''}</ul></section>
     <div class="taxnote">このチェックは、一般的な計算式で財産の合計と基礎控除を比べるだけのものです。相続税の額や、特例が使えるかどうかの判断はしていません。実際の申告が必要かどうかは、税理士または税務署にご確認ください。国税庁のサイトにも「相続税の申告要否判定コーナー」があります。当サイトでは個別の税務相談にはお答えしていません。</div>`;
