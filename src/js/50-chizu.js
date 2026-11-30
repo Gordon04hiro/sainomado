@@ -85,6 +85,11 @@ async function czPlace(lat,lng){
     <a class="btn small ghost" href="#akiya">相続した家・空き家の診断</a><a class="btn small ghost" href="#a-iranai-tochi">要らない土地を相続したら（記事）</a><a class="btn small ghost" href="#kasu">貸す・売る 比べる診断</a></div>
    <p class="unit" style="margin:8px 0 0">${a?'':'住所を調べられませんでした（海の上や、通信できないときなど）。'}災害の想定は、上のチェックで地図に重ねて確かめられます。</p>`;
 }
+/* 地図の町名（例：○○三丁目、大字○○）を、売却相場の町名（取引が5件以上ある町名）に合わせる。いちばん長く一致するもの */
+async function czTownMatch(x){if(!x||!x.town)return '';
+  const nm=String(x.town).replace(/^大字/,'').replace(/^字/,'');
+  try{const r=await fetch((window.BASE||'')+'assets/souba/'+x.pref+'/'+x.code+'.json');if(!r.ok)return '';const T=await r.json();
+    return Object.keys(T).filter(k=>nm.startsWith(k.replace(/^大字/,''))).sort((a,b)=>b.length-a.length)[0]||''}catch(e){return ''}}
 function czNewPin(lat,lng,addr){const id='p'+Date.now().toString(36);CZ.pins.unshift({id,lat:+lat.toFixed(6),lng:+lng.toFixed(6),t:'',m:'',tag:'kininaru',addr:addr||'',at:Date.now()});CZEDIT=id;czSave();czPins();czList();track('chizu_pin',{n:CZ.pins.length});
   const i=document.getElementById('czt_'+id);if(i){try{i.focus({preventScroll:true})}catch(e){}i.scrollIntoView({behavior:'smooth',block:'center'})}}
 async function czSearch(){
@@ -110,7 +115,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   else if(a==='czdel'&&p){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='削除する';return}CZ.pins=CZ.pins.filter(x=>x!==p);CZEDIT='';czSave();czPins();czList();toast('ピンを削除しました')}
   else if(a==='czgo'&&p){if(CZM){CZM.setView([p.lat,p.lng],17);document.getElementById('czmap').scrollIntoView({behavior:'smooth',block:'center'})}}
   else if(a==='czcsv'){czCSV();track('chizu_csv',{n:CZ.pins.length})}
-  else if(a==='czsouba'&&CZPLACE&&CZPLACE.a){const x=CZPLACE.a;const cur=(typeof SB==='object'&&SB)||{};const nx=Object.assign({k:'m',area:65,age:15},cur,{pref:x.pref,city:x.code,town:'',example:false});try{localStorage.setItem(SBKEY,JSON.stringify(nx))}catch(err){}track('handoff',{tool:'chizu',name:'souba'});location.href=pageURL('souba')||'#souba'}
+  else if(a==='czsouba'&&CZPLACE&&CZPLACE.a){const x=CZPLACE.a;const cur=(typeof SB==='object'&&SB)||{};const tw=await czTownMatch(x);
+    try{if(x.town&&!tw)sessionStorage.setItem('sainomado-sb-townnote',x.town);else sessionStorage.removeItem('sainomado-sb-townnote')}catch(err){}
+    const nx=Object.assign({k:'m',area:65,age:15},cur,{pref:x.pref,city:x.code,town:tw||'',example:false});try{localStorage.setItem(SBKEY,JSON.stringify(nx))}catch(err){}track('handoff',{tool:'chizu',name:'souba'});location.href=pageURL('souba')||'#souba'}
 });
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.czov)return;CZ.ov[t.dataset.czov]=t.checked;czSave();czOv(t.dataset.czov,t.checked)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cz_q'){e.preventDefault();czSearch()}});

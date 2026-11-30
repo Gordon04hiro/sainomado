@@ -882,3 +882,4 @@ table.cf.hs.ks th:first-child{position:sticky;left:0;z-index:1;background:var(--
 .czmemo{grid-column:1/-1}.czmemo textarea{width:100%;resize:vertical}
 @media (max-width:520px){.czlist li{grid-template-columns:auto 1fr}.czbtns{grid-column:2;justify-content:flex-start}}
 @media print{.czbar,.czlayers,.czact,.czmap,.czcross{display:none}}
+.sbtnote{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--warn-bg);color:var(--ink)}
