@@ -945,3 +945,8 @@ body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,
 .qabout ol{padding-left:1.4em}.qabout b{color:var(--qw);font-weight:400}
 @media (max-width:420px){.qmsg{font-size:15.5px}.qmenu.three{grid-template-columns:1fr}.qkv>div{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.qnx,.qflash.on{animation:none}}
+
+.qjump{display:grid;gap:8px}.qjump>div{display:grid;gap:4px;border-bottom:1px dashed #3a3655;padding-bottom:6px}.qjump b{font-weight:400;color:var(--qy);font-size:14px}
+.qjump span{display:flex;flex-wrap:wrap;gap:4px}.qjump button{font:inherit;color:var(--qw);background:var(--qk);border:2px solid var(--qw);border-radius:4px;padding:3px 9px;font-size:13px;cursor:pointer}
+.qshot{display:block;width:100%;height:auto;border:2px solid var(--qw);border-radius:4px;margin:6px 0}
+.qact button.qbtn{font:inherit;background:none;cursor:pointer}.qact button.qbtn.p{background:#a3254f}
