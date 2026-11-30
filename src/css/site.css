@@ -893,3 +893,55 @@ table.cf.hs.ks th:first-child{position:sticky;left:0;z-index:1;background:var(--
 .savemenu .btn{justify-content:center}
 @media print{.savemenu{display:none}}
 .savemenu .smhint{padding-top:6px;border-top:1px solid var(--line)}
+
+/* ===== いえさがしクエスト（quest）：サイのまどとは別の、レトロ携帯ゲーム機の見た目 ===== */
+body.qmode{background:#1d1b2b;padding-bottom:0}
+body.qmode::before{background:#1d1b2b}
+body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,body.qmode #adtail,body.qmode #dock{display:none!important}
+.quest{--qf:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace;--qk:#14121f;--qw:#f7f3e8;--qd:#a7a1b8;--qy:#ffd25e;--qg:#5fd38d;--qr:#ff7a59;
+ color:var(--qw);font-family:var(--qf);padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;justify-items:center;gap:18px}
+.qh1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.qcon{width:100%;max-width:520px;display:grid;gap:12px}
+.qbez{background:#2b2840;border-radius:18px 18px 40px 18px;padding:14px;box-shadow:inset 0 0 0 3px #3a3655}
+.qtop{display:flex;justify-content:space-between;font-size:11px;color:var(--qd);letter-spacing:.15em;margin:0 4px 8px}
+.qled{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--qr);box-shadow:0 0 8px var(--qr);margin-right:6px}
+.qscr{position:relative;background:#0f0e18;border-radius:6px;overflow:hidden;aspect-ratio:10/9}
+.qscr canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+.qflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.qflash.on{animation:qfl .5s steps(2) 3}
+@keyframes qfl{50%{opacity:1}}
+.qhud{position:absolute;left:6px;right:6px;top:6px;display:flex;gap:6px;justify-content:space-between;align-items:center;pointer-events:none;font-size:12px}
+.qhud>span{background:rgba(15,14,24,.82);border:2px solid var(--qw);padding:1px 7px;line-height:1.5;white-space:nowrap}
+.qhud b{color:var(--qy);font-weight:400}
+.qhp{display:flex;align-items:center;gap:5px}.qhp i{display:block;width:54px;height:7px;background:#3a3655}.qhp em{display:block;height:100%;width:100%;background:var(--qg);transition:width .4s}
+.qhp em.warn{background:var(--qy)}.qhp em.bad{background:var(--qr)}
+.qmsg{position:relative;background:var(--qk);border:3px solid var(--qw);border-radius:6px;box-shadow:0 0 0 3px var(--qk);padding:12px 14px 16px;min-height:124px;font-size:17px;line-height:1.75;letter-spacing:.04em;cursor:pointer}
+.qmsg p{margin:0;white-space:pre-wrap}
+.qnx{position:absolute;right:12px;bottom:6px;animation:qbob .7s steps(2) infinite}@keyframes qbob{50%{transform:translateY(3px)}}
+.qmenu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.qmenu.one{grid-template-columns:1fr}.qmenu.three{grid-template-columns:repeat(3,1fr)}
+.qmenu button,.qstep button,.qbar button{font:inherit;color:var(--qw);background:var(--qk);border:2px solid var(--qw);border-radius:4px;padding:8px 10px;text-align:left;font-size:15px;line-height:1.5;cursor:pointer}
+.qmenu button::before{content:"▶ ";color:transparent}
+.qmenu button:hover,.qmenu button:focus-visible{outline:none;background:#26223a}.qmenu button:hover::before,.qmenu button:focus-visible::before{color:var(--qy)}
+.qform{display:grid;gap:6px;margin-top:8px}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.qstep{display:flex;align-items:center;gap:6px}.qstep button{width:36px;height:32px;padding:0;text-align:center}
+.qstep output{min-width:44px;text-align:right;color:var(--qy);font-size:16px}.qstep small{font-size:11px;color:var(--qd);min-width:44px}
+.qbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--qd)}
+.qbar b{color:var(--qy);font-weight:400}.qbar button{padding:4px 10px;font-size:13px}
+.qbar a{margin-left:auto;color:#7ec8ff;font-size:12px}
+.qpanel{width:100%;max-width:520px;background:#26223a;border:2px solid var(--qw);border-radius:8px;padding:14px 16px}
+.qpanel h2{font-size:20px;margin:0 0 8px;font-weight:400}.qpanel h2 small{font-size:13px;color:var(--qy)}
+.qnote{font-size:12.5px;color:var(--qd);line-height:1.8;margin:8px 0}
+.qkv{display:grid;gap:4px;margin:0}.qkv>div{display:grid;grid-template-columns:10em 1fr;gap:8px;border-bottom:1px dashed #3a3655;padding:4px 0;font-size:14px}
+.qkv dt{color:var(--qd)}.qkv dd{margin:0;color:var(--qw)}
+.qact{display:grid;gap:8px;margin-top:12px}
+.qbtn{display:block;text-align:center;color:var(--qw);border:2px solid var(--qw);border-radius:4px;padding:10px;text-decoration:none;font-size:15px}
+.qbtn.p{background:#a3254f;border-color:#a3254f}
+.qzl,.qbag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qzl li,.qbag li{border:1px solid #3a3655;border-radius:4px;padding:6px 10px;display:grid;gap:2px;font-size:13px;color:var(--qd)}
+.qzl li.on,.qbag li.on{border-color:var(--qy);color:var(--qw)}.qzl b,.qbag b{font-weight:400;color:var(--qy)}
+.qbag li{grid-template-columns:1fr auto;align-items:center}.qbag li span{grid-column:1}.qbag li a{grid-row:1/3;grid-column:2;color:#7ec8ff}
+.qabout{width:100%;max-width:520px;font-size:14px;line-height:1.9;color:var(--qd)}
+.qabout h2{color:var(--qw);font-size:18px;font-weight:400;margin:8px 0}
+.qabout ol{padding-left:1.4em}.qabout b{color:var(--qw);font-weight:400}
+@media (max-width:420px){.qmsg{font-size:15.5px}.qmenu.three{grid-template-columns:1fr}.qkv>div{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.qnx,.qflash.on{animation:none}}
