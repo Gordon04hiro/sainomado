@@ -182,19 +182,81 @@ function qFrame(){QR.T++;const cv=document.getElementById('qcv');if(!cv){QR.raf=
  (QBG[QR.scene]||QBG.field)(x);
  if(QR.scene==='map'&&QR.walk){const w=QR.walk;w.t=Math.min(1,w.t+.02);const [a,b]=QNODE[w.from],[c,d]=QNODE[w.to];qSpr(x,QS.hero[(QR.T>>3)%2],Math.round(a+(c-a)*w.t)-5,Math.round(b+(d-b)*w.t)-14,1);if(w.t>=1&&w.done){const f=w.done;w.done=null;setTimeout(f,150)}}
  else if(QR.scene==='map'){const [a,b]=QNODE[Math.min(Q.ch,QNODE.length-1)];qSpr(x,QS.hero[0],a-5,b-14,1)}
- QR.actors.forEach(a=>{const s=QS[a.s];if(!s)return;const rows=Array.isArray(s[0])?s[(QR.T>>4)%2]:s;qSpr(x,rows,a.x,a.y+(a.bob?((QR.T>>4)%2)*2:0),a.sc||3)});
- x.restore();QR.raf=requestAnimationFrame(qFrame)}
-function qScene(s,actors){QR.scene=s;QR.actors=actors||[]}
+ QR.actors.forEach(a=>{const s=QS[a.s];if(!s)return;if(a.s==='boss'){if(QR.bhit>0&&(QR.bhit--,(QR.T>>1)%2))return;if(QR.bdead){if(QR.bdead>=40)return;x.globalAlpha=Math.max(0,1-QR.bdead++/40)}}
+  let ox=0;if(a.enter){ox=Math.round(a.enter);a.enter*=.86;if(a.enter<.5)a.enter=0}
+  const rows=Array.isArray(s[0])?s[(QR.T>>4)%2]:s;qSpr(x,rows,a.x+ox,a.y+(a.bob?((QR.T>>4)%2)*2:0),a.sc||3);x.globalAlpha=1});
+ if(QR.scene==='battle'&&QR.boss)qBossHud(x);
+ QR.pops=(QR.pops||[]).filter(p=>p.t<46);QR.pops.forEach(p=>{p.t++;x.font='bold 11px monospace';x.fillStyle=QP.k;x.fillText(p.txt,p.x+1,p.y-p.t/3+1);x.fillStyle=p.c;x.fillText(p.txt,p.x,p.y-p.t/3)});
+ x.restore();
+ if(QR.wipe>0){const k=QR.wipe/14;x.fillStyle='#000';x.fillRect(0,0,160,72*k);x.fillRect(0,144-72*k,160,72*k);QR.wipe--}
+ QR.raf=requestAnimationFrame(qFrame)}
+function qBossHud(x){const B=QR.boss;x.fillStyle='rgba(16,14,30,.85)';x.fillRect(4,4,78,19);x.strokeStyle='#fff';x.strokeRect(4.5,4.5,77,18);x.fillStyle='#fff';x.font='8px monospace';x.fillText(B.name,8,12);
+ x.fillStyle='#3a3a4a';x.fillRect(8,15,70,4);const r=Math.max(0,B.hp/B.max);x.fillStyle=r<.3?'#e0483e':r<.6?'#f2c14e':'#5ed17a';x.fillRect(8,15,Math.round(70*r),4)}
+function qPop(txt,c,xx,yy){if(qRM())return;(QR.pops=QR.pops||[]).push({txt,c:c||'#fff',x:xx||110,y:yy||40,t:0})}
+function qScene(s,actors){if(s!==QR.scene&&!qRM())QR.wipe=14;QR.scene=s;QR.actors=actors||[];qMusic(QSCN_MUS[s])}
 const SAI_A={s:'sai',x:36,y:30,sc:4,bob:1};
 
 /* ---- メッセージと選択（Promise で待つ） */
 let QM={queue:[],typing:0,full:'',res:null,busy:false};
 const qRM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function qSay(lines){return new Promise(res=>{QM.queue=[].concat(lines).filter(Boolean);QM.res=res;qUI('');qNext()})}
-const QSND={on:(()=>{try{return localStorage.getItem('sainomado-quest-sound')!=='off'}catch(e){return true}})(),ctx:null};
+/* おと：on＝BGMと効果音／se＝効果音だけ／off＝なし */
+const QSND={mode:(()=>{try{const m=localStorage.getItem('sainomado-quest-sound');return m==='off'||m==='se'?m:'on'}catch(e){return 'on'}})(),ctx:null,unlocked:false};
+Object.defineProperty(QSND,'on',{get(){return this.mode!=='off'}});Object.defineProperty(QSND,'bgm',{get(){return this.mode==='on'}});
+const QSNDL={on:'おんがく＋こうかおん',se:'こうかおんだけ',off:'オフ'};
 function qBeep(kind){if(!QSND.on||qRM())return;try{const C=QSND.ctx||(QSND.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();
  const seq={tick:[[880,.03,'square',.05]],sel:[[660,.05,'square',.06],[990,.07,'square',.06]],hit:[[140,.18,'sawtooth',.12],[90,.18,'sawtooth',.1]],flash:[[1200,.06,'square',.06],[600,.06,'square',.06],[1200,.06,'square',.06]],zukan:[[784,.08,'triangle',.1],[1046,.14,'triangle',.1]],win:[[523,.12,'square',.08],[659,.12,'square',.08],[784,.12,'square',.08],[1046,.3,'square',.08]]}[kind]||[];
  let t=C.currentTime;seq.forEach(([f,d,w,v])=>{const o=C.createOscillator(),g=C.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(C.destination);o.start(t);o.stop(t+d+.02);t+=d})}catch(e){}}
+
+/* ---- BGM（すべてオリジナルの短いループ。ブラウザの中で音を合成して鳴らす。音声ファイルは使わない）
+   記法：1文字ずつではなく、空白区切り。音名＋オクターブ（C5, F#4, A#5）／ - はのばす／ . は休み。1こ＝8分音符
+   ドラム：k=キック s=スネア h=ハイハット */
+const QMUS={
+ town:{bpm:116,
+  lead:'E5 - G5 - C6 - B5 A5 A5 - E5 - C5 - E5 G5 F5 - A5 - C6 - A5 F5 G5 - - D5 G5 - B4 D5 E5 - G5 - C6 - D6 E6 C6 - A5 - E5 - A5 B5 A5 - F5 D5 B4 - D5 F5 E5 - C5 - C5 - . .',
+  bass:'C3 . G3 . C3 . G3 . A2 . E3 . A2 . E3 . F2 . C3 . F2 . C3 . G2 . D3 . G2 . D3 . C3 . G3 . C3 . G3 . A2 . E3 . A2 . E3 . D3 . A2 . G2 . D3 . C3 . G2 . C3 . . .',
+  drum:'k . h . s . h h'},
+ forest:{bpm:128,
+  lead:'A4 - C5 E5 A5 - G5 E5 F5 - E5 C5 A4 - C5 - D5 - B4 G4 D5 - E5 F5 E5 - - - B4 - E5 - A5 - G5 E5 C5 - E5 A5 C6 - A5 F5 C5 - F5 A5 B5 - G5 D5 B4 - D5 G5 E5 - - - - - . .',
+  bass:'A2 A2 . A2 E3 . A2 . F2 F2 . F2 C3 . F2 . G2 G2 . G2 D3 . G2 . E2 E2 . E2 B2 . E2 .',
+  drum:'k . h k s . h .'},
+ office:{bpm:100,
+  lead:'D5 . F5 . A5 . F5 . G5 . A#5 . D6 . A#5 . A5 . C#5 . E5 . A5 . D5 - - . . . A4 . F5 . E5 . D5 . C#5 . D5 . E5 . F5 . G5 . A5 . . G5 F5 . E5 . D5 - - - . . . .',
+  bass:'D3 . . . A2 . . . G2 . . . D3 . . . A2 . . . E3 . . . D3 . . . A2 . . .',
+  drum:'k . . h s . . h'},
+ castle:{bpm:84,
+  lead:'E5 - - - G5 - F#5 - E5 - - - C5 - - - A4 - C5 - E5 - D#5 - B4 - - - - - - - G5 - - - B5 - A5 - G5 - - - E5 - - - C5 - E5 - A5 - G5 - F#5 - - - D#5 - B4 -',
+  bass:'E2 - - - E2 - - - C2 - - - C2 - - - A1 - - - A1 - - - B1 - - - B1 - - -',
+  drum:'k . . . . . h .'},
+ battle:{bpm:168,
+  lead:'A5 . A5 G5 A5 . C6 . B5 . A5 . G5 . E5 . F5 . F5 E5 F5 . A5 . G5 . F5 . E5 . D5 . A5 . A5 G5 A5 . E6 . D6 . C6 . B5 . A5 . C6 . B5 . A5 . G#5 . E5 - - - G#5 - B5 -',
+  bass:'A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 F2 F3 F2 F3 F2 F3 F2 F3 G2 G3 G2 G3 G2 G3 G2 G3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 A2 A3 F2 F3 F2 F3 G2 G3 G2 G3 E2 E3 E2 E3 E2 E3 E2 E3',
+  drum:'k h s h k k s h'},
+ calm:{bpm:92,
+  lead:'A5 - - C6 A5 - G5 F5 G5 - - - E5 - C5 - F5 - - A5 D5 - F5 A5 D6 - - - A#5 - - - C6 - A5 - F5 - A5 C6 E6 - - D6 C6 - G5 - A#5 - A5 - G5 - A5 A#5 A5 - - - - - . .',
+  bass:'F2 - - - C3 - - - E2 - - - C3 - - - D2 - - - A2 - - - A#1 - - - F2 - - - F2 - - - C3 - - - C2 - - - G2 - - - A#1 - - - C2 - - - F2 - - - - - - -',
+  drum:'k . . h . . h .'}
+};
+const QSCN_MUS={title:'town',field:'town',room:'town',map:'town',gate:'office',office:'office',lots:'forest',castle:'castle',battle:'battle',port:'calm',future:'calm'};
+const QBGM={cur:'',want:'',timer:0,step:0,next:0,out:null,parsed:{}};
+const qHz=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);if(!m)return 0;const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(s+(+m[3]+1)*12-69)/12)};
+function qParse(name){if(QBGM.parsed[name])return QBGM.parsed[name];const t=QMUS[name];const v=s=>{const a=s.trim().split(/\s+/);return a.map((x,i)=>{if(x==='-'||x==='.')return null;let l=1;while(a[i+l]==='-')l++;return [qHz(x),l]})};
+ return QBGM.parsed[name]={bpm:t.bpm,lead:v(t.lead),bass:v(t.bass),drum:t.drum.split(/\s+/)}}
+function qAC(){try{return QSND.ctx||(QSND.ctx=new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
+function qNoise(C){if(QSND.nb)return QSND.nb;const b=C.createBuffer(1,C.sampleRate*.3,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return QSND.nb=b}
+function qTone(C,out,f,t,d,type,v){const o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+Math.max(.01,d-.06));g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}
+function qDrum(C,out,k,t){if(k==='k'){const o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(out);o.start(t);o.stop(t+.16);return}
+ if(k!=='s'&&k!=='h')return;const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=qNoise(C);f.type='highpass';f.frequency.value=k==='h'?7000:1500;const d=k==='h'?.04:.12;g.gain.setValueAtTime(k==='h'?.05:.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+d+.01)}
+function qMusicStop(){clearInterval(QBGM.timer);QBGM.timer=0;const o=QBGM.out,C=QSND.ctx;QBGM.out=null;QBGM.cur='';if(o&&C){try{o.gain.setTargetAtTime(0,C.currentTime,.08);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}}}
+function qMusic(name){if(name)QBGM.want=name;name=QBGM.want;
+ if(!QSND.on||!QSND.bgm||!QMUS[name]||/jsdom/i.test(navigator.userAgent||'')){qMusicStop();return}
+ if(QBGM.cur===name&&QBGM.timer)return;const C=qAC();if(!C)return;if(C.state==='suspended'&&!QSND.unlocked)return; // 最初のタップまでは鳴らさない（ブラウザの決まり）
+ qMusicStop();QBGM.cur=name;QBGM.step=0;const out=C.createGain();out.gain.value=0;out.gain.setTargetAtTime(.55,C.currentTime,.15);out.connect(C.destination);QBGM.out=out;QBGM.next=C.currentTime+.08;const P=qParse(name),sd=60/P.bpm/2;
+ QBGM.timer=setInterval(()=>{if(!document.getElementById('qcv')){qMusicStop();return}if(C.state!=='running')return;
+  while(QBGM.next<C.currentTime+.2){const i=QBGM.step,t=QBGM.next;const L=P.lead[i%P.lead.length],B=P.bass[i%P.bass.length],D=P.drum[i%P.drum.length];
+   if(L&&L[0])qTone(C,out,L[0],t,L[1]*sd*.92,'square',.035);if(B&&B[0])qTone(C,out,B[0],t,B[1]*sd*.85,'triangle',.11);qDrum(C,out,D,t);
+   QBGM.step++;QBGM.next+=sd}},40)}
+function qUnlock(){if(QSND.unlocked)return;QSND.unlocked=true;const C=qAC();if(C&&C.state==='suspended')C.resume().then(()=>qMusic()).catch(()=>{});else qMusic()}
 function qNext(){const t=document.getElementById('qtxt'),nx=document.getElementById('qnx');if(!t)return;
  if(!QM.queue.length){if(nx)nx.hidden=true;const r=QM.res;QM.res=null;r&&r();return}
  QM.full=QM.queue.shift();if(/^いえずかんに/.test(QM.full))qBeep('zukan');else qBeep('tick');t.textContent='';if(nx)nx.hidden=true;clearInterval(QM.typing);QM.typing=0;
@@ -811,7 +873,7 @@ function vQuest(v){
   <div class="qscr"><canvas id="qcv" width="160" height="144" aria-label="ゲームの画面"></canvas><div class="qflash" id="qflash"></div>
    <div class="qhud" id="qhud" hidden><span>よさん <b id="qg">0</b>万</span><span class="qhp">HP<i><em id="qhpb"></em></i></span><span id="qst">しょう 1/7</span></div></div></div>
   <div class="qmsg" id="qmsg" aria-live="polite"><p id="qtxt">よみこみちゅう……</p><div id="qui"></div><span class="qnx" id="qnx" hidden>▼</span></div>
-  <div class="qbar"><span>ずかん <b id="qzc">0/${QZN}</b></span><button type="button" data-qa="zukan">いえずかん</button><button type="button" data-qa="bag">どうぐ</button><button type="button" data-qa="redo">この章を やりなおす</button><button type="button" data-qa="jump">章を えらぶ</button><button type="button" data-qa="snd" id="qsnd">おと：${QSND.on?'オン':'オフ'}</button><button type="button" data-qa="reset">はじめから</button><a href="${pageURL('home')}">サイのまどへ</a></div>
+  <div class="qbar"><span>ずかん <b id="qzc">0/${QZN}</b></span><button type="button" data-qa="zukan">いえずかん</button><button type="button" data-qa="bag">どうぐ</button><button type="button" data-qa="redo">この章を やりなおす</button><button type="button" data-qa="jump">章を えらぶ</button><button type="button" data-qa="snd" id="qsnd">おと：${QSNDL[QSND.mode]}</button><button type="button" data-qa="reset">はじめから</button><a href="${pageURL('home')}">サイのまどへ</a></div>
  </div>
  <section class="qpanel" id="qshare" hidden></section><section class="qpanel" id="qkarte" hidden></section><section class="qpanel" id="qzukan" hidden></section>
  <section class="qabout"><h2>このゲームで わかること</h2>
@@ -823,6 +885,8 @@ function vQuest(v){
  if(!document.getElementById('qfont')){const l=document.createElement('link');l.id='qfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=DotGothic16&display=swap';document.head.appendChild(l)}
  if(/jsdom/i.test(navigator.userAgent||'')&&!window.__qtest)return; // 書き出しのときはゲームを動かさない
  const m=document.getElementById('qmsg'),cv=document.getElementById('qcv');m.addEventListener('click',qAdv);cv.addEventListener('click',qAdv);
+ const qv=document.querySelector('.quest');['pointerdown','keydown'].forEach(ev=>qv.addEventListener(ev,qUnlock,{once:true}));document.addEventListener('keydown',qUnlock,{once:true});
+ document.addEventListener('visibilitychange',()=>{const C=QSND.ctx;if(!C)return;if(document.hidden)C.suspend().catch(()=>{});else if(QSND.unlocked)C.resume().catch(()=>{})});
  if(!QR.raf)QR.raf=requestAnimationFrame(qFrame);
  qRun().catch(e=>{console.error(e)});
 }
@@ -834,7 +898,7 @@ if(!window.__qEv){window.__qEv=1;
   if(b.dataset.qa==='zukan')qZukan();
   else if(b.dataset.qa==='bag')qBag();
   else if(b.dataset.qa==='jump')qJumpPanel();
-  else if(b.dataset.qa==='snd'){QSND.on=!QSND.on;try{localStorage.setItem('sainomado-quest-sound',QSND.on?'on':'off')}catch(e){}b.textContent='おと：'+(QSND.on?'オン':'オフ');if(QSND.on)qBeep('sel')}
+  else if(b.dataset.qa==='snd'){QSND.mode={on:'se',se:'off',off:'on'}[QSND.mode];try{localStorage.setItem('sainomado-quest-sound',QSND.mode)}catch(e){}b.textContent='おと：'+QSNDL[QSND.mode];qUnlock();qMusic();if(QSND.on)qBeep('sel')}
   else if(b.dataset.qa==='redo'){let sn=null;try{sn=JSON.parse(localStorage.getItem(QKEY+'-snap')||'null')}catch(e){}if(!sn||!sn.type){toast('まだ やりなおせる 章が ありません');return}
    if(b.dataset.sure){sn.zukan=Object.assign({},sn.zukan,Q.zukan);Q=sn;qSave();location.reload()}else{b.dataset.sure='1';b.textContent='もう一度おすと この章の はじめへ';setTimeout(()=>{b.textContent='この章を やりなおす';delete b.dataset.sure},3000)}}
   else if(b.dataset.qa==='reset'){if(b.dataset.sure){Q=qNew();qSave();location.reload()}else{b.dataset.sure='1';b.textContent='もう一度おすと はじめから';setTimeout(()=>{b.textContent='はじめから';delete b.dataset.sure},3000)}}});
