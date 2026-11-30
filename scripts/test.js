@@ -232,6 +232,22 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('お知らせの1件ごとに「Xに投稿」',d.querySelectorAll('[data-act="newsx"]').length>=3);
    click(w,'[data-act="newsx"][data-i="0"]');await wait(20);const q=new URL(u),t=q.searchParams.get('text')||'',W=[...t].reduce((a,c)=>a+(/[\u0000-\u10FF]/.test(c)?1:2),0);
    check('押すと、お知らせの文章とリンク入りでXの投稿画面を開く（文字数に収まる）',q.host==='x.com'&&/^【お知らせ】/.test(t)&&/news\.html$/.test(q.searchParams.get('url')||'')&&W+24<=280,W);w.close();}
+  {const w=await open('loan.html'),d=w.document;
+   check('結果のすぐ上に「保存」ボタン',!!d.querySelector('#gresult [data-act="ressave"]'));
+   click(w,'#gresult [data-act="ressave"]');await wait(30);
+   check('押すと「自動で残る」説明と「名前を付けて保存」「わが家のまとめ」のメニュー',/自動でこの端末に残ります/.test(d.querySelector('.savemenu')?.textContent||'')&&!!d.querySelector('[data-act="ressavename"]')&&!!d.querySelector('.savemenu a[href$="matome.html"],.savemenu a[href="#matome"]'));
+   click(w,'[data-act="ressavename"]');await wait(50);
+   check('「名前を付けて保存」で、上の保存の欄が開く',!!d.getElementById('sv_name')&&!d.querySelector('.savemenu'));w.close();
+   const w2=await open('lifeplan.html'),d2=w2.document;check('ライフプラン診断の結果にも「保存」ボタン',!!d2.querySelector('#result [data-act="ressave"]'));w2.close();}
+  {const cm={'sainomado-loan-v1':'{"income":650}'};const mk=w=>{Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]},key:i=>Object.keys(cm)[i]||null,get length(){return Object.keys(cm).length}}})};
+   const w=await open('loan.html','',mk),d=w.document;click(w,'#gresult [data-act="ressave"]');await wait(30);
+   check('保存メニューに「ホーム画面に追加」と「バックアップを書き出す」',!!d.querySelector('.savemenu [data-act="pwa"]')&&!!d.querySelector('.savemenu [data-act="bkexport"]'));w.close();
+   const w2=await open('matome.html','',mk),d2=w2.document;check('わが家のまとめにバックアップ（書き出す・読み込む）',!!d2.querySelector('.bkbox [data-act="bkexport"]')&&!!d2.getElementById('bk_file'));
+   const inp=d2.getElementById('bk_file'),f=new w2.File([JSON.stringify({app:'sainomado-backup',v:1,data:{'sainomado-sell-v2':'{"price":3333}'}})],'b.json',{type:'application/json'});
+   Object.defineProperty(inp,'files',{configurable:true,value:[f]});inp.dispatchEvent(new w2.Event('change',{bubbles:true}));await wait(150);
+   check('バックアップを読み込むと、この端末の保存に入る（読み込む前の状態も控える）',cm['sainomado-sell-v2']==='{"price":3333}'&&/sainomado-loan-v1/.test(cm['sainomado-backup-prev']||''));
+   const bad=new w2.File(['{"x":1}'],'x.json');Object.defineProperty(inp,'files',{configurable:true,value:[bad]});inp.dispatchEvent(new w2.Event('change',{bubbles:true}));await wait(100);
+   check('ほかのファイルは読み込まない',/バックアップのファイルではない/.test(d2.getElementById('toast').textContent));w2.close();}
   console.log('\n■ 入口ツールの計算');
   {const w=await open('rent2buy.html');check('家賃9万円で買える家が2,417万円',(T(w.document,'.panel .kv b')[0]||'').startsWith('2,417'),T(w.document,'.panel .kv b')[0]);w.close();}
   {const w=await open('prepay.html');const b=T(w.document,'.panel .kv b');const s=parseFloat(b[0].replace(/,/g,'')),l=parseFloat(b[3].replace(/,/g,''));

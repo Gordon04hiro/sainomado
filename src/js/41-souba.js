@@ -121,7 +121,7 @@ function sbRender(){
   const R=sbCalc(A,SB);
   if(!R||!(R.area>0)){box.innerHTML='<p class="unit">面積を入れると、相場の目安が出ます。</p>';return}
   const cn=(SB.city&&A.C[SB.city]?A.C[SB.city].name:A.name+'全体')+(R.town?' '+SB.town:''), mid=Math.round(R.price[1]/10)*10;
-  box.innerHTML=`<h2>${esc(cn)}の${SBK[SB.k].t}の相場の目安</h2>
+  box.innerHTML=`<div class="exportbar" style="justify-content:flex-end">${resSaveBtn()}${shareBtn()}</div><h2>${esc(cn)}の${SBK[SB.k].t}の相場の目安</h2>
    <div class="sbmain"><p class="sbl">中央値（取引を価格順に並べたときの真ん中）</p><p class="sbv"><b>約${fmt(mid)}</b><small>万円</small></p>
     <div class="sbbar" aria-hidden="true"><span class="lo">${fmt(Math.round(R.price[0]/10)*10)}</span><span class="md"></span><span class="hi">${fmt(Math.round(R.price[2]/10)*10)}</span></div>
     <p class="sbr">近い条件の取引の半分が、<b>約${fmt(Math.round(R.price[0]/10)*10)}万〜${fmt(Math.round(R.price[2]/10)*10)}万円</b>の間に入ります</p></div>

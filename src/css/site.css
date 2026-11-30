@@ -886,3 +886,10 @@ table.cf.hs.ks th:first-child{position:sticky;left:0;z-index:1;background:var(--
 /* お知らせを X に投稿 */
 .newsx{display:inline-block;margin-left:8px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:12px;cursor:pointer;vertical-align:1px}
 .newsx:hover{color:var(--ink);border-color:var(--muted)}
+/* 結果の近くの「保存」メニュー */
+.exportbar{position:relative}
+.savemenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(320px,88vw);display:grid;gap:8px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 10px 26px rgba(0,0,0,.14);text-align:left}
+.savemenu p{margin:0;font-size:12.5px;line-height:1.6}
+.savemenu .btn{justify-content:center}
+@media print{.savemenu{display:none}}
+.savemenu .smhint{padding-top:6px;border-top:1px solid var(--line)}

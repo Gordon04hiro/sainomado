@@ -164,7 +164,7 @@ function sRender(){
   }else{
     taxRows=row('3,000万円特別控除',-Math.min(t.ded,Math.max(0,s.gain)))+row('課税される利益',t.taxable)+row('税金の計算例'+(t.rateLabel?'（'+t.rateLabel+'）':''),-t.tax);
   }
-  box.innerHTML=`<div class="rhead"><h2>シミュレーション結果</h2><div class="exportbar">${shareBtn()}</div></div><p class="unit">入力するたびに自動で更新されます（単位：万円）。</p>
+  box.innerHTML=`<div class="rhead"><h2>シミュレーション結果</h2><div class="exportbar">${resSaveBtn()}${shareBtn()}</div></div><p class="unit">入力するたびに自動で更新されます（単位：万円）。</p>
   <div class="panels">
    <section class="panel"><div class="ph"><span class="nm">売ったあとの手取り</span><span class="chip ${st[0]}">${st[1]}</span></div>
     <div class="kv"><span>手元に残るお金</span><b class="${s.net<0?'neg':''}">${fmt(s.net)}<small>万円</small></b>

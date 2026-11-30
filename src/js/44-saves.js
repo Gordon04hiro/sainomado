@@ -42,7 +42,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.svbar [data-act
   if(a==='svopenbar'){SVOPEN=true;svRedraw(t);const i=document.getElementById('sv_name');if(i)i.focus();return}
   if(a==='svsave'){const d=svSnap(t);if(!d)return svRedraw(t,'まだ入力がありません。自分の数字を入れてから保存してください。');
     if(L.length>=SVMAX)return svRedraw(t,'保存できるのは'+SVMAX+'件までです。いらないものを×で消してから保存してください。');
-    const id='s'+Date.now().toString(36),name=nm||('保存'+(L.length+1));L.push({id,name,at:svNow(),d});svPut(t,L);svSetCur(t,id);track('save_slot',{tool:t,n:L.length});svRedraw(t,'「'+name+'」として保存しました。');return}
+    const id='s'+Date.now().toString(36),name=nm||('保存'+(L.length+1));L.push({id,name,at:svNow(),d});svPut(t,L);svSetCur(t,id);track('save_slot',{tool:t,n:L.length});svRedraw(t,'「'+name+'」として保存しました。このページのこの欄と、わが家のまとめから、いつでも呼び出せます。');return}
   if(a==='svover'){const d=svSnap(t),s=L.find(x=>x.id===b.dataset.id);if(!d||!s)return;s.d=d;s.at=svNow();if(nm)s.name=nm;svPut(t,L);svRedraw(t,'「'+s.name+'」を今の入力で上書きしました。');return}
   if(a==='svdel'){const s=L.find(x=>x.id===b.dataset.id);if(!s)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='削除する';b.classList.add('arm');return}
     svPut(t,L.filter(x=>x!==s));if(svCur(t)===s.id)svSetCur(t,'');svRedraw(t,'「'+s.name+'」を削除しました。');return}
@@ -55,3 +55,54 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-svopen]');
 
 if(typeof MutationObserver==='function'){const v=document.getElementById('view');if(v)new MutationObserver(svInject).observe(v,{childList:true,subtree:true})}
 svInject();
+
+/* ---------- 結果のすぐ近くの「保存」ボタン ----------
+   結果を見ている人が「保存はどこ？」と迷わないように、結果の上に置く。
+   押すと小さなメニュー：名前を付けて保存（上の保存の帯を開く）／わが家のまとめを見る（PDFにもできる）。
+   入力は自動でこの端末に残ることも、ここで伝える */
+function resSaveBtn(){const t=window.PAGE||route();if(window.__shared||!(t==='lifeplan'||svReg()[t]))return '';return `<button type="button" class="btn small" data-act="ressave" aria-expanded="false">保存</button>`}
+function resSaveMenu(t){
+  return `<div class="savemenu" role="dialog" aria-label="保存"><p class="unit">入力は自動でこの端末に残ります。閉じても、次に開けば続きから使えます。</p>
+   <button type="button" class="btn small primary" data-act="ressavename">名前を付けて保存（いくつでも）</button>
+   ${t==='lifeplan'?'<button type="button" class="btn small" data-act="pdf">PDFで保存</button><button type="button" class="btn small" data-act="xlsx">Excelで保存</button>':''}
+   <a class="btn small ghost" href="#matome">わが家のまとめを見る（PDFにもできます）</a>
+   ${typeof PWA==='object'&&PWA.standalone?'':`<p class="unit smhint">iPhoneのSafariでは、7日以上開かないと保存が消えることがあります。ホーム画面に追加して使うと、消えにくくなります。</p><button type="button" class="btn small ghost" data-act="pwa">ホーム画面に追加する</button>`}
+   <button type="button" class="btn small ghost" data-act="bkexport">バックアップを書き出す（機種変更用）</button></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="ressave"],[data-act="ressavename"]');
+  if(!b){if(!e.target.closest('.savemenu')){document.querySelectorAll('.savemenu').forEach(m=>m.remove());document.querySelectorAll('[data-act="ressave"]').forEach(x=>x.setAttribute('aria-expanded','false'))}return}
+  const t=window.PAGE||route();
+  if(b.dataset.act==='ressave'){const open=b.getAttribute('aria-expanded')==='true';document.querySelectorAll('.savemenu').forEach(m=>m.remove());
+    if(!open){b.insertAdjacentHTML('afterend',resSaveMenu(t));b.setAttribute('aria-expanded','true');track('res_save_menu',{tool:t})}else b.setAttribute('aria-expanded','false');return}
+  document.querySelectorAll('.savemenu').forEach(m=>m.remove());
+  if(t==='lifeplan'){const d=document.querySelector('.lpsaves');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});const i=document.getElementById('lpsname');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(err){}},350)}return}
+  SVOPEN=true;svRedraw(t,'名前を入れて「今の入力を保存」を押してください。保存したものは、ここからいつでも呼び出せます。');const bar=document.querySelector('.svbar');if(bar){bar.scrollIntoView({behavior:'smooth',block:'start'});const i=document.getElementById('sv_name');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(err){}},350)}
+});
+
+/* ---------- バックアップ（すべてのツールの保存を1つのファイルに書き出す・読み込む） ----------
+   機種変更や、別の端末・ブラウザで続きを使いたいとき用。ファイルはその人の端末に保存され、どこにも送信しない */
+const BKAPP='sainomado-backup';
+function bkKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sainomado-'))ks.push(k)}}catch(e){}return ks.sort()}
+function bkExport(){
+  const data={};bkKeys().forEach(k=>{try{data[k]=localStorage.getItem(k)}catch(e){}});
+  const n=Object.keys(data).length;if(!n){toast('まだ保存されている入力がありません');return}
+  const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const blob=new Blob([JSON.stringify({app:BKAPP,v:1,at:d.toISOString(),data},null,1)],{type:'application/json'});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sainomado-backup-'+ds+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('書き出せませんでした');return}
+  track('backup_export',{n});toast('バックアップのファイルを書き出しました');
+}
+/* 読み込み：ファイルの中身を確かめてから、この端末の保存を置き換える（読み込む前の状態も、念のため控える） */
+function bkImport(text){
+  let o=null;try{o=JSON.parse(text)}catch(e){}
+  if(!o||o.app!==BKAPP||!o.data||typeof o.data!=='object'){toast('サイのまどのバックアップのファイルではないようです');return false}
+  const ks=Object.keys(o.data).filter(k=>k.startsWith('sainomado-')&&typeof o.data[k]==='string');
+  if(!ks.length){toast('ファイルに入力が入っていません');return false}
+  try{const prev={};bkKeys().forEach(k=>{if(k!=='sainomado-backup-prev')prev[k]=localStorage.getItem(k)});localStorage.setItem('sainomado-backup-prev',JSON.stringify({at:Date.now(),data:prev}));ks.forEach(k=>localStorage.setItem(k,o.data[k]))}catch(e){toast('読み込めませんでした（ブラウザの設定で保存が止められている可能性があります）');return false}
+  track('backup_import',{n:ks.length});return true;
+}
+function bkHTML(){return `<section class="mtsec bkbox noprint"><h2>バックアップ</h2><p class="unit">すべてのツールの入力と保存を、1つのファイルにまとめて書き出せます。機種変更のときや、別のスマホ・パソコンで続きを使いたいときに読み込んでください。ファイルはこの端末に保存され、どこにも送信されません。</p>
+  <div class="macts"><button type="button" class="btn small" data-act="bkexport">バックアップを書き出す</button><label class="btn small ghost">ファイルから読み込む<input type="file" accept="application/json,.json" id="bk_file" hidden></label></div></section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="bkexport"]'))bkExport()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='bk_file'||!t.files||!t.files[0])return;const f=t.files[0];t.value='';
+  const rd=new FileReader();rd.onload=()=>{if(bkImport(String(rd.result||''))){toast('読み込みました。表示を更新します');setTimeout(()=>{try{location.reload()}catch(err){}},800)}};rd.readAsText(f)});
