@@ -43,7 +43,7 @@ const RENT2BUYDEF={id:'rent2buy',title:'家賃と同じ返済で買える家',ex
 const PREPAYDEF={id:'prepay',title:'繰上げ返済シミュレーター',example:`残り2,500万円・金利${CFG.loanRates.hendo}%・残り28年に200万円`,
   lead:'住宅ローンを繰上げ返済すると、利息がいくら減るかを計算します。返済期間を短くする「期間短縮型」と、毎月の返済を減らす「返済額軽減型」を並べて比べます。',
   base:()=>({bal:2500,rate:CFG.loanRates.hendo,years:28,amount:200}),
-  groups:[{g:'今のローン',f:[{id:'bal',l:'ローンの残り',u:'万円',h:'返済予定表で確認できます'},{id:'rate',l:'金利',u:'%',st:.01},{id:'years',l:'残りの返済期間',u:'年'}]},
+  groups:[{g:'今のローン',f:[{id:'bal',l:'ローンの残り',u:'万円',h:'返済予定表の、繰上げ返済する月の「残高」。毎年届く残高証明書や、金融機関のアプリでも確認できます'},{id:'rate',l:'金利',u:'%',st:.01,h:'返済予定表かアプリに書いてある、今の金利'},{id:'years',l:'残りの返済期間',u:'年',h:'返済予定表の、最後の回の日付から数えます'}]},
    {g:'繰上げ返済',f:[{id:'amount',l:'繰上げ返済する額',u:'万円'}]}],
   calc(V){
     const B=n(V.bal),N=Math.max(1,Math.round(n(V.years)*12)),i=n(V.rate)/100/12,A=Math.min(n(V.amount),B);

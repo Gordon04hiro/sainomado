@@ -238,7 +238,7 @@ const GROUPS=[
   {id:'loanPay',easy:1,l:'住宅ローンの返済額',u:'万円/月',h:'完済済みなら0',show:S=>S.house==='own'},
   {id:'loanEnd',easy:1,l:'返済が終わる年齢',u:'歳',show:S=>S.house==='own'},
   {id:'orate',l:'住宅ローンの金利',u:'%',st:.01,h:'ローン残高の計算に使います',show:S=>S.house==='own'},
-  {id:'hval',l:'自宅の今の価値（評価額）',u:'万円',h:'売ったらいくらかの目安。家計のバランスシートに使います',show:S=>S.house==='own'},
+  {id:'hval',l:'自宅の今の価値（評価額）',u:'万円',h:'売ったらいくらかの目安。サイのまどの「売却相場の目安」で、近くで実際に売れた価格を調べられます。家計のバランスシートに使います',show:S=>S.house==='own'},
   {id:'buyAge',easy:1,l:'購入する年齢',u:'歳',show:S=>S.house==='buy'},
   {id:'price',easy:1,l:'物件価格',u:'万円',show:S=>S.house==='buy',h:'別途、諸費用7%を購入時に計上'},
   {id:'down',easy:1,l:'頭金',u:'万円',show:S=>S.house==='buy'},
