@@ -130,7 +130,7 @@ for(const [k,v] of Object.entries(SHORT)){
 const shell=read('src/shell.html'), headLinks=read('src/head-links.html');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const canon=f=>SITE_URL+'/'+f.replace(/index\.html$/,'');
-const list=[...Object.entries(PAGES).map(([p,v])=>({p,f:v.file,t:v.title,d:v.description,ni:!!v.noindex})),...HUBS.map(h=>({p:'hub',slug:h.slug,f:'guide/'+h.slug+'.html',t:h.stitle+'｜サイのまど',d:h.lead,hub:h})),{p:'notfound',f:'404.html',t:'ページが見つかりません｜サイのまど',d:'お探しのページは見つかりませんでした。',nf:true},...ARTS.map(a=>({p:'article',slug:a.slug,f:'articles/'+a.slug+'.html',t:(a.stitle||a.title)+'｜サイのまど',d:a.lead,art:a}))];
+const list=[...Object.entries(PAGES).map(([p,v])=>({p,f:v.file,t:v.title,d:v.description,ni:!!v.noindex,u:v.updated?String(v.updated):''})),...HUBS.map(h=>({p:'hub',slug:h.slug,f:'guide/'+h.slug+'.html',t:h.stitle+'｜サイのまど',d:h.lead,hub:h})),{p:'notfound',f:'404.html',t:'ページが見つかりません｜サイのまど',d:'お探しのページは見つかりませんでした。',nf:true},...ARTS.map(a=>({p:'article',slug:a.slug,f:'articles/'+a.slug+'.html',t:(a.stitle||a.title)+'｜サイのまど',d:a.lead,art:a}))];
 const ga=SITE.analytics?`<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(SITE.analytics)}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(SITE.analytics)}',{page_location:location.origin+location.pathname});</script>`:'';
 const ads=SITE.adsense?`<meta name="google-adsense-account" content="${esc(SITE.adsense)}">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(SITE.adsense)}" crossorigin="anonymous"></script>`:'';
 async function prerender(pg,base){
@@ -199,7 +199,8 @@ ${boot}
 `;
     fs.writeFileSync(path.join(out,pg.f),html);
     const latest=ARTS.filter(x=>!x.draft).map(x=>x.updated).sort().pop()||RULES.checked;
-    if(!(pg.art&&(pg.art.draft||pg.art.sub))&&!pg.nf&&!pg.ni) urls.push({loc:canon(pg.f),lastmod:pg.art?pg.art.updated:pg.hub?pg.hub.updated:['home','articles','news'].includes(pg.p)?[latest,RULES.checked].sort().pop():RULES.checked});
+    const newsLatest=NEWS.map(x=>String(x['日付'])).sort().pop()||'';
+    if(!(pg.art&&(pg.art.draft||pg.art.sub))&&!pg.nf&&!pg.ni) urls.push({loc:canon(pg.f),lastmod:pg.art?pg.art.updated:pg.hub?pg.hub.updated:[RULES.checked,pg.u,['home','articles','news'].includes(pg.p)?latest:'',['home','news'].includes(pg.p)?newsLatest:''].filter(Boolean).sort().pop()}); /* ページごとの更新日は pages.yml の updated で上書きできる */
   }
   const TODAY=new Date(Date.now()+9*3600e3).toISOString().slice(0,10); // 日本時間の今日。未来の日付はサイトマップに出さない
   fs.writeFileSync(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`  <url><loc>${u.loc}</loc><lastmod>${u.lastmod>TODAY?TODAY:u.lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`);
