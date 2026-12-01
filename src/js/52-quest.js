@@ -814,7 +814,7 @@ async function qBattle(Qs){
   const [q,o,z,hint]=queue[0],right=o.find(x=>x[1])[0];
   await qSay([q]);let res='';
   while(!res&&Q.hp>0){
-   const c=await qAsk('どうする？',[['こたえる','ans'],[`しらべる（のこり ${look}）`,'look'],['どうぐ','tool'],[tak?'宅建士を よぶ（1回）':'宅建士は 来られない','call'],[`持ちかえる（のこり ${hold}）`,'hold']],'');
+   const c=await qAsk('どうする？',[['こたえる','ans'],[`しらべる（のこり ${look}）`,'look'],['どうぐ','tool'],[tak?'重説で 質問する（1回）':'質問の 時間は おわった','call'],[`持ちかえる（のこり ${hold}）`,'hold']],'');
    if(c==='ans'){const a=await qAsk(q,o.map(([t,v],i)=>[t,v?'o':'x'+i]),'one');res=a==='o'?'ok':'ng'}
    else if(c==='look'){if(look<=0){await qSay(['もう 書類を 見かえす 時間が ない……'])}else{look--;await qSay(['重要事項説明書を しらべた。',hint.replace(/^（|）$/g,'')]);if(!Q.juusetsu)await press()}}
    else if(c==='tool'){const have=QITEM.filter(t=>qHave(t[0])&&!used[t[0]]);
@@ -823,13 +823,13 @@ async function qBattle(Qs){
     else{const k=await qAsk('どの どうぐを 使う？',[...have.slice(0,7).map(t=>[t[1],t[0]]),['やめる','']],'');
      if(k){used[k]=1;boost=1;Q.hp=Math.min(100,Q.hp+10);qSave();qHud();qPop('+10','#5ed17a',34,88);qBeep('zukan');
       await qSay([`${qItemName(k)}を つかった！`,QTOOLFX[k]||`${qToolName(k)}の 結果を 見なおして、おちついた。`,'HPが 10 かいふく。つぎの こたえが 強くなる！'])}}}
-   else if(c==='call'){if(!tak){await qSay(['宅建士は ほかの 契約に 立ち会っている……'])}else{tak=0;const act=QR.actors.slice();QR.actors=[...act,{s:'takken',x:2,y:60,sc:3,enter:-40}];
-     await qSay(['なかまの 宅建士が かけつけた！',`宅建士「その 条項は、\n『${right}』という ことです」`]);QR.actors=act;res='tak'}}
+   else if(c==='call'){if(!tak){await qSay(['重要事項説明は もう おわってしまった……'])}else{tak=0;const act=QR.actors.slice();QR.actors=[...act,{s:'takken',x:2,y:60,sc:3,enter:-40}];
+     await qSay(['きみ「すみません。この 条項の 意味を\nもう一度 教えて ください」',`説明する 宅建士「はい。この 条項は、\n『${right}』という ことです」`,'（重要事項説明では、わからない ことを\nその場で 質問して いい。説明する 宅建士には、\nわかるように 説明する 役目が ある）']);QR.actors=act;res='tak'}}
    else if(c==='hold'){if(hold<=0){await qSay(['もう 持ちかえれない。ここで 決めよう。'])}else{hold--;queue.push(queue.shift());B.hp=Math.min(B.max,B.hp+6);
      await qSay(['いったん 持ちかえって、家で 読みなおす ことにした。','ボスは すこし 回復した。','（その場で 決めずに 持ちかえるのは、\nほんものの 契約でも だいじな わざだよ）']);res='hold'}}
   }
   if(res==='ok'){const d=Math.round(dmg*(boost?1.5:1));boost=0;win++;hitBoss(d);queue.shift();await qSay([d>dmg?'かいしんの いちげき！':'こうかは ばつぐんだ！',qZ(z)])}
-  else if(res==='tak'){hitBoss(Math.round(dmg*.6));queue.shift();await qSay(['宅建士の ことばで、ボスに ダメージ！',qZ(z)])}
+  else if(res==='tak'){hitBoss(Math.round(dmg*.6));queue.shift();await qSay(['質問して、意味が わかった！ ボスに ダメージ！',qZ(z)])}
   else if(res==='ng'){qHP(-12);qPop('-12','#e0484d',34,88);queue.shift();await qSay(['……ちがった！ ボスの はんげき！\nHPが 12 へった。',`正しくは「${right}」。`,qZ(z)])}
   if(res&&B.hp<=50&&B.hp>0&&!B.ph){B.ph=1;QR.shake=14;await qSay(['ボスの ようすが かわった！','ボス「ぐぬぬ……では、もっと 小さな 字で\n書いてやる！」'])}
  }
@@ -845,7 +845,7 @@ async function qCh5(){
  const j=await qAsk('サイさん「重要事項説明書、\n契約の 数日前に 写しを もらった？」',[['もらって、読んで、質問した','yes'],['当日 はじめて 見る','no']],'one');Q.juusetsu=j==='yes';
  await qSay([Q.juusetsu?'えらい！ ボスの 弱点が 見えた。\n（たたかいで「しらべる」が 何回も 使える）':'……当日に 読み切るのは むずかしいよ。\n（たたかいで「しらべる」は 1回だけ。\nしらべている あいだに、ボスに せかされる）',qZ('juusetsu')]);
  qFlash();qScene('battle',[{s:'boss',x:94,y:18,sc:4,enter:70},{s:'hero',x:26,y:82,sc:4}]);QR.boss={name:'みっつの きげん',hp:100,max:100};QR.bdead=0;
- await qSay(['「みっつの きげん」が あらわれた！','ボス「ふっふっふ……契約書の 小さな 字を\n読まない やつは、みんな 食べて やる」','（たたかいかた：「こたえる」で 攻撃。わからなければ\n「しらべる」「どうぐ」「宅建士を よぶ」「持ちかえる」も 使えるよ）']);
+ await qSay(['「みっつの きげん」が あらわれた！','ボス「ふっふっふ……契約書の 小さな 字を\n読まない やつは、みんな 食べて やる」','（たたかいかた：「こたえる」で 攻撃。わからなければ\n「しらべる」「どうぐ」「重説で 質問する」「持ちかえる」も 使えるよ）']);
  const q3=qNB()?['ボス「住んでから 雨もり？ もう おそい！」',[['新築の 雨もりは、引き渡しから 10年 責任を 問える',true],['なにも できない',false]],'futekigo','（ヒント：新築は、構造と 雨もりは 10年と 法律で 決まっている）']
   :['ボス「住んでから 不具合？ もう おそい！」',[['中古だから なにも できない',false],['通知期間の 中なら 売主に 責任を 問える。だから 期間を 確かめる',true]],'futekigo','（ヒント：契約不適合責任の 通知期間。個人の 売主だと 短い ことが 多い）'];
  const Qs=[
@@ -979,7 +979,7 @@ async function qEnding(){
  else await qSay(['だいじな どうぐは ぜんぶ そろってる。\nもう 立派な 家づくりの 先輩だ！','ツールの 結果は「わが家のまとめ」で\n1枚に できるよ。']);
  await qSay(['きみの「ぼうけんのしょ」を\n家づくりカルテに まとめたよ。\n（画面の 下に 出てるよ）']);
  qKarte();
- await qSay(['こまったら、サイさんの なかまの 宅建士に\nそうだん できるよ。','さいごに……\n家さがしの たびは、ここからが 本番だ。\nいってらっしゃい！']);
+ await qSay(['わからない ことは、重要事項説明や\n契約の 前に、えんりょなく 質問しよう。','さいごに……\n家さがしの たびは、ここからが 本番だ。\nいってらっしゃい！']);
  let c;while((c=await qAsk('どうする？',[['結果を シェアする','share'],['いえずかんを 見る','z'],['べつの ルートで もういちど','re']],'one'))!=='re'){if(c==='share')await qShare(rank,score,zc);else qZukan()}
  const keepZ=Q.zukan;Q=qNew();Q.zukan=keepZ;qSave();qRun();
 }
@@ -991,7 +991,7 @@ function qKarte(){const el=document.getElementById('qkarte');if(!el)return;const
  <dl class="qkv">${rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}<div><dt>ぜったいの条件</dt><dd>${esc(must.join('、')||'—')}</dd></div></dl>
  <p class="qnote">どうぐ（使ったツール）：${QITEM.filter(i=>qHave(i[0])).map(i=>i[2]).join('、')||'まだありません'}</p>
  <div class="qact"><a class="qbtn" href="${pageURL('matome')}">わが家のまとめ（ツールの結果を1枚に）</a><a class="qbtn" href="${pageURL('lifeplan')}">ライフプラン診断で確かめる</a><a class="qbtn" href="${pageURL('loan')}">住宅ローン診断で確かめる</a>${SITE.contactUrl?`<a class="qbtn p" href="${esc(SITE.contactUrl)}" target="_blank" rel="noopener">宅建士に相談する（お問い合わせ）</a>`:''}</div>
- <p class="qnote">相談フォームには、このカルテは自動では送られません。相談したいときは、必要なところだけ書き写してください。</p>`;}
+ <p class="qnote">相談フォームには、このカルテは自動では送られません。相談したいときは、必要なところだけ書き写してください。</p>${typeof houseAd==='function'?houseAd(Q.type==='oya'?'souzoku':'lp','quest_'+(Q.nise?'nise':Q.type||'')):''}`;} /* 自社の広告は「広告」と表示した枠で、カルテの下だけに出す（ゲームの中身には混ぜない） */
 function qZukan(){const el=document.getElementById('qzukan');if(!el)return;el.hidden=false;
  el.innerHTML=`<h2>いえずかん <small>${Object.keys(Q.zukan).length}/${QZN}</small></h2><p class="qnote">ルートによって、出てくる ものが ちがいます。ずかんは ルートを かえても 引きつがれます。ぜんぶ うめるには、9つの ルートを まわってみてください。</p><ol class="qzl">${Object.entries(QZ).map(([k,[t,d]])=>Q.zukan[k]?`<li class="on"><b>${t}</b><span>${d}</span></li>`:`<li><b>？？？</b><span>まだ 見ぬいていない</span></li>`).join('')}</ol>`;try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
 
@@ -1035,7 +1035,7 @@ function vQuest(v){
  <section class="qabout"><h2>このゲームで わかること</h2>
   <p>はじめて家を買う人が、家づくりの順番とお金と落とし穴を、遊びながらひと通り体験できるゲームです。サイのまどの案内役「サイさん」と、7つの章を進みます。ほかのツールで保存した結果（ライフプラン診断・住宅ローン診断・地図メモなど）があれば、サイさんが読んでコメントします。</p>
   <ol>${QCHN.map((c,i)=>`<li><b>${c}</b>：${['要望に優先順位をつける','「借りられる額」と「返せる額」、金利のタイプ、事前審査','再建築不可・セットバック・ハザード・引き込み・地盤を見ぬく','見積もりの「一式」と付帯工事、支払いの時期とつなぎ融資（買い方で内容が変わります）','手付解除・住宅ローン特約・契約不適合責任の3つの期限','施主検査、諸費用、住宅ローン控除の確定申告、修繕の積み立て','金利の上昇、修繕、子の巣立ちと「売れるか・貸せるか」'][i]}</li>`).join('')}</ol>
-  <p>5章の「けいやくの しろ」は、ターン制のボス戦です。契約書の落とし穴に「こたえる」で攻撃し、わからないときは重要事項説明書を「しらべる」、保存したツールの結果を「どうぐ」として使う、なかまの宅建士を呼ぶ、いったん「持ちかえる」こともできます。ほんものの契約でも、その場で決めずに持ちかえるのは大切なわざです。選びまちがえたときは、選択肢の下の「ひとつ前の えらびに もどる」か、下の「ひとつもどる」で、何回でも前の選択にもどれます。途中でページを閉じても、次に開いたときは同じ場面から続きます。音楽と効果音は、下の「おと」で切りかえられます（音楽はすべてオリジナルです）。</p>
+  <p>5章の「けいやくの しろ」は、ターン制のボス戦です。契約書の落とし穴に「こたえる」で攻撃し、わからないときは重要事項説明書を「しらべる」、保存したツールの結果を「どうぐ」として使う、重要事項説明で宅建士に「質問する」、いったん「持ちかえる」こともできます。ほんものの契約でも、その場で決めずに持ちかえるのは大切なわざです。選びまちがえたときは、選択肢の下の「ひとつ前の えらびに もどる」か、下の「ひとつもどる」で、何回でも前の選択にもどれます。途中でページを閉じても、次に開いたときは同じ場面から続きます。音楽と効果音は、下の「おと」で切りかえられます（音楽はすべてオリジナルです）。</p>
   <h3>えらべる 10の買い方と、おもに わかること</h3>
   <dl class="qroutes">
    <dt>注文住宅（土地を買って）</dt><dd>接道義務・セットバック・用途地域などの土地の見方、住宅会社の種類と坪単価のわな、見積もりの「一式」と付帯工事、つなぎ融資、間取りのまちがいさがし、家づくりSNSと紹介制度、省エネ基準と住宅ローン控除</dd>
