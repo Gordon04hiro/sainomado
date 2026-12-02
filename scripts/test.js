@@ -377,9 +377,9 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    w=await open('loan.html');check('ライフプラン未入力なら引き継ぎの表示は出ない',!w.document.querySelector('.instate.from')&&!w.document.querySelector('.fld.from'));w.close();}
   console.log('\n■ 似た記事のまとめ（AdSense対策）');
   {const fs=require('fs');const sm=fs.readFileSync('dist/sitemap.xml','utf8');const t5=fs.readFileSync('dist/articles/tedori-500.html','utf8');
-   check('年収別の個別ページは noindex・サイトマップに載らない',/noindex,follow/.test(t5)&&!/tedori-500/.test(sm)&&!/loan-hensai-3000/.test(sm)&&/tedori-hayami/.test(sm));
-   check('個別ページから早見表へのリンク',/class="subnote"/.test(t5)&&/tedori-hayami/.test(t5));
-   const ai=fs.readFileSync('dist/articles/index.html','utf8');check('記事一覧に年収別の個別ページを並べない',!/tedori-500/.test(ai)&&/tedori-hayami/.test(ai));
+   check('年収別の個別ページは書き分けて検索に出す（noindexなし・サイトマップに載る）',!/noindex/.test(t5)&&/tedori-500/.test(sm)&&/loan-hensai-3000/.test(sm)&&/tedori-hayami/.test(sm)&&/家計のヒント/.test(t5));
+   const lh=fs.readFileSync('dist/articles/loan-hayami.html','utf8');check('早見表から年収別・借入額別の記事へのリンク',/loan-500man/.test(lh)&&/loan-hensai-3000/.test(lh));
+   const ai=fs.readFileSync('dist/articles/index.html','utf8');check('記事一覧に早見表と年収別の記事が並ぶ',/tedori-500/.test(ai)&&/tedori-hayami/.test(ai));
    check('ガイドに本文がある',/class="hubbody"/.test(fs.readFileSync('dist/guide/buy.html','utf8')));
    check('お知らせ・リンク集は noindex',/noindex/.test(fs.readFileSync('dist/news.html','utf8'))&&!/news\.html/.test(sm));}
   console.log('\n■ メニュー・導線');
