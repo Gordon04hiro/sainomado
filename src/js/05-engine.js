@@ -481,7 +481,7 @@ function stackSVG(rows,id){
     top.forEach((v,i)=>base[i]=v);
   });
   if(lo<0){const up=rows.map((r,i)=>X(i).toFixed(1)+','+Y(Math.min(0,r.cash)).toFixed(1)).join(' ');g+=`<polygon points="${X(0)},${Y(0)} ${up} ${X(nn-1)},${Y(0)}" fill="var(--bad)" fill-opacity=".55"/>`}
-  g+=`<text x="${L-8}" y="${T-2}" text-anchor="end" style="font-size:10px">万円</text>`;
+  g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text>`;
   return `<div class="legend" style="margin-bottom:6px">${keys.map(([k,l])=>`<span><span class="dot" style="background:${col[k]}"></span>${l}</span>`).join('')}${lo<0?'<span><span class="dot" style="background:var(--bad)"></span>不足</span>':''}</div><svg class="chart" id="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="資産の内訳の推移">${g}</svg>`;
 }
 function syncVis(S){ALLF.forEach(f=>{if(f.show){const el=document.querySelector(`[data-f="${f.id}"]`);if(el)el.hidden=!f.show(S)}});const sp=S.spouse==='yes';document.querySelectorAll('[data-spacc],.whoS').forEach(el=>el.hidden=!sp)}
@@ -505,7 +505,7 @@ function chartSVG(series,hi,id,unit,step){
     g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round"${s.dash?` stroke-dasharray="${s.dash}"`:''}/>`;
   });
   if(hi!=null&&hi<nn){g+=`<line x1="${X(hi)}" x2="${X(hi)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-width="1"/>`;series.forEach(s=>{const r=s.rows[hi];if(r)g+=`<circle cx="${X(hi)}" cy="${Y(r.bal)}" r="4.5" fill="var(--surface)" stroke="${s.color}" stroke-width="2.4"/>`})}
-  g+=`<text x="${L-8}" y="${T-2}" text-anchor="end" style="font-size:10px">万円</text>`;
+  g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text>`;
   return `<svg class="chart" id="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="貯蓄残高の推移">${g}<rect class="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;
 }
 function bindChart(id,len,onIdx){

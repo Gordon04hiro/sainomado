@@ -249,7 +249,7 @@ const VSDEF={id:'vs',title:'賃貸vs持ち家 比べる診断',example:'35歳・
     R.pts.forEach((p,i)=>{if(p.a%10===0)g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle">${p.a}歳</text>`});
     g+=`<polyline points="${R.pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.cr).toFixed(1)).join(' ')}" fill="none" stroke="var(--planB)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
     g+=`<polyline points="${R.pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.cb).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>`;
-    g+=`<text x="${L-8}" y="${T-2}" text-anchor="end" style="font-size:10px">万円</text>`;
+    g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text>`;
     const diff=R.cr-R.net;
     return `<h2>診断結果</h2><p class="unit">${R.a0}歳から${R.a1}歳までの住居費の合計です（単位：万円）。</p>
     <div class="panels">

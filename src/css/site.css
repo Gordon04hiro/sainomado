@@ -964,3 +964,5 @@ body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,
 .quest .qundo:hover,.quest .qundo:focus-visible{opacity:1}
 
 .qabout .qroutes dt,.qabout .qfaq dt{font-weight:700;margin-top:10px}.qabout .qroutes dd,.qabout .qfaq dd{margin:2px 0 0;line-height:1.75}
+
+.quest .qbag .qskip{display:block;font-size:12px;opacity:.85;margin-top:4px;cursor:pointer}.quest .qbag li.off{opacity:.55}
