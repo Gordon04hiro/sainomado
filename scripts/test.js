@@ -34,6 +34,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   for(const f of pages){
     if(['ig/index.html','x/index.html','line/index.html','fb/index.html','card/index.html'].includes(f))continue; // 転送だけのページ（別のテストで確認）
     if(f==='404.html'){const h=fs.readFileSync(path.join(DIST,f),'utf8');check(f+'（見つからないページ）',/ページが見つかりません/.test(h)&&/noindex/.test(h)&&/href="\/guide\//.test(h));continue}
+    if(f==='hikitsugi.html'){const h=fs.readFileSync(path.join(DIST,f),'utf8');check(f+'（入力の引き継ぎ：noindex・アクセス解析なし）',/noindex/.test(h)&&!/gtag|googletagmanager|adsbygoogle/.test(h)&&/<h1>/.test(h)&&fs.existsSync(path.join(DIST,'matome.html')));continue}
     const w=await open(f);const d=w.document;
     check(f,!w.__errs.length&&d.querySelector('#view h1, #view .hero h1'),w.__errs[0]||'見出しがありません');
     const html=fs.readFileSync(path.join(DIST,f),'utf8');

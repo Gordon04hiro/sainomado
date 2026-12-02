@@ -145,7 +145,7 @@ function sChart(V,s){
   const be=breakEven(V);
   if(be>p0&&be<p1) g+=`<line x1="${X(be)}" x2="${X(be)}" y1="${T}" y2="${H-B}" stroke="var(--coin)" stroke-dasharray="4 3"/><text x="${X(be)+4}" y="${T+10}" style="fill:var(--coin)">完済ライン ${Math.round(be).toLocaleString('ja-JP')}</text>`;
   g+=`<circle cx="${X(s.p)}" cy="${Y(s.net)}" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.6"/>`;
-  g+=`<text x="${L-8}" y="${T-4}" text-anchor="end" style="font-size:10px">万円</text><text x="${W-R}" y="${H-B-6}" text-anchor="end" style="font-size:10px">売却価格（万円）→</text>`;
+  g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text><text x="${W-R}" y="${H-B-6}" text-anchor="end" style="font-size:10px">売却価格（万円）→</text>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="売却価格と手取り額の関係">${g}</svg>`;
 }
 const sEmpty=()=>SALL.filter(f=>f.type!=='sel'&&!/%/.test(f.u||'')&&f.id!=='term'&&(!f.show||f.show(SV))).every(f=>SV[f.id]===''||SV[f.id]==null);

@@ -118,6 +118,7 @@ if(fs.existsSync(R('content/chika')))fs.cpSync(R('content/chika'),path.join(out,
 if(fs.existsSync(R('content/yachin')))fs.cpSync(R('content/yachin'),path.join(out,'assets','yachin'),{recursive:true});
 const ogImg=pg=>pg.art&&fs.existsSync(R('static/ogp/'+pg.art.slug+'.png'))?SITE_URL+'/assets/ogp/'+pg.art.slug+'.png':SITE_URL+'/assets/ogp.png'; // 記事ごとの共有画像（なければ共通の画像）
 fs.copyFileSync(R('static/favicon.ico'),path.join(out,'favicon.ico'));
+fs.copyFileSync(R('src/hikitsugi.html'),path.join(out,'hikitsugi.html')); // 入力の引き継ぎ（アクセス解析なし・noindex）
 // SNSのプロフィール用の短いリンク（sainomado.jp/ig など）。開くと計測用の印つきのトップへ転送する。検索結果には出さない
 // card は紙のショップカードのQRコード用（オフラインで手渡したカードから来た人を数える）
 const SHORT={ig:'instagram',x:'x',line:'line',fb:'facebook',card:['shopcard','offline','card']};

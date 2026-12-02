@@ -47,7 +47,7 @@ function nwChart(r,id){
   const pl=(arr,c,d,w)=>`<polyline points="${arr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
   g+=`<polygon points="${X(0)},${Y(0)} ${S2.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')} ${X(nn-1)},${Y(0)}" fill="var(--bad)" fill-opacity=".12"/>`;
   g+=pl(S1,'var(--muted)','5 4',1.8)+pl(S2,'var(--bad)','',1.6)+pl(S3,'var(--good)','',2.6);
-  g+=`<text x="${L-8}" y="${T-2}" text-anchor="end" style="font-size:10px">万円</text>`;
+  g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text>`;
   return `<div class="legend" style="margin-bottom:6px"><span><span class="dot" style="background:var(--good)"></span>純資産</span><span><span class="dot" style="background:var(--muted)"></span>資産（点線）</span><span><span class="dot" style="background:var(--bad)"></span>負債（下向き）</span></div><svg class="chart" id="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="純資産の推移">${g}</svg>`;
 }
 function renderBS(){

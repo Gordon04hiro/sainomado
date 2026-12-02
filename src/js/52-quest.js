@@ -111,15 +111,20 @@ const QZ={
 const QZN=Object.keys(QZ).length;
 
 /* ---- ほかのツールの保存結果を読む（読むだけ・送信しない） */
-function qTool(k){const def=GDEF[k];if(!def)return null;const v=mtLoad('sainomado-'+k+'-v1');if(!v||v.example)return null;
+/* クエストで読まないツール（お客さまの物件など、自分の家と関係ない結果を入れたツール）。ツールの結果そのものは消さない */
+const QSKIPK='sainomado-quest-skip';
+const qSkipList=()=>{try{return JSON.parse(localStorage.getItem(QSKIPK)||'[]')}catch(e){return[]}};
+const qSkip=k=>qSkipList().includes(k);
+function qSetSkip(k,on){const a=qSkipList().filter(x=>x!==k);if(on)a.push(k);try{localStorage.setItem(QSKIPK,JSON.stringify(a))}catch(e){}}
+function qTool(k){const def=GDEF[k];if(!def||qSkip(k))return null;const v=mtLoad('sainomado-'+k+'-v1');if(!v||v.example)return null;
  try{const V=Object.assign(def.base(),v);return{V,R:def.calc(V)}}catch(e){return null}}
-function qLife(){try{if(!LP||LP.example)return null;const S=LP.plans.A;const rows=sim(S),s=summarize(rows,S);
+function qLife(){try{if(qSkip('lifeplan')||!LP||LP.example)return null;const S=LP.plans.A;const rows=sim(S),s=summarize(rows,S);
   const a=S.assets||{};const sav=n((a.cash||{}).bal)+n((a.nisa||{}).bal)+n((a.tax||{}).bal);
   return{S,rows,s,sav,take:(n(S.inc)+(S.spouse==='yes'?n(S.sinc):0))/12}}catch(e){return null}}
-function qPins(){try{return (typeof CZ!=='undefined'&&CZ&&CZ.pins||[]).filter(p=>p.t||p.addr)}catch(e){return[]}}
-const qCnt=k=>{const o=mtLoad(k);return o&&typeof o==='object'?Object.values(o).filter(v=>v===true).length:0};
-function qSell(){const s=mtLoad('sainomado-sell-v2');if(!s||s.example)return null;try{return{V:s,c:sellCalc(Object.assign(sellBase(),s))}}catch(e){return null}}
-function qSouba(){const s=mtLoad('sainomado-souba-v1');return s&&!s.example&&s.city?s:null}
+function qPins(){try{if(qSkip('chizu'))return[];return (typeof CZ!=='undefined'&&CZ&&CZ.pins||[]).filter(p=>p.t||p.addr)}catch(e){return[]}}
+const qCnt=k=>{if(qSkip(k.replace(/^sainomado-|-v\d+$/g,'')))return 0;const o=mtLoad(k);return o&&typeof o==='object'?Object.values(o).filter(v=>v===true).length:0};
+function qSell(){if(qSkip('sell'))return null;const s=mtLoad('sainomado-sell-v2');if(!s||s.example)return null;try{return{V:s,c:sellCalc(Object.assign(sellBase(),s))}}catch(e){return null}}
+function qSouba(){if(qSkip('souba'))return null;const s=mtLoad('sainomado-souba-v1');return s&&!s.example&&s.city?s:null}
 /* サイのまどのツール＝どうぐ。使ったことがあれば「もっている」 */
 const QITEM=[
  ['lifeplan','みらいの すいしょう','ライフプラン診断',()=>qLife()],
@@ -150,7 +155,8 @@ async function qOffer(k,why){if(qHave(k))return false;
  if(c==='go'){await qSay(['いってらっしゃい！']);qGo(k);return new Promise(()=>{})}
  return false}
 function qBag(){const el=document.getElementById('qzukan');if(!el)return;el.hidden=false;const have=QITEM.filter(i=>qHave(i[0])).length;
- el.innerHTML=`<h2>どうぐぶくろ <small>${have}/${QITEM.length}</small></h2><p class="qnote">サイのまどのツールが「どうぐ」です。使って結果を保存すると、もっている扱いになり、サイさんが読んでコメントします（読むだけで、送信しません）。</p><ul class="qbag">${QITEM.map(([k,it,t])=>qHave(k)?`<li class="on"><b>${it}</b><span>${t}</span></li>`:`<li><b>？？？</b><span>${t}</span><a href="${pageURL(k)}" data-qtool="${k}">とりに行く</a></li>`).join('')}</ul>`;try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
+ el.innerHTML=`<h2>どうぐぶくろ <small>${have}/${QITEM.length}</small></h2><p class="qnote">サイのまどのツールが「どうぐ」です。使って結果を保存すると、もっている扱いになり、サイさんが読んでコメントします（読むだけで、送信しません）。</p><p class="qnote">お客さまの物件など、自分の家と関係ない結果が入っているツールは「クエストで使う」を外すと、クエストでは読みません（ツールの結果は消えません）。</p><ul class="qbag">${QITEM.map(([k,it,t])=>{const sk=qSkip(k),use=`<label class="qskip"><input type="checkbox" data-qskip="${k}"${sk?'':' checked'}> クエストで使う</label>`;return sk?`<li class="off"><b>（使わない）</b><span>${t}</span>${use}</li>`:qHave(k)?`<li class="on"><b>${it}</b><span>${t}</span>${use}</li>`:`<li><b>？？？</b><span>${t}</span><a href="${pageURL(k)}" data-qtool="${k}">とりに行く</a>${use}</li>`}).join('')}</ul>`;
+ el.querySelectorAll('[data-qskip]').forEach(c=>c.onchange=()=>{qSetSkip(c.dataset.qskip,!c.checked);qHud&&qHud();qBag()});try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
 
 /* ---- ドット絵 */
 const QP={k:'#14121f',w:'#f7f3e8',g:'#5fd38d',G:'#2f8f5b',s:'#7ec8ff',S:'#3d6fb8',y:'#ffd25e',o:'#ff9a3c',r:'#e0484d',b:'#8a5a3b',B:'#5a3a26',p:'#f2c9a0',n:'#3a3655',d:'#26223a',t:'#c7c1d6',h:'#1f8a80',H:'#0f5953',j:'#7fd6c8',m:'#e6a8c8',c:'#9a9aa8'};

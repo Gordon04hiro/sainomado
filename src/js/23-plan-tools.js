@@ -74,7 +74,7 @@ function bandSVG(r,mc){
   r.forEach((x,i)=>{if(x.a%10===0||i===0)g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle">${x.a}歳</text>`});
   g+=`<polygon points="${mc.p90.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')} ${mc.p10.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).reverse().join(' ')}" fill="var(--accent)" fill-opacity=".16"/>`;
   g+=`<polyline points="${mc.p50.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>`;
-  g+=`<text x="${L-8}" y="${T-2}" text-anchor="end" style="font-size:10px">万円</text>`;
+  g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text>`;
   return `<div class="legend" style="margin-bottom:6px"><span><span class="dot a"></span>真ん中の結果</span><span><span class="dot" style="background:var(--accent);opacity:.35"></span>10回中8回がこの幅に入る</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="運用のブレを考えた金融資産の幅">${g}</svg>`;
 }
 function scenTab(cur){
@@ -113,7 +113,7 @@ function yjChart(B,fr,AC){
   const pl=(p,c,d)=>`<polyline points="${p.map(x=>X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2"${d?` stroke-dasharray="${d}"`:''}/>`;
   g+=pl(pts,'var(--muted)','5 4')+pl(fp,'var(--accent)','');
   ap.forEach(x=>{g+=`<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="5" fill="var(--coin, var(--warn))" stroke="var(--surface)" stroke-width="1.5"/>`});
-  g+=`<text x="${L-8}" y="${T-2}" text-anchor="end" style="font-size:10px">万円</text>`;
+  g+=`<text x="${L+4}" y="${T-4}" text-anchor="start" style="font-size:10px">（万円）</text>`;
   return `<div class="legend" style="margin-bottom:6px"><span><span class="dot" style="background:var(--muted)"></span>予算（点線）</span><span><span class="dot a"></span>今の見込み</span><span><span class="dot" style="background:var(--coin, var(--warn))"></span>実績</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="金融資産の予算・実績・見込み">${g}</svg>`;
 }
 function yjTab(cur){

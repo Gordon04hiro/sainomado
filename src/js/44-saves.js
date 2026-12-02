@@ -24,12 +24,12 @@ function svMatch(t){const R=svReg()[t];if(!R)return null;const cur=mtLoad(R.key)
 
 const SVHINT={sell:'物件ごとに保存しておけば、何軒あっても、わが家のまとめで並べて見られます。',souba:'物件ごとに保存しておけば、持っている家や実家の相場をまとめて見られます。',akiya:'相続した家・実家ごとに保存できます。',chuko:'内見した家ごとに保存して、見比べられます。',souzoku:'お父さん・お母さんなど、人ごとに分けて保存できます。',souzoku2:'相続ごとに分けて保存できます。'};
 const SVPH={sell:'例：自宅マンション',souba:'例：実家（静岡市）',akiya:'例：実家',chuko:'例：候補A 〇〇町の戸建て',souzoku:'例：父の分',souzoku2:'例：父の相続'};
-let SVOPEN=false; // まだ何も保存していないときは、1行だけの小さな表示にしておく
+let SVOPEN=false,SVREN=''; // SVREN：名前を変えている途中の保存のid // まだ何も保存していないときは、1行だけの小さな表示にしておく
 function svBarHTML(t){
   const L=svList(t),cur=svCur(t),c=L.find(s=>s.id===cur);
   if(!L.length&&!SVOPEN)return `<section class="svbar mini noprint" data-svtool="${t}"><button type="button" class="svopen" data-act="svopenbar"><b>＋ 名前を付けて保存</b><span>${t==='chuko'?'内見した家ごとに残せます':/^(sell|souba|akiya)$/.test(t)?'物件ごとに残せます':'条件を変えた案を残せます'}</span></button></section>`;
   return `<section class="svbar noprint" data-svtool="${t}"><div class="svhead"><b>名前を付けて保存</b><span class="unit">${esc(SVHINT[t]||'条件を変えた計算を、名前を付けて残しておけます。')}わが家のまとめ・PDFにも1件ずつ入ります（この端末にだけ保存）。</span></div>
-   ${L.length?`<div class="svlist">${L.map(s=>`<span class="svchip${s.id===cur?' cur':''}"><button type="button" data-act="svload" data-id="${s.id}" title="この入力を呼び出す">${esc(s.name)}</button><button type="button" class="svdel" data-act="svdel" data-id="${s.id}" aria-label="${esc(s.name)}を削除">×</button></span>`).join('')}</div><p class="unit svnote">名前を押すと、その入力を呼び出します（今の入力は置き換わるので、残したいときは先に保存してください）。</p>`:''}
+   ${L.length?`<div class="svlist">${L.map(s=>s.id===SVREN?`<span class="svchip edit"><input class="txt svrenin" id="sv_ren" maxlength="30" value="${esc(s.name)}" aria-label="新しい名前"><button type="button" class="btn small primary" data-act="svrenok" data-id="${s.id}">決定</button><button type="button" class="btn small" data-act="svrenno">やめる</button></span>`:`<span class="svchip${s.id===cur?' cur':''}"><button type="button" data-act="svload" data-id="${s.id}" title="この入力を呼び出す">${esc(s.name)}</button><button type="button" class="svren" data-act="svren" data-id="${s.id}" aria-label="${esc(s.name)}の名前を変える" title="名前を変える">✎</button><button type="button" class="svdel" data-act="svdel" data-id="${s.id}" aria-label="${esc(s.name)}を削除">×</button></span>`).join('')}</div><p class="unit svnote">名前を押すと、その入力を呼び出します。✎で名前を変えられます（今の入力は置き換わるので、残したいときは先に保存してください）。</p>`:''}
    <div class="svnew"><input class="txt" id="sv_name" maxlength="30" placeholder="${esc(SVPH[t]||'例：頭金を増やした場合')}" aria-label="保存する名前"><button type="button" class="btn small primary" data-act="svsave">今の入力を保存</button>${c?`<button type="button" class="btn small" data-act="svover" data-id="${c.id}">「${esc(c.name)}」に上書き</button>`:''}</div>
    <p class="unit svmsg" role="status" aria-live="polite"></p></section>`;
 }
@@ -44,6 +44,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.svbar [data-act
     if(L.length>=SVMAX)return svRedraw(t,'保存できるのは'+SVMAX+'件までです。いらないものを×で消してから保存してください。');
     const id='s'+Date.now().toString(36),name=nm||('保存'+(L.length+1));L.push({id,name,at:svNow(),d});svPut(t,L);svSetCur(t,id);track('save_slot',{tool:t,n:L.length});svRedraw(t,'「'+name+'」として保存しました。このページのこの欄と、わが家のまとめから、いつでも呼び出せます。');return}
   if(a==='svover'){const d=svSnap(t),s=L.find(x=>x.id===b.dataset.id);if(!d||!s)return;s.d=d;s.at=svNow();if(nm)s.name=nm;svPut(t,L);svRedraw(t,'「'+s.name+'」を今の入力で上書きしました。');return}
+  if(a==='svren'){SVREN=b.dataset.id;svRedraw(t);const i=document.getElementById('sv_ren');if(i){i.focus();i.select()}return}
+  if(a==='svrenno'){SVREN='';svRedraw(t);return}
+  if(a==='svrenok'){const s=L.find(x=>x.id===b.dataset.id),ri=document.getElementById('sv_ren'),nn=(ri&&ri.value||'').trim().slice(0,30);SVREN='';if(!s||!nn)return svRedraw(t);const old=s.name;s.name=nn;svPut(t,L);svRedraw(t,'「'+old+'」の名前を「'+nn+'」に変えました。');return}
   if(a==='svdel'){const s=L.find(x=>x.id===b.dataset.id);if(!s)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='削除する';b.classList.add('arm');return}
     svPut(t,L.filter(x=>x!==s));if(svCur(t)===s.id)svSetCur(t,'');svRedraw(t,'「'+s.name+'」を削除しました。');return}
   if(a==='svload'){const s=L.find(x=>x.id===b.dataset.id);if(!s)return;svApply(t,s);try{location.reload()}catch(err){}}
@@ -106,3 +109,5 @@ function bkHTML(){return `<section class="mtsec bkbox noprint"><h2>バックア�
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="bkexport"]'))bkExport()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='bk_file'||!t.files||!t.files[0])return;const f=t.files[0];t.value='';
   const rd=new FileReader();rd.onload=()=>{if(bkImport(String(rd.result||''))){toast('読み込みました。表示を更新します');setTimeout(()=>{try{location.reload()}catch(err){}},800)}};rd.readAsText(f)});
+
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target||e.target.id!=='sv_ren')return;e.preventDefault();const ok=document.querySelector('.svbar [data-act="svrenok"]');if(ok)ok.click()});
