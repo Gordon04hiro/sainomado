@@ -107,7 +107,7 @@ function vMatome(v){
   v.innerHTML=`<div class="wrap matome"><div class="crumb noprint"><a href="#home">サイのまど</a> › わが家のまとめ</div>
    <div class="thead"><h1>わが家のまとめ</h1><p>サイのまどのツールで計算した結果を、1枚にまとめました。家族で話し合うときや、不動産会社・銀行・FPなどに相談するときに、印刷やPDFにして使えます。</p>
     <div class="safe noprint">✓ この端末に保存されている入力から、その場で計算し直しています。どこにも送信されません</div></div>
-   <div class="acts noprint">${it.length?'<button class="btn primary" data-act="mtprint">印刷・PDFにする</button>':''}${it.length?'<button class="btn" data-act="mthand">スマホに引き継ぐ（QR）</button>':''}<a class="btn" href="#tools">ほかのツールも使う</a></div>
+   <div class="acts noprint">${it.length?'<button class="btn primary" data-act="mtprint">印刷・PDFにする</button>':''}${it.length?'<button class="btn" data-act="mthand">スマホに送る</button>':''}<a class="btn" href="#tools">ほかのツールも使う</a></div>
    ${it.length?`<div class="mtselbar noprint"><span id="mtcount"></span><button type="button" class="btn small" data-act="mtall" data-v="1">すべて入れる</button><button type="button" class="btn small" data-act="mtall" data-v="0">すべて外す</button><span class="unit">左のチェックを外すと、そのツールはPDFに入りません。PDFには、ツールごとの「主な条件」と「結果」がくわしく入ります。</span></div>`:''}
    <section id="mthand" class="mthand noprint" hidden></section>
    <p class="mtdate">作成日：${ds}（サイのまど）</p>
