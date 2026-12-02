@@ -40,18 +40,29 @@ function unpack(h){var kind=h.charAt(0),u=b64(h.slice(1));
 var h=location.hash.slice(1);
 try{history.replaceState(null,'',location.pathname)}catch(e){}
 if(!h){out.innerHTML='<p>引き継ぐデータがありません。PCなどの「わが家のまとめ」で「スマホに引き継ぐ（QR）」を押して、表示されたQRやリンクから開いてください。</p>';return}
+// QRが何枚かに分かれているとき：受け取った分をこの端末にためておき、そろったら読み込む
+var PK='sainomado-ho-part',mm=/^m([a-z0-9]+)\.(\d+)\.(\d+)\.(.*)$/.exec(h);
+if(mm){var st=null;try{st=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+  if(!st||st.id!==mm[1])st={id:mm[1],n:+mm[3],p:{}};
+  st.p[mm[2]]=mm[4];try{localStorage.setItem(PK,JSON.stringify(st))}catch(e){out.innerHTML='<p class="warn">この端末に保存できませんでした。プライベートブラウズ（シークレットモード）では保存できないことがあります。</p>';return}
+  var got=0,miss=[];for(var i=1;i<=st.n;i++){if(st.p[i])got++;else miss.push(i)}
+  if(miss.length){out.innerHTML='<p><b>QR '+mm[2]+' / '+st.n+' を受け取りました。</b>（'+got+'枚そろっています）</p><p>PCの画面で「次のQR」を押して、残りのQR（'+miss.join('・')+'枚目）も、このスマホのカメラで読み取ってください。</p><p class="muted">読み取ると、このページがもう一度開きます。このページは閉じてかまいません。</p>';return}
+  h='';for(var j=1;j<=st.n;j++)h+=st.p[j];
+}
+function clearParts(){try{localStorage.removeItem(PK)}catch(e){}}
 unpack(h).then(function(txt){
-  var o=JSON.parse(txt),keys=Object.keys(o).filter(function(k){return k.indexOf('sainomado-')===0});
+  var o=JSON.parse(txt),keys=Object.keys(o).filter(function(k){return k.indexOf('sainomado-')===0&&k.indexOf('sainomado-ho-')!==0});
   if(!keys.length)throw new Error('empty');
-  var has=0;try{for(var i=0;i<localStorage.length;i++){if((localStorage.key(i)||'').indexOf('sainomado-')===0)has++}}catch(e){}
+  var has=0;try{for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i)||'';if(kk.indexOf('sainomado-')===0&&kk!==PK)has++}}catch(e){}
   var named=[];keys.forEach(function(k){var l=label(k);if(l&&named.indexOf(l)<0)named.push(l)});
   out.innerHTML='<p>ツールの入力 <b>'+keys.length+'件</b>を受け取りました。'+(named.length?'（'+named.join('・')+' など）':'')+'</p>'+
    (has?'<p class="warn">この端末にもサイのまどの入力が'+has+'件あります。読み込むと、同じツールの入力は置き換わります。</p>':'')+
    '<p><button class="btn" id="go">この端末に読み込む</button></p>';
   document.getElementById('go').onclick=function(){
     try{keys.forEach(function(k){var v=o[k];localStorage.setItem(k,(v&&typeof v==='object'&&'$j' in v)?JSON.stringify(v.$j):String(v))})}catch(e){out.innerHTML='<p class="warn">この端末に保存できませんでした。プライベートブラウズ（シークレットモード）では保存できないことがあります。</p>';return}
-    out.innerHTML='<p>読み込みました。</p><p><a class="btn" href="/matome.html">わが家のまとめを開く</a></p><p><a class="btn sub" href="/lifeplan.html">ライフプラン診断を開く</a></p>'};
+    clearParts();out.innerHTML='<p>読み込みました。</p><p><a class="btn" href="/matome.html">わが家のまとめを開く</a></p><p><a class="btn sub" href="/lifeplan.html">ライフプラン診断を開く</a></p>'};
 }).catch(function(e){
+  clearParts();
   out.innerHTML='<p class="warn">読み込めませんでした。'+(e&&e.message==='old'?'お使いのブラウザが古いため、読み込めない形式です。ブラウザを新しくするか、別のブラウザで開いてください。':'リンクが途中で切れていないか確かめて、もう一度QRを読み取るか、リンクを開き直してください。')+'</p>'});
 })();
 </script>
