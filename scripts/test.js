@@ -30,6 +30,9 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('増えたページ・日付が変わったページだけを選ぶ',JSON.stringify(c)==='["https://a/2","https://a/3"]',JSON.stringify(c));
    check('今のサイトマップが読めないときは何も送らない',changed('',sm({'https://a/1':'2026-01-01'})).length===0);}
 
+  {const bad=[];for(const f of fs.readdirSync(path.join(DIST,'articles'))){const h=fs.readFileSync(path.join(DIST,'articles',f),'utf8');const m=h.match(/href="https?:\/\/[^"]*[^\x00-\x7f][^"]*"/);if(m)bad.push(f+'：'+m[0])}
+   check('記事の外部リンクに日本語がまじらない（URLの後ろの「）」までリンクにしない）',!bad.length,bad[0]);
+   const h=fs.readFileSync(path.join(DIST,'index.html'),'utf8');check('トップに「まず読みたい記事」と浜松の記事のカード',/まず読みたい記事/.test(h)&&/articles\/souzoku-fudousan-taisaku\.html/.test(h)&&/articles\/hamamatsu-nini-baikyaku\.html/.test(h));}
   console.log('\n■ すべてのページが表示できる');
   for(const f of pages){
     if(['ig/index.html','x/index.html','line/index.html','fb/index.html','card/index.html'].includes(f))continue; // 転送だけのページ（別のテストで確認）

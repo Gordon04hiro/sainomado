@@ -135,6 +135,13 @@ function exampleHTML(S0){
    <p class="unit" style="margin:8px 0 0">比べられるパターンは3つまで。働く年数や退職金、親からの援助、繰上げ返済、NISA・iDeCoの積立、不動産投資など、自分の「もしも」を入れて比べられます。</p>
    <div class="acts" style="margin-top:14px"><a class="btn primary" href="#lifeplan" data-lpguide="1">わが家の場合を確かめる</a></div></section>`;
 }
+function osusumeHTML(){
+  const C=(typeof SITE_CFG!=='undefined'&&SITE_CFG)||{},list=(C.osusume||[]).map(sl=>ARTICLES.find(a=>a.slug===sl&&!a.draft)).filter(Boolean);
+  const hama=(C.hama||[]).filter(x=>ARTICLES.find(a=>a.slug===x[1]&&!a.draft));
+  if(!list.length&&!hama.length)return '';
+  const hc=hama.length?`<div class="tool art hamacard">${illust({title:'浜松の住まいとお金',cat:'相続',il:'akiya'},true)}<span class="chip muted" style="justify-self:start">地域</span><h3>浜松の住まいとお金</h3><p>浜松市の制度や相談先、市街化調整区域など、地元ならではの事情もふまえてまとめました。</p><ul class="hamalinks">${hama.map(x=>`<li><a href="#a-${x[1]}">${esc(x[0])} →</a></li>`).join('')}</ul></div>`:'';
+  return `<section class="wrap sect"><h2>まず読みたい記事</h2><p class="lead">家とお金の大きな決断の前に、読んでおいてほしい記事です。</p>
+   <div class="tools osusume">${list.map(artCard).join('')}${hc}</div></section>`}
 function vHome(v){
   const S=basePlan(),r=sim(S),s=summarize(r,S);
   v.innerHTML=`<div class="heroband"><section class="wrap hero">
@@ -184,6 +191,7 @@ function vHome(v){
    <div><b>不動産の実務家が作成</b>住まいの売買や相続の相談を受けている宅地建物取引士が、現場の目線で作っています。</div></div></section>
   <section class="wrap sect"><h2>テーマから探す</h2><p class="lead">やることを順番に、ツールと記事でたどれます。</p>
    <div class="tools hubs">${HUBS.map(hubCard).join('')}</div></section>
+  ${osusumeHTML()}
   <section class="wrap sect"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>新着記事</h2><a href="#articles" class="unit">記事の一覧へ →</a></div><p class="lead">家を買う・売る・相続する前に知っておきたい基本をまとめています。</p>
    <div class="tools">${pubArticles().slice(0,3).map(artCard).join('')}</div></section>
   <section class="wrap sect"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>お知らせ</h2><a href="#news" class="unit">すべて見る →</a></div>

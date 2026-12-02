@@ -9,6 +9,20 @@ analytics: "G-78NZTT9650"                 # GoogleアナリティクスのID（G
 adsense: "ca-pub-8266994171904800"                   # AdSenseの審査が通ったら、パブリッシャーID（ca-pub-XXXX）を入れます
 indexnow: "0b27e8a80ac4aa4ecabdd54d27646d73"   # IndexNow のキー（公開しても問題ない値）。公開のたびに、更新したページを Bing などに自動で知らせます
 
+# トップページの「まず読みたい記事」（記事のファイル名から .md を取ったもの。上から順に並びます）
+おすすめ記事:
+  - souzoku-fudousan-taisaku
+  - loan-hayami
+  - shokuiki-kyousai
+  - kodomo-kouza
+  - gan-hoken
+# 「まず読みたい記事」の最後に出す、浜松の記事をまとめたカード（空にすると出ません）
+浜松の記事:
+  - [相続した家・土地, hamamatsu-souzoku]
+  - [空き家の売り方, hamamatsu-akiya]
+  - [ローンが払えない・任意売却, hamamatsu-nini-baikyaku]
+  - [土地活用, hamamatsu-tochi-katsuyou]
+
 # 運営者のプロフィール（「サイトについて」と各記事の執筆者欄に出ます。本名・会社名は出しません）
 運営者:
   名前: サイのまど運営者
