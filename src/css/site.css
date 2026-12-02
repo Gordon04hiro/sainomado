@@ -968,14 +968,11 @@ body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,
 .quest .qbag .qskip{display:block;font-size:12px;opacity:.85;margin-top:4px;cursor:pointer}.quest .qbag li.off{opacity:.55}
 
 .svchip .svren{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 4px;font-size:13px}.svchip.edit{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.svchip.edit .svrenin{width:12em;min-height:36px}
-/* スマホに引き継ぐ（QR） */
+/* スマホに送る（リンクで引き継ぐ） */
 .mthand{border:1px solid var(--line,#e6dfd3);border-radius:12px;padding:16px;margin:16px 0}
 .mthand h2{margin-top:0}
-.mthqr svg{display:block;width:220px;max-width:100%;height:auto;background:#fff;padding:6px;border-radius:8px;margin:8px 0}
 /* トップ：浜松の記事をまとめたカード */
 .hamacard .hamalinks{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
 .hamacard .hamalinks a{display:block;padding:7px 0;border-top:1px solid var(--line,#e6dfd3);font-weight:600;text-decoration:none}
 .hamacard .hamalinks a:hover{text-decoration:underline}
 @media (min-width:760px){.tools.osusume{grid-template-columns:repeat(3,1fr)}}
-.mthqr .hoqn{margin:4px 0}
-.mthqr svg{width:420px}
