@@ -977,3 +977,4 @@ body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,
 .hamacard .hamalinks a{display:block;padding:7px 0;border-top:1px solid var(--line,#e6dfd3);font-weight:600;text-decoration:none}
 .hamacard .hamalinks a:hover{text-decoration:underline}
 @media (min-width:760px){.tools.osusume{grid-template-columns:repeat(3,1fr)}}
+.mthqr svg.big{width:300px}
