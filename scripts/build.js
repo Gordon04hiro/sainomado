@@ -41,6 +41,8 @@ const ARTS=fs.readdirSync(R('content/articles')).filter(f=>f.endsWith('.md')&&!f
   body=body.replace(/\{\{広告:([^}]+)\}\}/g,(_,k)=>{k=k.trim();const ad=AFF[k];if(!ad)fail(`記事 ${f} の {{広告:${k}}} が affiliates.yml にありません`);
     const code=String(ad['コード']||'').trim();if(!code)return '';pr=true;
     return `\n\n<aside class="pr-box" data-aff="${k}"><span class="pr-label">PR</span><b>${ad['見出し']||''}</b>${ad['説明']?`<p>${ad['説明']}</p>`:''}<div class="pr-code">${code}</div></aside>\n\n`});
+  // 文中にそのまま書いたURLは、全角の「）」や「。」の手前までをリンクにする（そのままだと後ろの日本語までリンクになる）
+  body=body.replace(/(^|[^(<"'=\w])(https?:\/\/[\x21-\x7e]+?)(?=[.,;:!?)]*(?:[^\x21-\x7e]|$))/gm,(_,a,u)=>a+'<'+u+'>');
   // 囲み（:::ポイント 〜 :::）と数字のカード（:::数字）
   const BOX={'ポイント':'point','注意':'warn','まとめ':'sum','例':'ex','数字':'num','現場メモ':'memo'};
   body=body.replace(/^:::(\S+)[ \t]*(.*)\n([\s\S]*?)\n:::[ \t]*$/gm,(_,t,ttl,inner)=>{
@@ -84,7 +86,7 @@ const HUBS=Object.entries(HUBS_RAW).map(([slug,h])=>{
 
 // ---- ブラウザで動くプログラムをまとめる
 const content=`/* このファイルは自動で作られます。直接書き換えないでください */
-const SITE_CFG=${JSON.stringify({prof:SITE['運営者']||{},contactForm:SITE.contactForm||'',adsense:SITE.adsense||'',adslots:SITE.adslots||{},houseAd:SITE['自社広告']||null,mlAd:SITE['ウイスキー広告']||null})};
+const SITE_CFG=${JSON.stringify({prof:SITE['運営者']||{},contactForm:SITE.contactForm||'',adsense:SITE.adsense||'',adslots:SITE.adslots||{},houseAd:SITE['自社広告']||null,osusume:[].concat(SITE['おすすめ記事']||[]),hama:[].concat(SITE['浜松の記事']||[]),mlAd:SITE['ウイスキー広告']||null})};
 const AFF_ADS=${JSON.stringify(Object.fromEntries(Object.entries(AFF).filter(([k,v])=>String((v||{})['コード']||'').trim()).map(([k,v])=>[k,{h:v['見出し']||'',d:v['説明']||'',code:String(v['コード']).trim()}])))};
 const CFG=${JSON.stringify(RULES).replace(/"Infinity"/g,'Infinity')};
 const DATA_ITEMS=${JSON.stringify(SOURCES.map(x=>({cat:x['カテゴリ'],name:x['項目'],val:x['値'],src:x['出典'],url:x['リンク']||'',until:x['期限']||'',tool:x['使うツール']||''})))};
@@ -94,6 +96,8 @@ const HUBS=${JSON.stringify(HUBS)};
 const GLOSSARY=${JSON.stringify(GLOSSARY)};
 const LINKS=${JSON.stringify(LINKS)}; // 本文は各記事のページにだけ入れる（全ページのプログラムを軽くするため）
 `;
+[].concat(SITE['おすすめ記事']||[]).forEach(sl=>{const a=ARTS.find(x=>x.slug===sl);if(!a)fail(`site.yml のおすすめ記事「${sl}」が見つかりません`);if(a.draft)fail(`site.yml のおすすめ記事「${sl}」は下書きです`)});
+[].concat(SITE['浜松の記事']||[]).forEach(x=>{if(!Array.isArray(x)||!ARTS.find(a=>a.slug===x[1]))fail(`site.yml の浜松の記事「${x}」が見つかりません`)});
 const files=fs.readdirSync(R('src/js')).filter(f=>f.endsWith('.js')).sort();
 const pre=files.filter(f=>f<'10'), main=files.filter(f=>f>='10');
 const bundle=content+pre.map(f=>`/* ---- ${f} ---- */\n`+read('src/js/'+f)).join('\n')+'\n(function(){\n'+main.map(f=>`/* ---- ${f} ---- */\n`+read('src/js/'+f)).join('\n')+'\n})();\n';
