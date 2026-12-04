@@ -27,7 +27,7 @@ function stateBar(ns,id,V,exText,empty){
 /* 「すべてクリア」：自分の数字の欄を空にする。金利・割合・期間などの前提の欄と、選ぶ欄は目安のまま残す */
 const GTKEEP=['term','years','misc','outMisc','vacancy','cDays','cOut','cOff','renew','funeral'];
 const gtKeep=f=>f.type==='sel'||/%/.test(f.u||'')||GTKEEP.includes(f.id)||f.keep;
-function gtBlank(def){const V=Object.assign(def.base(),{example:false,noLp:true});def.groups.flatMap(g=>g.f).forEach(f=>{if(!gtKeep(f))V[f.id]=''});return V}
+function gtBlank(def){const V=Object.assign(def.base(),{example:false,noLp:true});def.groups.flatMap(g=>g.f).forEach(f=>{if(!gtKeep(f))V[f.id]=''});if(def.blank)def.blank(V);return V}
 const gtEmpty=(def,V)=>def.groups.flatMap(g=>g.f).filter(f=>!gtKeep(f)&&(!f.show||f.show(V))).every(f=>V[f.id]===''||V[f.id]==null);
 function gtSave(def){if(window.__shared)return;try{localStorage.setItem('sainomado-'+def.id+'-v1',JSON.stringify(GT[def.id]))}catch(e){}}
 function gtField(def,f,V){

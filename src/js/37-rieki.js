@@ -68,6 +68,6 @@ const RIEKIDEF={id:'rieki',title:'損益分岐点と利益計画',example:'売�
     <div class="taxnote">変動費と固定費の分け方で結果は変わります。ここでの利益は、税金を引く前の利益（経常利益に近いもの）です。販売数を増やすと、実際には人手や設備（固定費）が増えることもあるので、作戦の組み合わせで確かめてください。</div>`;
   },
   dock:(V,R)=>['損益分岐点の売上（年）',R.bep==null?'—':rkM(R.bep)+' 万円',R.profit<0],
-  related:['kessan','shikin','toushi']
+  related:['kessan','yojitsu','shikin']
 };
 Object.assign(GDEF,{rieki:RIEKIDEF});
