@@ -190,7 +190,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_loan_income','500');await wait(350);
    check('入れ始めると結果が出る（数字が壊れない）',!d.querySelector('#gresult .rempty')&&!/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent)&&!!d.querySelector('.instate.own'));
    w.close();}
-  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
+  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','kessan','rieki','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
     click(w,'[data-act="gtclear"]');await wait(80);const i=[...d.querySelectorAll('.formgrid input[type=number]')].find(x=>x.value==='');if(i){set(w,i.id,'300');await wait(300)}
     if(w.__errs.length||/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent))bad.push(id);w.close()}
    check('すべてのツールで「すべてクリア」→1つ入れても計算が壊れない',!bad.length,bad.join(','));}
@@ -277,6 +277,13 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const w=await open('chukai.html');const d=w.document;check('仲介手数料：3,000万円なら上限1,056,000円（3%＋6万円＋消費税）',/^1,056,000/.test(T(d,'.panel .kv b')[0]||''),T(d,'.panel .kv b')[0]);set(w,'g_chukai_price','600');await wait(400);check('600万円なら原則264,000円・特例33万円も表示',/^264,000/.test(T(d,'.panel .kv b')[0]||'')&&/330,000/.test(d.getElementById('gresult').textContent),T(d,'.panel .kv b')[0]);w.close();}
   {let ok=true;for(const id of ['kabe','toushi']){const w=await open(id+'.html');ok=ok&&!!w.document.querySelector('[data-act="gt2lp"]')&&!!w.document.querySelector('#gresult svg.chart');w.close()}
    check('年収の壁・不動産投資：グラフがあり、結果をライフプラン診断のパターンに追加できる',ok);}
+  {const w=await open('kessan.html');const d=w.document;let t=d.getElementById('gresult').textContent;
+   check('決算書診断：入力例で経常利益270万円・債務償還年数3.4年・5つの力のレーダーと貸借対照表の図が出る',/270万円/.test(t)&&/約3\.4年/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=3&&!!d.querySelector('.inguide')&&!/NaN|undefined|Infinity/.test(t));
+   set(w,'g_kessan_kind','indiv');await wait(400);t=d.getElementById('gresult').textContent;
+   check('決算書診断：個人事業主に切りかえると、生活費を引いた返済原資と専従者給与の欄が出る',!d.querySelector('[data-gf="kessan_seikatsu"]').hidden&&d.querySelector('[data-gf="kessan_yakuin"]').hidden&&/生活費/.test(t)&&!/NaN|undefined/.test(t));
+   check('決算書診断：損益分岐点と利益計画へ数字を渡すボタンがある',!!d.querySelector('[data-act="handoff"][data-from="kessan"]'));w.close()}
+  {const w=await open('rieki.html');const d=w.document;const t=d.getElementById('gresult').textContent;
+   check('損益分岐点：入力例で損益分岐点2,666.7万円・目標まであと100万円・値上げ3.3%で届く',/2,666\.7/.test(t)&&/あと100万円/.test(t)&&/値上げ3\.3%/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
    check('不動産投資：入力例で表面利回り10.00%、耐用年数6年（簡便法）、10年後の売却とIRRが出る',/表面利回り10\.00%/.test(t)&&/6年/.test(t)&&/IRR/.test(t)&&!/NaN|undefined|Infinity/.test(t));
    set(w,'g_toushi_rate','4.5');await wait(400);t=d.getElementById('gresult').textContent;check('不動産投資：金利を上げると、もしもの比較にも反映され計算が壊れない',/金利が2%上がる/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}

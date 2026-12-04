@@ -1,5 +1,5 @@
 /* ---------- 複数ページ対応のリンク ---------- */
-const FILES={toushi:'toushi.html',kabe:'kabe.html',yosan:'yosan.html',quest:'quest.html',chizu:'chizu.html',kasu:'kasu.html',iryou:'iryou.html',hoshou:'hoshou.html',matome:'matome.html',souba:'souba.html',fptool:'fptool.html',furusato:'furusato.html',chukai:'chukai.html',zoyo:'zoyo.html',chuko:'chuko.html',links:'links.html',koujo:'koujo.html',souzokubun:'souzokubun.html',glossary:'glossary.html',rent2buy:'rent2buy.html',prepay:'prepay.html',souzokuzei:'souzokuzei.html',home:'',lifeplan:'lifeplan.html',sell:'sell.html',loan:'loan.html',souzoku:'souzoku.html',souzoku2:'souzoku2.html',akiya:'akiya.html',vs:'vs.html',articles:'articles/',news:'news.html',data:'data.html',about:'about.html',privacy:'privacy.html',tools:'index.html#tools',contact:'about.html#contact'};
+const FILES={rieki:'rieki.html',kessan:'kessan.html',toushi:'toushi.html',kabe:'kabe.html',yosan:'yosan.html',quest:'quest.html',chizu:'chizu.html',kasu:'kasu.html',iryou:'iryou.html',hoshou:'hoshou.html',matome:'matome.html',souba:'souba.html',fptool:'fptool.html',furusato:'furusato.html',chukai:'chukai.html',zoyo:'zoyo.html',chuko:'chuko.html',links:'links.html',koujo:'koujo.html',souzokubun:'souzokubun.html',glossary:'glossary.html',rent2buy:'rent2buy.html',prepay:'prepay.html',souzokuzei:'souzokuzei.html',home:'',lifeplan:'lifeplan.html',sell:'sell.html',loan:'loan.html',souzoku:'souzoku.html',souzoku2:'souzoku2.html',akiya:'akiya.html',vs:'vs.html',articles:'articles/',news:'news.html',data:'data.html',about:'about.html',privacy:'privacy.html',tools:'index.html#tools',contact:'about.html#contact'};
 function pageURL(h){const B=window.BASE||'';if(h.startsWith('a-'))return B+'articles/'+h.slice(2)+'.html';if(h.startsWith('g-'))return B+'guide/'+h.slice(2)+'.html';return Object.prototype.hasOwnProperty.call(FILES,h)?(B+FILES[h])||'./':null}
 function linkFix(root){if(!window.PAGE)return;const D=root||(typeof document!=='undefined'?document:null);if(!D||!D.querySelectorAll)return;D.querySelectorAll('a[href^="#"]').forEach(a=>{const u=pageURL(a.getAttribute('href').slice(1));if(u)a.setAttribute('href',u)})}
 if(window.PAGE&&window.MutationObserver){new MutationObserver(()=>linkFix(document)).observe(document.body,{childList:true,subtree:true})}
@@ -18,6 +18,8 @@ const SHARE={
  zoyo:{get:()=>gtState(ZOYODEF),set:d=>{GT.zoyo=d}},
  kabe:{get:()=>gtState(KABEDEF),set:d=>{GT.kabe=d}},
  toushi:{get:()=>gtState(TOUSHIDEF),set:d=>{GT.toushi=d}},
+ kessan:{get:()=>gtState(KESSANDEF),set:d=>{GT.kessan=d}},
+ rieki:{get:()=>gtState(RIEKIDEF),set:d=>{GT.rieki=d}},
  yosan:{get:()=>gtState(YOSANDEF),set:d=>{GT.yosan=d}},
  souzokubun:{get:()=>gtState(BUNDEF),set:d=>{GT.souzokubun=d}},
  prepay:{get:()=>gtState(PREPAYDEF),set:d=>{GT.prepay=d}},
