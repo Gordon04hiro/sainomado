@@ -190,7 +190,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_loan_income','500');await wait(350);
    check('入れ始めると結果が出る（数字が壊れない）',!d.querySelector('#gresult .rempty')&&!/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent)&&!!d.querySelector('.instate.own'));
    w.close();}
-  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
+  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
     click(w,'[data-act="gtclear"]');await wait(80);const i=[...d.querySelectorAll('.formgrid input[type=number]')].find(x=>x.value==='');if(i){set(w,i.id,'300');await wait(300)}
     if(w.__errs.length||/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent))bad.push(id);w.close()}
    check('すべてのツールで「すべてクリア」→1つ入れても計算が壊れない',!bad.length,bad.join(','));}
@@ -275,6 +275,9 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('年収600万円なら所得税は約14.5万円の目安（2026年の基礎控除104万円で計算）',/所得税は年約14\.5万円/.test(d.getElementById('gresult').textContent));w.close();}
 
   {const w=await open('chukai.html');const d=w.document;check('仲介手数料：3,000万円なら上限1,056,000円（3%＋6万円＋消費税）',/^1,056,000/.test(T(d,'.panel .kv b')[0]||''),T(d,'.panel .kv b')[0]);set(w,'g_chukai_price','600');await wait(400);check('600万円なら原則264,000円・特例33万円も表示',/^264,000/.test(T(d,'.panel .kv b')[0]||'')&&/330,000/.test(d.getElementById('gresult').textContent),T(d,'.panel .kv b')[0]);w.close();}
+  {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
+   check('不動産投資：入力例で表面利回り10.00%、耐用年数6年（簡便法）、10年後の売却とIRRが出る',/表面利回り10\.00%/.test(t)&&/6年/.test(t)&&/IRR/.test(t)&&!/NaN|undefined|Infinity/.test(t));
+   set(w,'g_toushi_rate','4.5');await wait(400);t=d.getElementById('gresult').textContent;check('不動産投資：金利を上げると、もしもの比較にも反映され計算が壊れない',/金利が2%上がる/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('kabe.html');const d=w.document;let t=d.getElementById('gresult').textContent;
    check('年収の壁：入力例（パート140万円・扶養）で国民年金・国保になり、130万〜159万円の働き損の範囲と160万円以上が出る',/国民年金・国民健康保険/.test(t)&&/年収130万円〜159万円/.test(t)&&/160万円以上/.test(t)&&!/NaN|undefined/.test(t));
    set(w,'g_kabe_big','yes');await wait(50);set(w,'g_kabe_inc','120');await wait(400);t=d.getElementById('gresult').textContent;
