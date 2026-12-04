@@ -7,9 +7,9 @@ const YSBASE=YS.cats.reduce((s,c)=>s+c[2],0);
 const ysYen=v=>(Math.round(v/100)*100).toLocaleString('ja-JP');
 function yosanCalc(V){
   const man=x=>Math.max(0,n(x))*10000;
-  const take=man(V.tedori),house=man(V.house),edu=man(V.edu),ins=man(V.ins),save=man(V.save);
+  const take=man(V.tedori),house=man(V.house),edu=man(V.edu),ins=man(V.ins),save=man(V.save),toku=man(V.toku);
   const people=Math.max(1,(Math.round(n(V.adults))||0)+(Math.round(n(V.kids))||0));
-  const fixed=house+edu+ins+save, free=take-fixed;
+  const fixed=house+edu+ins+save+toku, free=take-fixed;
   const scale=Math.sqrt(people/YS.persons);
   const rows=YS.cats.map(([id,label,amt,src])=>{
     const share=amt/YSBASE,budget=Math.max(0,free)*share,avg=amt*scale;
@@ -18,7 +18,7 @@ function yosanCalc(V){
   });
   const avgTotal=rows.reduce((s,r)=>s+r.avg,0);
   const done=rows.filter(r=>r.actual!=null),spent=done.reduce((s,r)=>s+r.actual,0),planned=done.reduce((s,r)=>s+r.budget,0);
-  return {take,house,edu,ins,save,fixed,free,people,scale,rows,avgTotal,done,spent,planned,
+  return {take,house,edu,ins,save,toku,fixed,free,people,scale,rows,avgTotal,done,spent,planned,
     houseRate:take?house/take*100:0,saveRate:take?save/take*100:0,
     remain:done.length===rows.length?free-spent:null};
 }
@@ -34,7 +34,8 @@ const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',ex
     {id:'house',l:'住居費（家賃・住宅ローン・管理費）',u:'万円',st:0.1},
     {id:'edu',l:'学費・習い事・保育料',u:'万円',st:0.1},
     {id:'ins',l:'保険料（生命保険・医療保険など）',u:'万円',st:0.1,h:'給料から天引きの分は入れません'},
-    {id:'save',l:'先取り貯金・積立（NISA・iDeCoなど）',u:'万円',st:0.1,h:'給料が入ったらすぐ別の口座に移す金額です'}]},
+    {id:'save',l:'先取り貯金・積立（NISA・iDeCoなど）',u:'万円',st:0.1,h:'給料が入ったらすぐ別の口座に移す金額です'},
+    {id:'toku',l:'特別費の積立（帰省・車検・固定資産税など）',u:'万円',st:0.1,keep:true,h:'「特別費カレンダー」で計算した毎月の積立額。なければ0'}]},
    {g:'今月使った金額（答え合わせ）',s:'月末に、わかる費目だけ入れてください',f:[
     ...YS.cats.map(([id,label])=>({id:'a_'+id,l:label,u:'万円',st:0.1,keep:true}))]}
   ],
@@ -56,7 +57,7 @@ const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',ex
     if(R.houseRate>YS.houseWarn) tips.push(`住居費が手取りの<b>${Math.round(R.houseRate)}%</b>です。${YS.houseWarn}%をこえると、ほかの費目が苦しくなりやすい目安です。`);
     if(R.saveRate<YS.saveGood) tips.push(`先取り貯金は手取りの<b>${Math.round(R.saveRate)}%</b>です。${YS.saveGood}%くらいを目標に、少しずつ増やせると安心です。`);
     else tips.push(`先取り貯金は手取りの<b>${Math.round(R.saveRate)}%</b>。しっかり取り分けられています。`);
-    tips.push('予算の中には、年に数回の出費（車検・帰省・誕生日・入学など）は入っていません。1年分を書き出して12で割った額を、別に取り分けておくと、急な出費で赤字になりにくくなります。');
+    if(!R.toku)tips.push('予算の中には、年に数回の出費（車検・帰省・誕生日・入学など）は入っていません。<a href="#tokubetsu">特別費カレンダー</a>で毎月の積立額を出して「特別費の積立」に入れると、急な出費で赤字になりにくくなります。');
     const check=R.done.length?`<section class="advice"><h3>今月の答え合わせ</h3><ul>
       <li>入れた${R.done.length}つの費目で、予算${ysYen(R.planned)}円に対して<b>${ysYen(R.spent)}円</b>使いました（${R.planned-R.spent<0?'<b class="neg">'+ysYen(R.spent-R.planned)+'円オーバー</b>':'<b>'+ysYen(R.planned-R.spent)+'円残り</b>'}）。</li>
       ${R.remain!=null?`<li>全部の費目を合わせると、今月は<b class="${R.remain<0?'neg':''}">${R.remain<0?ysYen(-R.remain)+'円の赤字':ysYen(R.remain)+'円が残る'}</b>計算です。${R.remain>0?'残った分は、特別費の積立や先取り貯金に回しましょう。':'来月は、オーバーした費目の予算を見直すか、先取り貯金の額を調整しましょう。'}</li>`:''}
@@ -64,7 +65,7 @@ const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',ex
       <li>毎月の結果を<a href="#lifeplan">ライフプラン診断</a>の「予算と実績」に入れると、95歳までの見通しと一緒に答え合わせできます。</li></ul></section>`:'';
     return `<h2>計算結果</h2><p class="unit">入力するたびに自動で更新されます（単位：円／月）。</p>
     <div class="panels"><section class="panel"><div class="ph"><span class="nm">毎月やりくりに使える金額</span></div><div class="kv">${kvRow('手取り − 先に取り分けるお金',ysYen(R.free)+'<small>円</small>')}${kvRow('1週間あたり',ysYen(R.free/4.3)+'<small>円</small>')}</div></section>
-     <section class="panel"><div class="ph"><span class="nm">先に取り分けるお金</span></div><div class="kv">${kvRow('住居費',ysYen(R.house)+'<small>円</small>')}${kvRow('学費・習い事',ysYen(R.edu)+'<small>円</small>')}${kvRow('保険料',ysYen(R.ins)+'<small>円</small>')}${kvRow('先取り貯金',ysYen(R.save)+'<small>円</small>')}</div></section></div>
+     <section class="panel"><div class="ph"><span class="nm">先に取り分けるお金</span></div><div class="kv">${kvRow('住居費',ysYen(R.house)+'<small>円</small>')}${kvRow('学費・習い事',ysYen(R.edu)+'<small>円</small>')}${kvRow('保険料',ysYen(R.ins)+'<small>円</small>')}${kvRow('先取り貯金',ysYen(R.save)+'<small>円</small>')}${R.toku?kvRow('特別費の積立',ysYen(R.toku)+'<small>円</small>'):''}</div></section></div>
     <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 8px">費目ごとの予算${R.done.length?'と使った額':''}（万円／月）</h3>
      ${vzHBars(R.rows.map(r=>({label:r.label,a:r.budget/10000,b:r.actual==null?null:r.actual/10000,c:r.avg/10000})),['今月の予算',R.done.length?'使った額':'','全国平均（同じ人数）'])}</section>
     <h3 style="margin-top:22px">費目ごとの予算の目安</h3>
@@ -74,7 +75,7 @@ const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',ex
     <div class="taxnote">費目の割合と全国平均は、${esc(YS.source)}をもとにしています（住居・教育を除く8費目）。全国平均は、平均の世帯人数（${YS.persons}人）との差を、人数の平方根で調整した目安です。家庭ごとの事情で大きく変わるので、最初の1〜2か月は目安として使い、実際の使い方に合わせて配分を変えてください。</div>`;
   },
   dock:(V,R)=>['やりくりに使える金額（月）',(R.free>0?ysYen(R.free):'0')+' 円',R.free<=0],
-  related:['lifeplan','hoshou','furusato']
+  related:['tokubetsu','minaoshi','lifeplan']
 };
 Object.assign(GDEF,{yosan:YOSANDEF});
 

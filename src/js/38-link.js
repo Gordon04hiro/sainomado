@@ -32,12 +32,18 @@ const TOLP={
     name:'この条件で家を買う',apply(T,V){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=n(V.price);T.down=n(V.down);T.rate=n(V.rate);T.term=n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
   rent2buy:{t:'この家を買ったあとの家計を確かめる',d:(V,R)=>`今の家賃と同じ負担で買える家（約${fmt(R.price)}万円）を買うパターンを、ライフプラン診断に追加して確かめられます。`,
     name:'家賃と同じ負担で買う',apply(T,V,R){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=Math.round(R.price);T.down=n(V.down);T.rate=n(V.rate);T.term=R.term||n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
+  tokubetsu:{t:'特別費を入れて、95歳までの家計を確かめる',d:(V,R)=>`10年平均の特別費（月${fmt(Math.round(R.avgM*10)/10)}万円）を生活費に足したパターンを、ライフプラン診断に追加します。今の生活費に特別費が入っていない場合に使ってください。`,
+    name:'特別費を入れる',apply(T,V,R){T.live=Math.round((n(T.live)+R.avgM)*10)/10}},
+  minaoshi:{t:'見直したあとの家計を確かめる',d:(V,R)=>`固定費が毎月${fmt(Math.round(R.save*10)/10)}万円減るパターンを、ライフプラン診断に追加します（保険は保険料、住居費は家賃・ローン返済、ほかは生活費から引きます）。`,
+    name:'固定費を見直す',apply(T,V,R){const d=id=>{const x=R.items.find(i=>i.id===id);return x?x.a-x.b:0},r=v=>Math.round(v*100)/100;
+      T.live=r(Math.max(0,n(T.live)-['phone','net','denki','car','sub','other'].reduce((s,k)=>s+d(k),0)));if(T.ins!=null&&T.ins!=='')T.ins=r(Math.max(0,n(T.ins)-d('hoken')));
+      if(d('house')){if(T.house==='own')T.loanPay=r(Math.max(0,n(T.loanPay)-d('house')));else T.rent=r(Math.max(0,n(T.rent)-d('house')))}}},
   kabe:{t:'この働き方で、95歳までの家計を確かめる',d:(V,R)=>`年収${fmt(n(V.inc))}万円で働くパターンを、ライフプラン診断に追加します。配偶者の手取りに、配偶者の税金・家族手当の減少を差し引いた「家族に残るお金」約${fmt(Math.round(R.house))}万円を入れます。`,
     name:'働き方を変える',apply(T,V,R){if(V.role==='spouse'){T.spouse='yes';T.sinc=Math.round(R.house)}else T.inc=Math.round(R.net)}},
-  toushi:{t:'この投資をしたあとの家計を確かめる',d:(V,R)=>`自己資金${fmt(Math.round(R.own))}万円で買い、毎年の手残り（税引後）と${R.N}年後の売却の手取りが入るパターンを、ライフプラン診断に追加します。`,
-    name:'不動産投資をする',apply(T,V,R){const a=Math.round(n(T.age));const ev=[{name:'不動産投資：自己資金',age:a,amt:Math.round(R.own),kind:'out'}];
-      R.rows.forEach((r,k)=>{const amt=Math.round(r.cfa+(k===R.N-1?R.proceeds:0));if(amt)ev.push({name:k===R.N-1?'不動産投資：手残り＋売却の手取り':'不動産投資：手残り（税引後）',age:a+k+1,amt:Math.abs(amt),kind:amt>=0?'in':'out'})});
-      T.events=(T.events||[]).concat(ev)}},
+  toushi:{t:'この投資をしたあとの家計を確かめる',d:(V,R)=>`自己資金${fmt(Math.round(R.own))}万円で買い、家賃・経費・ローン返済と${R.N}年後の売却が入るパターンを、ライフプラン診断に追加します（「不動産投資」の欄に物件として入ります）。`,
+    name:'不動産投資をする',apply(T,V,R){const a=Math.round(n(T.age));T.events=(T.events||[]).concat([{name:'不動産投資：自己資金',age:a,amt:Math.round(R.own),kind:'out'}]);
+      const rent=n(V.rent),vac=Math.min(100,Math.max(0,n(V.vac)));
+      T.props=(T.props||[]).concat([{name:'投資物件（シミュレーターより）',val:Math.round(R.price),vdep:-1,rent,vac,cost:Math.round((rent*12*(1-vac/100)*R.varPct+R.fixed)*10)/10,loan:Math.round(R.mPay*100)/100,loanEnd:a+R.term,rate:R.rate,sell:a+R.N,price:Math.round(R.sale)}])}},
   zoyo:{t:'援助を受けたあとの家計を確かめる',d:(V,R)=>`親などから${fmt(n(V.amount))}万円の援助を受けるパターンを、ライフプラン診断に追加して確かめられます（贈与税の目安を引いた額で入れます）。`,
     name:'親から援助を受ける',apply(T,V,R){const tax=R.canHouse?Math.min(R.A,R.B,R.C):R.A;const age=planBuy(T)?Math.round(n(T.buyAge)):Math.round(n(T.age));
       T.events=(T.events||[]).concat([{name:'住宅資金などの贈与（贈与税の目安より）',age,amt:Math.max(0,Math.round(n(V.amount)-n(tax))),kind:'in'}])}}

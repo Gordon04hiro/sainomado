@@ -46,13 +46,13 @@ function vzHBars(rows,names){
   const W=440,rh=30,L=128,R=42,T=8,H=T+rows.length*rh+8,mx=Math.max(1,...rows.flatMap(r=>[r.a||0,r.b||0,r.c||0]));
   const X=v=>L+v/mx*(W-L-R);let g='';
   rows.forEach((r,i)=>{const y=T+i*rh;
-    g+=`<text x="${L-8}" y="${y+18}" text-anchor="end" style="font-size:12.5px;fill:var(--ink)">${esc(r.label.length>9?r.label.slice(0,9)+'…':r.label)}</text>
+    g+=`<text x="${L-8}" y="${y+18}" text-anchor="end" style="font-size:12.5px;fill:var(--ink)">${esc(r.label.length>8?r.label.slice(0,7)+'…':r.label)}</text>
      <rect x="${L}" y="${y+5}" width="${(X(r.a)-L).toFixed(1)}" height="18" rx="3" fill="var(--brand-soft,#e2f1ef)" stroke="var(--brand)" stroke-opacity=".35"/>`;
     if(r.b!=null)g+=`<rect x="${L}" y="${y+9}" width="${Math.max(1,X(r.b)-L).toFixed(1)}" height="10" rx="2" fill="${r.b>r.a?'var(--bad)':'var(--brand)'}"/>`;
     if(r.c!=null)g+=`<line x1="${X(r.c).toFixed(1)}" x2="${X(r.c).toFixed(1)}" y1="${y+2}" y2="${y+26}" stroke="var(--coin)" stroke-width="2"/>`;
     g+=`<text x="${(Math.max(X(r.a),r.b!=null?X(r.b):0)+6).toFixed(1)}" y="${y+18}" style="font-size:11px">${vzNum(r.b!=null?r.b:r.a)}</text>`});
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" style="max-width:600px" role="img" aria-label="${esc(names[0])}の比較">${g}</svg>
-   <div class="legend" style="margin-top:6px"><span><i style="display:inline-block;width:18px;height:10px;background:var(--brand-soft,#e2f1ef);border:1px solid var(--brand)"></i>${esc(names[0])}</span>${names[1]?`<span><i style="display:inline-block;width:18px;height:6px;background:var(--brand)"></i>${esc(names[1])}（赤は予算オーバー）</span>`:''}${names[2]?`<span><i style="display:inline-block;width:0;height:14px;border-left:2px solid var(--coin)"></i>${esc(names[2])}</span>`:''}</div>`;
+   <div class="legend" style="margin-top:6px"><span><i style="display:inline-block;width:18px;height:10px;background:var(--brand-soft,#e2f1ef);border:1px solid var(--brand)"></i>${esc(names[0])}</span>${names[1]?`<span><i style="display:inline-block;width:18px;height:6px;background:var(--brand)"></i>${esc(names[1])}${names[1]==='使った額'?'（赤は予算オーバー）':''}</span>`:''}${names[2]?`<span><i style="display:inline-block;width:0;height:14px;border-left:2px solid var(--coin)"></i>${esc(names[2])}</span>`:''}</div>`;
 }
 const VZ={};
 document.addEventListener('pointermove',vzMove);document.addEventListener('pointerdown',vzMove);
