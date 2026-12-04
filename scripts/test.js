@@ -292,7 +292,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const w=await open('keikaku.html');const d=w.document;const t=d.getElementById('gresult').textContent;
    check('事業計画：入力例で5年間の数値計画・グラフ・債務償還年数が出る',/5年後/.test(t)&&/債務償還年数/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=2&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('tokubetsu.html');const d=w.document;const t=d.getElementById('gresult').textContent;
-   check('特別費カレンダー：入力例で毎月の積立額・12か月のカレンダーのグラフ・予算への引き継ぎが出る',/毎月[0-9.]+万円/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=2&&!!d.querySelector('[data-act="handoff"][data-from="tokubetsu"]')&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
+   check('特別費カレンダー：質問の答えだけで、毎月取り分ける額・12か月のカレンダー・予算への引き継ぎが出る',/毎月 [0-9,]+円/.test(t)&&/車検/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=1&&d.querySelector('[data-gf="tokubetsu_x_kotei"]').hidden&&!!d.querySelector('[data-act="handoff"][data-from="tokubetsu"]')&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('minaoshi.html');const d=w.document;const t=d.getElementById('gresult').textContent;
    check('固定費の見直し：入力例で毎月2.4万円浮き、ライフプランへの反映ボタンが出る',/毎月2\.4万円/.test(t)&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('rieki.html');const d=w.document;const t=d.getElementById('gresult').textContent;
