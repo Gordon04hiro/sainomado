@@ -1,49 +1,74 @@
 /* ---------- 特別費カレンダー（tokubetsu）と 固定費の見直し（minaoshi）：単位は万円 ---------- */
 const tbM=v=>(Math.round(v*10)/10).toLocaleString('ja-JP');
 const TBMO=Array.from({length:12},(_,i)=>[String(i+1),(i+1)+'月']);
-/* [id, 名前, 既定の月, 何年ごと, ヒント, 年4回に分けるか] */
-const TBITEMS=[['kisei','帰省・旅行','8',1,'夏休み・年末年始など、1回あたりの額'],['shaken','車検','10',2,'2年に1回。整備・重量税・自賠責を含めた額'],['jidosha','自動車税','5',1,'毎年5月。台数分の合計'],['kotei','固定資産税','4',1,'持ち家の方。年税額（4月・7月・12月・2月の4回に分けて計算）',1],
- ['kaden','家電・家具の買い替え','3',1,'1年あたりの見込み（10年で冷蔵庫・洗濯機・エアコンなど）'],['kankon','冠婚葬祭','6',1,'1年あたりの見込み'],['gyouji','誕生日・クリスマス・お年玉','12',1,'1年分の合計'],['kodomo','子どもの行事・入学準備','3',1,'1年あたりの見込み（制服・ランドセル・合宿など）'],
- ['hoken','保険料の年払い','1',1,'年払いの保険・自動車保険・火災保険など'],['nenkai','年会費・年払いのサブスク','7',1,'クレジットカード・Amazonプライム・ソフトなど'],['other','その他','11',1,'タイヤ交換・医療費・家の修繕など']];
+const tbYen=v=>(Math.round(v*10000/100)*100).toLocaleString('ja-JP');
+/* 質問の答えから、特別費の一覧（名前・1回の額・月・何年ごと）を作る。細かく調整の欄（x_〜）に入れた額があれば優先 */
+function tbItems(V){
+  const o=k=>{const x=V['x_'+k];return x===''||x==null||isNaN(parseFloat(x))?null:Math.max(0,parseFloat(x))},M=k=>Math.round(n(V['x_'+k+'M']))||0;
+  const cars=Math.round(n(V.cars)),kei=V.kei==='yes',kids=Math.round(n(V.kids)),trips=Math.round(n(V.trips)),L=[];
+  const add=(id,nm,amt,mos,every,off)=>{if(amt>0)L.push({id,nm,amt,mos,every:every||1,off:off||0})};
+  if(cars>0){add('jidosha','自動車税',o('jidosha')??(kei?1.08:3.6)*cars,[5]);
+    add('shaken','車検',o('shaken')??(kei?7:10)*cars,[M('shaken')||10],2,Math.round(n(V.shakenN)));
+    add('carcare','タイヤ・点検など車の手入れ',o('carcare')??2*cars,[M('carcare')||11])}
+  if(V.home==='own'){const t=o('kotei')??Math.max(0,n(V.koteiAmt));if(t>0)L.push({id:'kotei',nm:'固定資産税',amt:t/4,mos:[4,7,12,2],every:1,off:0})}
+  if(trips>0){const mos=trips===1?[8]:trips===2?[8,12]:[3,8,12],amt=o('trip')??Math.max(0,n(V.tripAmt));mos.forEach((m,i)=>add('trip'+i,'帰省・旅行',amt,[i===0&&M('trip')?M('trip'):m]))}
+  if(kids>0)add('kodomo','子どもの行事・入学準備',o('kodomo')??3*kids,[M('kodomo')||3]);
+  add('gyouji','誕生日・クリスマス・お年玉',o('gyouji')??(kids>0?1+1.5*kids:2),[12]);
+  const tk=o('tsukiai')??n(V.tsukiai);add('tsukiai','冠婚葬祭・お付き合い',tk/2,[6]);add('tsukiai2','冠婚葬祭・お付き合い',tk/2,[11]);
+  add('kaden','家電・家具の買い替え',o('kaden')??n(V.kaden),[M('kaden')||3]);
+  add('nenpay','年払いの保険・会費',o('nenpay')??n(V.nenpay),[M('nenpay')||1]);
+  add('other','その他',o('other')??0,[M('other')||9]);
+  return L;
+}
 function tokubetsuCalc(V){
-  const st=new Date().getMonth()+1,yr=new Date().getFullYear(),months=[];
+  const st=new Date().getMonth()+1,yr=new Date().getFullYear(),L=tbItems(V),months=[];
   for(let k=0;k<120;k++){const m=(st-1+k)%12+1,y=yr+Math.floor((st-1+k)/12);let sum=0;const items=[];
-    TBITEMS.forEach(([id,nm,dm,every,h,split])=>{const amt=Math.max(0,n(V[id]));if(!amt)return;const mo=Math.round(n(V[id+'M']))||+dm,ev=Math.max(1,Math.round(n(V[id+'E']))||every);
-      if(split){if([4,7,12,2].includes(m)){sum+=amt/4;items.push(nm)}return}
-      const off=id==='shaken'?Math.round(n(V.shakenN)):0,d=y-yr-off;if(m===mo&&d>=0&&d%ev===0){sum+=amt;items.push(nm)}});
+    L.forEach(it=>{const d=y-yr-it.off;if(it.mos.includes(m)&&d>=0&&d%it.every===0){sum+=it.amt;items.push(it.nm+' '+tbYen(it.amt)+'円')}});
     months.push({k,m,y,sum,items})}
   const total10=months.reduce((s,x)=>s+x.sum,0),avgM=total10/120,y1=months.slice(0,12),year1=y1.reduce((s,x)=>s+x.sum,0);
-  let bal=Math.max(0,n(V.now)),minB=bal,minAt=months[0];const balLine=[];
-  months.forEach(x=>{bal+=avgM-x.sum;balLine.push(bal);if(bal<minB){minB=bal;minAt=x}});
-  const byItem=TBITEMS.map(([id,nm,dm,every])=>{const amt=Math.max(0,n(V[id]));const ev=Math.max(1,Math.round(n(V[id+'E']))||every);return{nm,year:amt/ev}}).filter(x=>x.year>0).sort((a,b)=>b.year-a.year);
-  return{months,y1,year1,total10,avgM,balLine,minB,minAt,byItem,need:Math.max(0,-minB+Math.max(0,n(V.now)))};
+  let bal=Math.max(0,n(V.now)),minB=bal,minAt=months[0];months.forEach(x=>{bal+=avgM-x.sum;if(bal<minB){minB=bal;minAt=x}});
+  const byItem={};L.forEach(it=>{byItem[it.nm]=(byItem[it.nm]||0)+it.amt*it.mos.length/it.every});
+  const kt=L.find(it=>it.id==='kotei'),koteiM=kt?kt.amt*4/12:0;
+  return{months,y1,year1,total10,avgM,koteiM,minB,minAt,byItem:Object.entries(byItem).map(([nm,year])=>({nm,year})).sort((a,b)=>b.year-a.year),items:L};
 }
-const TOKUBETSUDEF={id:'tokubetsu',title:'特別費カレンダー',example:'帰省10万円・車検12万円（2年ごと）・自動車税4万円・固定資産税12万円など',
-  lead:'帰省・車検・固定資産税・家電の買い替えなど、毎月ではないけれど必ず来る「特別費」を月ごとに並べて、1年でいくらかかるか、毎月いくら積み立てておけば赤字にならないかを計算します。',
-  guide:`<p style="margin:0 0 6px">去年の<b>通帳・クレジットカードの明細</b>を1年分見返して、毎月の生活費とは別に出ていった大きめの支払いを拾うのがいちばん確実です。家計簿アプリなら「特別な支出」の費目を見てください。</p>
-   <ul style="margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.8"><li>金額は1回あたり（車検は2年に1回の額）。年に何回もあるものは1年分の合計を入れます。</li><li>固定資産税は年税額を入れると、4回（4・7・12・2月）に分けて計算します。</li><li>計算した「毎月の積立額」を、<a href="#yosan">毎月の予算</a>の「先に取り分けるお金」に入れると、特別費で家計が赤字になりにくくなります。</li></ul>`,
-  base:()=>({now:10,kisei:10,kiseiM:'8',shaken:12,shakenM:'10',shakenN:1,jidosha:4,jidoshaM:'5',kotei:12,kaden:8,kadenM:'3',kankon:5,kankonM:'6',gyouji:5,gyoujiM:'12',kodomo:5,kodomoM:'3',hoken:6,hokenM:'1',nenkai:2,nenkaiM:'7',other:3,otherM:'11'}),
+const TOKUBETSUDEF={id:'tokubetsu',title:'特別費カレンダー',example:'車1台・持ち家・帰省は年2回・子ども1人',
+  lead:'いくつかの質問に答えるだけで、帰省・車検・固定資産税など「毎月ではないけれど必ず来る出費」を月ごとに並べ、毎月いくら取り分けておけば慌てないかを計算します。金額は答えから目安を自動で入れます。',
+  base:()=>({cars:'1',kei:'no',home:'own',koteiAmt:12,trips:'2',tripAmt:8,kids:'1',tsukiai:'6',kaden:'5',nenpay:'3',now:0,detail:'no',shakenN:'1'}),
   groups:[
-   {g:'今ある特別費用の貯金',f:[{id:'now',l:'特別費のために取ってあるお金',u:'万円',st:0.1,keep:true,h:'なければ0'}]},
-   {g:'1年の特別費',s:'なければ0',f:TBITEMS.flatMap(([id,nm,dm,every,h,split])=>[{id,l:nm+(every>1?`（${every}年に1回）`:''),u:'万円',st:0.1,keep:true,h},...(split||id==='jidosha'?[]:[{id:id+'M',l:nm+'の月',type:'sel',o:TBMO}]),...(id==='shaken'?[{id:'shakenN',l:'次の車検',type:'sel',o:[['0','今年'],['1','来年']]}]:[])])}
+   {g:'かんたん質問',s:'選ぶだけで、金額の目安が自動で入ります',f:[
+    {id:'cars',l:'車は何台ありますか',type:'sel',o:[['0','持っていない'],['1','1台'],['2','2台'],['3','3台']]},
+    {id:'kei',l:'車の種類',type:'sel',o:[['no','普通車'],['yes','軽自動車']],show:V=>n(V.cars)>0},
+    {id:'shakenN',l:'次の車検は',type:'sel',o:[['0','今年（これから12か月のうち）'],['1','来年']],show:V=>n(V.cars)>0},
+    {id:'home',l:'住まいは',type:'sel',o:[['rent','賃貸'],['own','持ち家']]},
+    {id:'koteiAmt',l:'固定資産税（1年分）',u:'万円',st:0.1,keep:true,h:'毎年5月ごろに届く納税通知書の金額。わからなければ戸建てで10〜15万円が目安',show:V=>V.home==='own'},
+    {id:'trips',l:'帰省や旅行は年に何回',type:'sel',o:[['0','ほとんど行かない'],['1','年1回（夏など）'],['2','年2回（夏と年末年始）'],['3','年3回以上']]},
+    {id:'tripAmt',l:'1回あたりの予算',u:'万円',st:1,keep:true,h:'交通費・宿・おみやげを含めて',show:V=>n(V.trips)>0},
+    {id:'kids',l:'子どもの人数',type:'sel',o:[['0','いない'],['1','1人'],['2','2人'],['3','3人'],['4','4人以上']]},
+    {id:'tsukiai',l:'冠婚葬祭・お付き合いは',type:'sel',o:[['3','少なめ（年3万円くらい）'],['6','ふつう（年6万円くらい）'],['12','多め（年12万円くらい）']]},
+    {id:'kaden',l:'家電・家具の買い替えに備える',type:'sel',o:[['0','備えない'],['5','年5万円（10年で冷蔵庫・洗濯機・エアコン）'],['10','年10万円（多め）']]},
+    {id:'nenpay',l:'年払いの保険・会費は',type:'sel',o:[['0','ない・わからない'],['3','年3万円くらい'],['6','年6万円くらい'],['12','年12万円くらい']]},
+    {id:'detail',l:'金額や月を細かく変えたい',type:'sel',o:[['no','このままでいい'],['yes','細かく調整する']]}]},
+   {g:'細かく調整する（任意）',s:'空欄なら、上の答えから自動で計算します',f:[
+    {id:'now',l:'特別費のために、もう取ってあるお金',u:'万円',st:0.1,keep:true,show:V=>V.detail==='yes'},
+    ...[['jidosha','自動車税（合計）'],['shaken','車検（1回・合計）'],['carcare','車の手入れ（年）'],['kotei','固定資産税（年）'],['trip','帰省・旅行（1回）'],['kodomo','子どもの行事（年）'],['gyouji','誕生日・クリスマス・お年玉（年）'],['tsukiai','冠婚葬祭（年）'],['kaden','家電・家具（年）'],['nenpay','年払いの保険・会費（年）'],['other','その他（年）']].map(([id,l])=>({id:'x_'+id,l,u:'万円',st:0.1,keep:true,show:V=>V.detail==='yes'})),
+    ...[['shaken','車検の月'],['trip','1回目の帰省・旅行の月'],['kodomo','子どもの行事の月'],['kaden','家電の買い替えの月'],['nenpay','年払いの月'],['other','その他の月']].map(([id,l])=>({id:'x_'+id+'M',l,type:'sel',o:[['0','おまかせ'],...TBMO],show:V=>V.detail==='yes'}))]}
   ],
   calc:V=>tokubetsuCalc(V),
   result(V,R){
-    const y1=R.y1,peak=y1.reduce((a,x)=>x.sum>a.sum?x:a,y1[0]);
-    const tips=[];
-    tips.push(`これから1年の特別費は<b>${tbM(R.year1)}万円</b>、10年の平均で<b>年${tbM(R.avgM*12)}万円</b>です。<b>毎月${tbM(R.avgM)}万円</b>（約${Math.round(R.avgM*10000).toLocaleString('ja-JP')}円）ずつ積み立てておくと、10年分がまかなえます。`);
-    tips.push(`いちばん出費が多いのは<b>${peak.m}月（${tbM(peak.sum)}万円）</b>で、${peak.items.join('・')}が重なります。`);
-    tips.push(R.minB<0?`毎月${tbM(R.avgM)}万円の積立だけだと、${R.minAt.y}年${R.minAt.m}月に<b class="neg">${tbM(-R.minB)}万円足りなくなります</b>。最初に${tbM(-R.minB)}万円ほど取り分けておくと安心です。`:'毎月の積立と今の貯金で、10年間とも特別費をまかなえます。');
-    if(R.byItem.length)tips.push(`1年あたりで大きいのは、${R.byItem.slice(0,3).map(x=>`${x.nm}（${tbM(x.year)}万円）`).join('、')}です。`);
-    return `<h2>計算結果</h2><p class="unit">入力するたびに自動で更新されます（単位：万円）。</p>
-    <div class="panels"><section class="panel"><div class="ph"><span class="nm">毎月の積立の目安</span></div><div class="kv">${kvRow('毎月',tbM(R.avgM)+'<small>万円</small>')}${kvRow('これから1年の特別費',tbM(R.year1)+'<small>万円</small>')}${kvRow('10年の合計',tbM(R.total10)+'<small>万円</small>')}${kvRow('最初に取り分けたい額',R.minB<0?tbM(-R.minB)+'<small>万円</small>':'なし')}</div></section></div>
-    <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 4px">これから12か月の特別費カレンダー</h3><p class="unit" style="margin:0 0 8px">棒がその月の特別費、点線が毎月の積立額です。棒が点線を超える月に、積み立てたお金を使います。</p>
-     ${vzBars({labels:y1.map(x=>x.m+'月'),bars:[{name:'その月の特別費',color:'var(--coin)',vals:y1.map(x=>x.sum)}],ref:{v:R.avgM,label:'毎月の積立'},aria:'特別費のカレンダー',rd:i=>{const x=y1[i];return `<span><b>${x.y}年${x.m}月</b></span><span>特別費 <b>${tbM(x.sum)}</b>万円</span><span>${x.items.join('・')||'なし'}</span>`}})}</section>
-    <section class="chartcard"><h3 style="font-size:16px;margin:0 0 4px">毎月積み立てた場合の、特別費用の貯金の残高（10年）</h3>
-     ${vzLine({xs:R.months.map(x=>x.k),series:[{name:'特別費用の貯金の残高',color:'var(--brand)',vals:R.balLine,fill:1}],xFmt:v=>{const x=R.months[Math.round(v)];return x?x.y+'':''},aria:'特別費の貯金の残高',rd:i=>{const x=R.months[i];return `<span><b>${x.y}年${x.m}月</b></span><span>残高 <b class="${R.balLine[i]<0?'neg':''}">${tbM(R.balLine[i])}</b>万円</span>`}})}</section>
-    <section class="advice"><h3>入力した特別費から</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></section>`;
+    const y1=R.y1,peak=y1.reduce((a,x)=>x.sum>a.sum?x:a,y1[0]),yen=v=>tbYen(v)+'<small>円</small>';
+    const list=y1.filter(x=>x.sum>0).map(x=>`<tr><th>${x.y}年${x.m}月</th><td style="text-align:left">${x.items.join('、')}</td><td><b>${tbYen(x.sum)}円</b></td></tr>`).join('');
+    return `<h2>計算結果</h2>
+    <section class="panel" style="text-align:center;padding:18px 14px"><div class="unit">給料が入ったら、特別費用の口座へ</div><div style="font-size:32px;font-weight:800;color:var(--brand);margin:4px 0">毎月 ${tbYen(R.avgM)}円</div><div class="unit">これから1年の特別費は約${tbYen(R.year1)}円。10年の平均を12か月でならした額です。</div></section>
+    <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 4px">これから12か月の特別費カレンダー</h3><p class="unit" style="margin:0 0 8px">オレンジの棒が大きい月に、取り分けておいたお金を使います。点線が毎月取り分ける額です。</p>
+     ${vzBars({labels:y1.map(x=>x.m+'月'),bars:[{name:'その月の特別費（万円）',color:'var(--coin)',vals:y1.map(x=>x.sum)}],ref:{v:R.avgM,label:'毎月取り分ける額'},aria:'特別費のカレンダー',rd:i=>{const x=y1[i];return `<span><b>${x.y}年${x.m}月</b></span><span><b>${tbYen(x.sum)}</b>円</span><span>${x.items.join('・')||'なし'}</span>`}})}</section>
+    <section class="advice"><h3>ポイント</h3><ul>
+     <li>いちばん大きいのは<b>${peak.m}月（約${tbYen(peak.sum)}円）</b>です。この月にあわてないよう、毎月${tbYen(R.avgM)}円を生活費とは別の口座に移しておきましょう。</li>
+     ${R.minB<0?`<li>取り分けを今月から始めると、${R.minAt.y}年${R.minAt.m}月に約${tbYen(-R.minB)}円足りなくなります。ボーナスなどから<b>最初に${tbYen(-R.minB)}円</b>入れておくと安心です。</li>`:''}
+     <li>金額は質問の答えから入れた目安です。実際の金額がわかるものは「細かく調整する」で直せます。</li></ul></section>
+    <h3 style="margin-top:22px">これから1年の特別費の一覧</h3>
+    <div class="cfwrap"><table class="cf fit"><thead><tr><th>月</th><th style="text-align:left">内容</th><th>金額</th></tr></thead><tbody>${list||'<tr><td colspan="3">ありません</td></tr>'}</tbody></table></div>`;
   },
-  dock:(V,R)=>['毎月の積立の目安',tbM(R.avgM)+' 万円',R.minB<0],
+  dock:(V,R)=>['毎月取り分ける額',tbYen(R.avgM)+' 円',R.minB<0],
   related:['yosan','minaoshi','lifeplan']
 };
 /* ---------- 固定費の見直し ---------- */

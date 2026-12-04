@@ -28,7 +28,7 @@ function stateBar(ns,id,V,exText,empty){
 const GTKEEP=['term','years','misc','outMisc','vacancy','cDays','cOut','cOff','renew','funeral'];
 const gtKeep=f=>f.type==='sel'||/%/.test(f.u||'')||GTKEEP.includes(f.id)||f.keep;
 function gtBlank(def){const V=Object.assign(def.base(),{example:false,noLp:true});def.groups.flatMap(g=>g.f).forEach(f=>{if(!gtKeep(f))V[f.id]=''});if(def.blank)def.blank(V);return V}
-const gtEmpty=(def,V)=>{const all=def.groups.flatMap(g=>g.f).filter(f=>!f.show||f.show(V)),req=all.filter(f=>!gtKeep(f)),fs=req.length?req:all.filter(f=>f.type!=='sel'&&!/%/.test(f.u||''));return fs.every(f=>V[f.id]===''||V[f.id]==null||(!req.length&&!n(V[f.id])))};
+const gtEmpty=(def,V)=>{const all=def.groups.flatMap(g=>g.f).filter(f=>!f.show||f.show(V)),req=all.filter(f=>!gtKeep(f)),fs=req.length?req:all.filter(f=>f.type!=='sel'&&!/%/.test(f.u||''));return req.length||fs.length?fs.every(f=>V[f.id]===''||V[f.id]==null||(!req.length&&!n(V[f.id]))):false};
 function gtSave(def){if(window.__shared)return;try{localStorage.setItem('sainomado-'+def.id+'-v1',JSON.stringify(GT[def.id]))}catch(e){}}
 function gtField(def,f,V){
   const v=V[f.id], hint=f.h?`<span class="hint">${esc(f.h)}</span>`:'',sr=V.src&&V.src[f.id],fc=sr?' from':'';

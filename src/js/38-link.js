@@ -19,6 +19,7 @@ const FROMLP={
     const a=kidAges(S);V.dep=a.filter(x=>(x>=16&&x<=18)||x>=23).length;V.tok=a.filter(x=>x>=19&&x<=22).length},
   yosan(V,S){const sp=S.spouse==='yes';V.tedori=Math.round((n(S.inc)+(sp?n(S.sinc):0))/12*10)/10;V.adults=sp?2:1;V.kids=(S.kids||[]).length;
     V.house=S.house==='own'?n(S.loanPay):n(S.rent);if(S.ins!=null&&S.ins!=='')V.ins=n(S.ins)},
+  tokubetsu(V,S){V.cars=carOn(S)?'1':'0';V.home=S.house==='rent'?'rent':'own';const k=(S.kids||[]).length;V.kids=String(Math.min(4,k))},
   kabe(V,S){if(S.spouse!=='yes')return;V.role='spouse';V.partner=toGross(S.inc);const s=n(S.sinc);V.inc=s<=110?s:toGross(s)},
   prepay(V,S){if(S.house==='own'&&n(S.loanPay)>0&&n(S.loanEnd)>n(S.age)){const y=Math.round(n(S.loanEnd)-n(S.age));V.years=y;V.rate=n(S.orate);V.bal=Math.round(pvLoan(n(S.loanPay),S.orate,y)/10)*10}}
 };
@@ -32,8 +33,8 @@ const TOLP={
     name:'この条件で家を買う',apply(T,V){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=n(V.price);T.down=n(V.down);T.rate=n(V.rate);T.term=n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
   rent2buy:{t:'この家を買ったあとの家計を確かめる',d:(V,R)=>`今の家賃と同じ負担で買える家（約${fmt(R.price)}万円）を買うパターンを、ライフプラン診断に追加して確かめられます。`,
     name:'家賃と同じ負担で買う',apply(T,V,R){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=Math.round(R.price);T.down=n(V.down);T.rate=n(V.rate);T.term=R.term||n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
-  tokubetsu:{t:'特別費を入れて、95歳までの家計を確かめる',d:(V,R)=>`10年平均の特別費（月${fmt(Math.round(R.avgM*10)/10)}万円）を生活費に足したパターンを、ライフプラン診断に追加します。今の生活費に特別費が入っていない場合に使ってください。`,
-    name:'特別費を入れる',apply(T,V,R){T.live=Math.round((n(T.live)+R.avgM)*10)/10}},
+  tokubetsu:{t:'特別費を入れて、95歳までの家計を確かめる',d:(V,R)=>`特別費（月${fmt(Math.round((R.avgM-R.koteiM)*10)/10)}万円。固定資産税は診断の「固定資産税・修繕など」に入っているので除きます）を生活費に足したパターンを、ライフプラン診断に追加します。今の生活費に特別費が入っていない場合に使ってください。`,
+    name:'特別費を入れる',apply(T,V,R){T.live=Math.round((n(T.live)+R.avgM-(T.house==='rent'?0:R.koteiM))*10)/10}},
   minaoshi:{t:'見直したあとの家計を確かめる',d:(V,R)=>`固定費が毎月${fmt(Math.round(R.save*10)/10)}万円減るパターンを、ライフプラン診断に追加します（保険は保険料、住居費は家賃・ローン返済、ほかは生活費から引きます）。`,
     name:'固定費を見直す',apply(T,V,R){const d=id=>{const x=R.items.find(i=>i.id===id);return x?x.a-x.b:0},r=v=>Math.round(v*100)/100;
       T.live=r(Math.max(0,n(T.live)-['phone','net','denki','car','sub','other'].reduce((s,k)=>s+d(k),0)));if(T.ins!=null&&T.ins!=='')T.ins=r(Math.max(0,n(T.ins)-d('hoken')));
@@ -67,6 +68,7 @@ function nextHTML(S){
   if(S.house==='rent')L.push(['vs','今の家賃で買える家と、賃貸・購入の比較',`家賃${n(S.rent)}万円と同じ負担でいくらの家が買えるかと、生涯の住居費を賃貸・購入で比べます。`]);
   if(S.spouse==='yes'||(S.kids||[]).length)L.splice(Math.min(L.length,2),0,['hoshou','もしものときに必要な保障額',`${(S.kids||[]).length?'子ども'+(S.kids||[]).length+'人の教育費や':''}今の住まいから、家計を支える人が亡くなった場合に、遺族年金と貯蓄でどこまでまかなえるかを計算します。`]);
   if(S.spouse==='yes'&&n(S.sinc)>0&&n(S.sinc)<=180)L.push(['kabe','配偶者の働き方と年収の壁',`配偶者の手取り${fmt(n(S.sinc))}万円の働き方で、税金・社会保険料・家族に残るお金がどう変わるかと、「働き損」の範囲を計算します。`]);
+  if(n(S.inc)>0)L.push(['tokubetsu','特別費の積立',`車${carOn(S)?'あり':'なし'}・${S.house==='rent'?'賃貸':'持ち家'}・子ども${(S.kids||[]).length}人の答えを入れた状態で、帰省・車検・固定資産税など年に数回の出費と、毎月取り分ける額を出します。`]);
   if(n(S.inc)>0)L.push(['yosan','毎月の予算に落とし込む','この計画の手取りと家族の人数から、食費・光熱費など費目ごとの毎月の予算の目安を出し、月末の答え合わせもできます。']);
   if(n(S.inc)>0)L.push(['iryou','病気・けがで働けなくなったら',`入院や休職のときの医療費と収入の減り方を、高額療養費・傷病手当金を入れて計算し、貯蓄で足りるかを確かめます。`]);
   if(n(S.inc)>0)L.push(['furusato','ふるさと納税の上限','年収と家族から、自己負担2,000円ですむ上限の目安を出します。']);
