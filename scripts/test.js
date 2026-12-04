@@ -190,7 +190,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_loan_income','500');await wait(350);
    check('入れ始めると結果が出る（数字が壊れない）',!d.querySelector('#gresult .rempty')&&!/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent)&&!!d.querySelector('.instate.own'));
    w.close();}
-  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
+  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
     click(w,'[data-act="gtclear"]');await wait(80);const i=[...d.querySelectorAll('.formgrid input[type=number]')].find(x=>x.value==='');if(i){set(w,i.id,'300');await wait(300)}
     if(w.__errs.length||/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent))bad.push(id);w.close()}
    check('すべてのツールで「すべてクリア」→1つ入れても計算が壊れない',!bad.length,bad.join(','));}
@@ -275,6 +275,10 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('年収600万円なら所得税は約14.5万円の目安（2026年の基礎控除104万円で計算）',/所得税は年約14\.5万円/.test(d.getElementById('gresult').textContent));w.close();}
 
   {const w=await open('chukai.html');const d=w.document;check('仲介手数料：3,000万円なら上限1,056,000円（3%＋6万円＋消費税）',/^1,056,000/.test(T(d,'.panel .kv b')[0]||''),T(d,'.panel .kv b')[0]);set(w,'g_chukai_price','600');await wait(400);check('600万円なら原則264,000円・特例33万円も表示',/^264,000/.test(T(d,'.panel .kv b')[0]||'')&&/330,000/.test(d.getElementById('gresult').textContent),T(d,'.panel .kv b')[0]);w.close();}
+  {const w=await open('yosan.html');const d=w.document;const t=d.getElementById('gresult').textContent;
+   check('毎月の予算：入力例（手取り35万・住居9万など）でやりくり18万円、費目ごとの予算と全国平均が出る',/180,000/.test(t)&&/食費/.test(t)&&/全国平均/.test(t)&&!/NaN|undefined/.test(t));
+   set(w,'g_yosan_a_food','9.2');await wait(400);check('毎月の予算：食費の実績9.2万円で答え合わせ（予算をこえた費目）が出る',/今月の答え合わせ/.test(d.getElementById('gresult').textContent)&&/予算をこえたのは[^。]*食費/.test(d.getElementById('gresult').textContent));
+   set(w,'g_yosan_save','40');await wait(400);check('毎月の予算：先に取り分けるお金が手取りをこえたら注意を出す',/手取りをこえています/.test(d.getElementById('gresult').textContent));w.close()}
   {const w=await open('zoyo.html');const d=w.document;const b=T(d,'.panel .kv b');check('贈与税：親から1,000万円（省エネ等住宅）なら、特例なし177万円・非課税の特例で0円',/^177/.test(b[0]||'')&&/^0/.test(b[2]||''),b.join('/'));set(w,'g_zoyo_amount','1500');await wait(400);const b2=T(d,'.panel .kv b');check('1,500万円なら非課税の特例で48.5万円・相続時精算課税で0円',/^48.5/.test(b2[2]||'')&&/^0/.test(b2[4]||''),b2.join('/'));w.close();}
   {const w=await open('furusato.html');const d=w.document;
    check('ふるさと納税：年収600万円・独身なら上限の目安は約77,000円（総務省の表と同じ）',/約77,000/.test(T(d,'.panel .kv b')[0]||''),T(d,'.panel .kv b')[0]);
