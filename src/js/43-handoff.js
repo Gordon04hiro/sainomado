@@ -88,7 +88,7 @@ function mtItemsBase(noLp){
   const sb=mtLoad(SBKEY);if(sb&&!sb.example){const A=SBD[sb.pref];if(A){const R=sbCalc(A,sb);if(R){const nm=(sb.city&&A.C[sb.city]?A.C[sb.city].name:A.name+'全体')+(sb.town?' '+sb.town:'');
     out.push({k:'souba',g:'売る',t:'売却相場の目安（'+nm+'・'+SBK[sb.k].t+'）',v:'中央値 約'+fmt(Math.round(R.price[1]/10)*10)+'万円（約'+fmt(Math.round(R.price[0]/10)*10)+'〜'+fmt(Math.round(R.price[2]/10)*10)+'万円）',s:fmt(n(sb.area))+'㎡'+(sb.k!=='l'?'・築'+fmt(n(sb.age))+'年':''),h:'souba'})}}else out.push({k:'souba',g:'売る',t:'売却相場の目安',v:'読み込み中…',h:'souba',load:sb.pref})}
   // 汎用ツール（下の固定バーに出している値）
-  const G=[['hoshou','家計'],['iryou','家計'],['kasu','売る'],['loan','買う'],['rent2buy','買う'],['vs','買う'],['koujo','買う'],['zoyo','買う'],['prepay','買う'],['chukai','売る'],['akiya','相続'],['souzokuzei','相続'],['souzokubun','相続'],['furusato','家計']];
+  const G=[['hoshou','家計'],['iryou','家計'],['kasu','売る'],['loan','買う'],['rent2buy','買う'],['vs','買う'],['koujo','買う'],['zoyo','買う'],['prepay','買う'],['chukai','売る'],['akiya','相続'],['souzokuzei','相続'],['souzokubun','相続'],['furusato','家計'],['yosan','家計'],['kabe','家計'],['toushi','事業・投資']];
   G.forEach(([k,g])=>{const def=GDEF[k];if(!def||!def.dock)return;const v=mtLoad('sainomado-'+k+'-v1');if(!v||v.example)return;
     try{const V=Object.assign(def.base(),v);if(def.fix)def.fix(V);const R=def.calc(V);const d=def.dock(V,R);out.push({k,g,t:TITLES[k]||def.title,v:d[0]+'：'+String(d[1]).replace(/<[^>]+>/g,''),h:k})}catch(e){}});
   // チェックシート（進み具合）
@@ -102,7 +102,7 @@ function mtItemsBase(noLp){
 function mtOff(){return (mtLoad(MTKEY)||{}).off||{}}
 function mtSaveSt(o){const cur=mtLoad(MTKEY)||{};try{localStorage.setItem(MTKEY,JSON.stringify(Object.assign(cur,o)))}catch(e){}}
 function vMatome(v){
-  const it=mtItems(),memo=(mtLoad(MTKEY)||{}).memo||'',G=['家計','買う','売る','相続'],off=mtOff();
+  const it=mtItems(),memo=(mtLoad(MTKEY)||{}).memo||'',G=['家計','買う','売る','相続','事業・投資'],off=mtOff();
   const dt=new Date(),ds=`${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日`;
   v.innerHTML=`<div class="wrap matome"><div class="crumb noprint"><a href="#home">サイのまど</a> › わが家のまとめ</div>
    <div class="thead"><h1>わが家のまとめ</h1><p>サイのまどのツールで計算した結果を、1枚にまとめました。家族で話し合うときや、不動産会社・銀行・FPなどに相談するときに、印刷やPDFにして使えます。</p>
@@ -133,6 +133,9 @@ const mtFv=(f,V)=>{const v=V[f.id];if(f.u==='年'&&+v>1900)return String(v)+' �
 function mtInputs(groups,V){return groups.flatMap(g=>g.f).filter(f=>f.id&&f.l&&(!f.show||f.show(V))&&f.type!=='note').map(f=>[f.l,mtFv(f,V)])}
 const mman=v=>(v<0?'▲':'')+fmt(Math.abs(Math.round(v)))+' 万円';
 const MTOUT={
+ yosan:(V,R)=>[['やりくりに使える金額（月）',(R.free>0?ysYen(R.free):'0')+' 円'],['1週間あたり',ysYen(Math.max(0,R.free)/4.3)+' 円'],...R.rows.map(r=>[r.label+'の予算',ysYen(r.budget)+' 円'+(r.actual!=null?'（使った額 '+ysYen(r.actual)+' 円）':'')])],
+ kabe:(V,R)=>[['あなたの手取り（年）',kbYen(R.net)+' 円'],...(V.role==='spouse'?[['家族に残るお金（年）',kbYen(R.house)+' 円']]:[]),['社会保険',{emp:'勤務先の社会保険',fuyou:'扶養のまま',kokuho:'国民年金・国民健康保険'}[R.ins]],...R.zones.map(z=>['働き損の範囲',z.from+'〜'+z.end+'万円'+(z.back?'（'+z.back+'万円以上で回復）':'')])],
+ toushi:(V,R)=>[['表面利回り／実質利回り',tsPct(R.surface)+'％／'+tsPct(R.netYield)+'％'],['1年目の手残り（税引前）',tsM(R.rows[0].cfb)+' 万円'],['DSCR',R.dscr==null?'—':R.dscr.toFixed(2)+' 倍'],['損益分岐の入居率',tsPct(R.beOcc)+'％'],[R.N+'年間の通算',(R.total>=0?'＋':'')+tsM(R.total)+' 万円'],['IRR（税引後）',R.irr==null?'—':tsPct(R.irr*100)+'％']],
   kasu:(V,R)=>[['今売ったときの手取り',mman(R.now.c.net)],[R.N+'年貸してから売ったときの合計',mman(R.last.cum+R.last.sale)],['　うち貸している間の手残り',mman(R.last.cum)],['　うち'+R.N+'年後に売ったときの手取り',mman(R.last.sale)],['今売るのと比べて',(R.diff>=0?'+':'▲')+fmt(Math.abs(R.diff))+' 万円'],['1年目の手残り（月）',(Math.round(R.first.cash/12*10)/10).toLocaleString('ja-JP')+' 万円']],
   iryou:(V,R)=>R.S.map(r=>[r.sc.t+'（入院'+r.sc.days+'日・働けない'+r.sc.off+'か月）',irMan(r.total)+' 万円'+(r.short>0?'（貯蓄では'+irMan(r.short)+'万円不足）':'（貯蓄で足りる）')]),
   hoshou:(V,R)=>[[R.A.p.label+'が亡くなった場合の必要保障額',mman(R.A.need)],['　今の死亡保険金',mman(R.A.p.d.cover)],['　遺族年金（今年の年額）',(Math.round(R.A.rows[0].izoku*10)/10).toLocaleString('ja-JP')+' 万円'],[R.B.p.label+'が亡くなった場合の必要保障額',mman(R.B.need)],['　今の死亡保険金',mman(R.B.p.d.cover)],['　遺族年金（今年の年額）',(Math.round(R.B.rows[0].izoku*10)/10).toLocaleString('ja-JP')+' 万円']],
@@ -178,7 +181,7 @@ function mtSoubaSec(){const sb=mtLoad(SBKEY);if(!sb||sb.example)return '';const 
 function mtReportHTML(){
   const dt=new Date(),memo=(document.getElementById('mt_memo')||{}).value||'';
   const off=mtOff(),on=k=>!off[k];
-  const SEC=[['souba',mtSoubaSec],['sell',mtSellSec],...['hoshou','iryou','kasu','loan','rent2buy','vs','koujo','zoyo','prepay','chukai','akiya','souzokuzei','souzokubun','furusato'].map(k=>[k,()=>mtToolSec(k)]),['chuko',()=>mtCheckSec('chuko')],['souzoku',()=>mtCheckSec('souzoku')],['souzoku2',()=>mtCheckSec('souzoku2')]];
+  const SEC=[['souba',mtSoubaSec],['sell',mtSellSec],...['hoshou','iryou','kasu','loan','rent2buy','vs','koujo','zoyo','prepay','chukai','akiya','souzokuzei','souzokubun','furusato','yosan','kabe','toushi'].map(k=>[k,()=>mtToolSec(k)]),['chuko',()=>mtCheckSec('chuko')],['souzoku',()=>mtCheckSec('souzoku')],['souzoku2',()=>mtCheckSec('souzoku2')]];
   const sl=mtSlots(),nm=(h,name)=>h.replace('</h2>','：'+esc(name)+'</h2>');
   const secs=[on('lp')?mtLifeSec():'',...SEC.flatMap(([k,f])=>{const own=sl.filter(o=>o.t===k),m=own.find(o=>o.same),a=[];
     if(!m&&on(k)){const h=f();if(h)a.push(h)}

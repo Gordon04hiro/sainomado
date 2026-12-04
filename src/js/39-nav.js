@@ -1,6 +1,6 @@
 /* ---------- ヘッダーの「目的から探す」メニューと、目的ごとに整理したフッター ----------
    PURPOSE（目的ごとのツール）と HUBS（ガイド）から作る。ツールやガイドを足すと、メニューにも自動で並ぶ */
-const NAVSHORT={'p-buy':'家を買う','p-sell':'売る・住み替え','p-inherit':'相続・実家','p-life':'家計・老後'};
+const NAVSHORT={'p-buy':'家を買う','p-sell':'売る・住み替え','p-inherit':'相続・実家','p-life':'家計・老後','p-biz':'事業・投資'};
 function navCols(){return PURPOSE.map(p=>{const h=HUBS.find(x=>x.slug===p.hub);
   return `<div class="mcol"><p class="mh">${esc(NAVSHORT[p.id]||p.t)}</p><ul>${p.tools.map(t=>TITLES[t]?`<li><a href="#${t}">${esc(TITLES[t])}</a></li>`:'').join('')}</ul>${h?`<a class="mguide" href="#g-${h.slug}" title="${esc(h.title)}">ガイドを読む →</a>`:''}</div>`}).join('')}
 function navInit(){

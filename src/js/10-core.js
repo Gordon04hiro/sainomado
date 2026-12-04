@@ -85,7 +85,8 @@ const PURPOSE=[
  {id:'p-buy',t:'家を買いたい',d:'予算・住宅ローン・賃貸との比較',hub:'buy',tools:['loan','rent2buy','vs','chizu','koujo','zoyo','chukai','chuko','prepay']},
  {id:'p-sell',t:'売りたい・住み替えたい',d:'手元に残るお金と、住み替えの資金計画',hub:'sell',tools:['souba','sell','kasu','chukai','akiya','loan']},
  {id:'p-inherit',t:'相続・実家のこと',d:'準備・手続きの期限・相続税・空き家',hub:'souzoku',tools:['souzoku','souzoku2','souzokuzei','souzokubun','akiya','chizu','zoyo']},
- {id:'p-life',t:'家計・老後のお金',d:'教育費や老後まで、95歳までの収支',hub:'money',tools:['lifeplan','yosan','kabe','toushi','hoshou','iryou','furusato','prepay','koujo']}
+ {id:'p-life',t:'家計・老後のお金',d:'教育費や老後まで、95歳までの収支',hub:'money',tools:['lifeplan','yosan','kabe','hoshou','iryou','furusato','prepay','koujo']},
+ {id:'p-biz',t:'事業・投資',d:'不動産投資と、経営者のお金',hub:'',tools:['toushi','kasu','souba']}
 ];
 function purposeHTML(){
   const card=id=>{const t=TOOLS.find(x=>x.href==='#'+id);return t?toolCard(t):''};

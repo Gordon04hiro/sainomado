@@ -42,8 +42,9 @@ function kabeCalc(V){
     else{if(cur){cur.back=y;if(cur.gap>=0.3)zones.push(cur);cur=null}}
     if(h>best){best=h;bestX=y}}
   if(cur&&cur.gap>=0.3){cur.back=null;zones.push(cur)}
+  const curve=[];for(let y=50;y<=250;y++)curve.push(kbHouse(V,y));
   const pts=[...new Set([100,110,120,129,130,136,150,160,169,178,200,220,Math.round(x*10)/10])].sort((a,b)=>a-b).map(y=>kbHouse(V,y));
-  return{...R,zones,pts};
+  return{...R,zones,pts,curve};
 }
 const KABEDEF={id:'kabe',title:'年収の壁シミュレーター',example:'パート年収140万円・配偶者の年収500万円・従業員50人以下の職場で週20〜30時間',
   lead:`パートやアルバイトの年収から、税金・社会保険料・配偶者の税金の増え方まで計算して、「家族の手元にいくら残るか」を出します。${KB.year}年分（178万円・136万円・130万円など）の制度で計算します。`,
@@ -87,6 +88,10 @@ const KABEDEF={id:'kabe',title:'年収の壁シミュレーター',example:'パ�
     return `<h2>計算結果</h2><p class="unit">入力するたびに自動で更新されます（単位：円／年）。</p>
     <div class="panels"><section class="panel"><div class="ph"><span class="nm">${sp?'働いた分で家族に残るお金':'あなたの手取り'}</span></div><div class="kv">${kvRow('1年',kbYen(sp?R.house:R.net)+'<small>円</small>')}${kvRow('1か月あたり',kbYen((sp?R.house:R.net)/12)+'<small>円</small>')}${kvRow('社会保険',insName[R.ins])}</div></section>
      <section class="panel"><div class="ph"><span class="nm">年収${R.x}万円から引かれるお金</span></div><div class="kv">${kvRow('所得税',kbYen(R.itax)+'<small>円</small>')}${kvRow('住民税',kbYen(R.rtax)+'<small>円</small>')}${kvRow('社会保険料',kbYen(R.soc)+'<small>円</small>')}${sp?kvRow('配偶者の税金の増加',kbYen(R.ptax)+'<small>円</small>')+kvRow('家族手当の減少',kbYen(R.teate)+'<small>円</small>'):''}</div></section></div>
+    <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 4px">年収を変えると、${sp?'家族に残るお金':'手取り'}はこう変わる</h3><p class="unit" style="margin:0 0 8px">赤い帯が「働き損」の範囲です。オレンジの点線は年収の壁。</p>
+     ${vzLine({xs:R.curve.map(c=>c.x),series:[...(sp?[{name:'家族に残るお金',color:'var(--brand)',vals:R.curve.map(c=>c.house),fill:1}]:[]),{name:'あなたの手取り',color:sp?'var(--planB)':'var(--brand)',vals:R.curve.map(c=>c.net),dash:sp?1:0,fill:sp?0:1}],
+       zones:R.zones.map(z=>({from:z.from,to:z.end,label:'働き損'})),marks:walls.filter(w=>w[0]>=50&&w[0]<=250).map(w=>({x:w[0],label:w[0]+'万'})),dot:Math.round(R.x)>=50&&Math.round(R.x)<=250&&Number.isInteger(R.x)?R.x:null,xFmt:v=>v+'万',xUnit:'年収',aria:'年収と手取りの関係',
+       rd:i=>{const c=R.curve[i];return `<span>年収 <b>${c.x}万円</b></span><span>あなたの手取り <b>${kbYen(c.net)}円</b></span>${sp?`<span>家族に残るお金 <b>${kbYen(c.house)}円</b></span>`:''}<span>社会保険料 <b>${kbYen(c.soc)}円</b></span>`}})}</section>
     <section class="advice"><h3>入力した条件で計算すると</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></section>
     <h3 style="margin-top:22px">年収ごとの手取りの比べ方</h3>
     <div class="cfwrap"><table class="cf fit"><thead><tr><th>年収</th><th>税金（所得税＋住民税）</th><th>社会保険料</th><th>あなたの手取り</th>${sp?'<th>配偶者の税金・手当の減少</th>':''}<th>${sp?'家族に残るお金':'手取り'}</th><th>1か月あたり</th></tr></thead><tbody>${prow}</tbody></table></div>
