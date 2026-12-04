@@ -95,7 +95,7 @@ const KESSANDEF={id:'kessan',title:'決算書かんたん診断',example:'売上
     <div class="taxnote">5段階の評価と目安は、銀行の融資の現場や中小企業の経営分析で一般的に使われる考え方をもとにした<b>サイのまど独自の目安</b>で、銀行の公式の格付けではありません。業種（不動産賃貸業・設備の多い製造業など）によって、借入の多さの見方は変わります。税金の計算や申告の判断は、税理士に確かめてください。</div>`;
   },
   dock:(V,R)=>[R.corp?'経常利益':'所得',ksM(R.keijo)+' 万円',R.keijo<0],
-  related:['rieki','toushi','kasu']
+  related:['rieki','shikin','toushi']
 };
-KESSANDEF.toTools=[{to:'rieki',t:'利益を増やす方法を計算する',d:(V,R)=>`この決算書の売上${ksM(R.uri)}万円・変動費（売上原価）${ksM(R.genka)}万円・固定費${ksM(R.fixed)}万円で、損益分岐点と、目標の利益に届くための値上げ・数量・コスト削減の必要額を計算します。`,v:(V,R)=>({uri:R.uri,hendo:R.genka,kotei:Math.max(0,Math.round(R.fixed*10)/10)})}];
+KESSANDEF.toTools=[{to:'shikin',t:'12か月の資金繰りを確かめる',d:(V,R)=>`月商${ksM(R.getsu)}万円・今の預金${ksM(R.cash)}万円・年間の元金返済${ksM(R.hensai)}万円から、これから12か月の月末残高を予測します。`,v:(V,R)=>({uri:Math.round(R.getsu*10)/10,cash:R.cash,hendoRate:R.uri>0?Math.round(R.genka/R.uri*100):0,hensai:Math.round((R.hensai+R.risoku)/12*10)/10,jinken:Math.round(n(V.jinken)/12*10)/10,kotei:Math.max(0,Math.round((R.hankan-n(V.jinken)-R.gensho)/12*10)/10)})},{to:'rieki',t:'利益を増やす方法を計算する',d:(V,R)=>`この決算書の売上${ksM(R.uri)}万円・変動費（売上原価）${ksM(R.genka)}万円・固定費${ksM(R.fixed)}万円で、損益分岐点と、目標の利益に届くための値上げ・数量・コスト削減の必要額を計算します。`,v:(V,R)=>({uri:R.uri,hendo:R.genka,kotei:Math.max(0,Math.round(R.fixed*10)/10)})}];
 Object.assign(GDEF,{kessan:KESSANDEF});

@@ -190,7 +190,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_loan_income','500');await wait(350);
    check('入れ始めると結果が出る（数字が壊れない）',!d.querySelector('#gresult .rempty')&&!/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent)&&!!d.querySelector('.instate.own'));
    w.close();}
-  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','kessan','rieki','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
+  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','kessan','rieki','shikin','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
     click(w,'[data-act="gtclear"]');await wait(80);const i=[...d.querySelectorAll('.formgrid input[type=number]')].find(x=>x.value==='');if(i){set(w,i.id,'300');await wait(300)}
     if(w.__errs.length||/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent))bad.push(id);w.close()}
    check('すべてのツールで「すべてクリア」→1つ入れても計算が壊れない',!bad.length,bad.join(','));}
@@ -282,6 +282,9 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_kessan_kind','indiv');await wait(400);t=d.getElementById('gresult').textContent;
    check('決算書診断：個人事業主に切りかえると、生活費を引いた返済原資と専従者給与の欄が出る',!d.querySelector('[data-gf="kessan_seikatsu"]').hidden&&d.querySelector('[data-gf="kessan_yakuin"]').hidden&&/生活費/.test(t)&&!/NaN|undefined/.test(t));
    check('決算書診断：損益分岐点と利益計画へ数字を渡すボタンがある',!!d.querySelector('[data-act="handoff"][data-from="kessan"]'));w.close()}
+  {const w=await open('shikin.html');const d=w.document;set(w,'g_shikin_startM','1');await wait(400);let t=d.getElementById('gresult').textContent;
+   check('資金繰り表：1月からの12か月で、月末残高のグラフと表、いちばん少ない月が出る',/いちばん残高が少なくなるのは/.test(t)&&/12月/.test(t)&&!!d.querySelector('#gresult svg.chart')&&!/NaN|undefined|Infinity/.test(t));
+   set(w,'g_shikin_uri','300');await wait(400);t=d.getElementById('gresult').textContent;check('資金繰り表：預金が少ないとマイナスになる月と不足額を知らせる',/預金がマイナス/.test(t));w.close()}
   {const w=await open('rieki.html');const d=w.document;const t=d.getElementById('gresult').textContent;
    check('損益分岐点：入力例で損益分岐点2,666.7万円・目標まであと100万円・値上げ3.3%で届く',/2,666\.7/.test(t)&&/あと100万円/.test(t)&&/値上げ3\.3%/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
