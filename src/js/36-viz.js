@@ -26,7 +26,7 @@ function vzLine(o){
 /* 縦棒（＋折れ線）：o={labels:[], bars:[{name,color,vals,colorNeg}], line:{name,color,vals}, yUnit, rd } */
 function vzBars(o){
   const W=vzW(),H=o.h||250,L=56,R=14,T=18,B=30,nn=o.labels.length;
-  let lo=0,hi=0;o.bars.forEach(s=>s.vals.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));if(o.line)o.line.vals.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});
+  let lo=0,hi=0;o.bars.forEach(s=>s.vals.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));if(o.ref){lo=Math.min(lo,o.ref.v);hi=Math.max(hi,o.ref.v)}if(o.line)o.line.vals.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});
   const tk=niceTicks(lo,hi,4),y0=tk[0],y1=tk[tk.length-1],bw=(W-L-R)/nn,Y=v=>T+(y1-v)*(H-T-B)/((y1-y0)||1),cx=i=>L+bw*(i+0.5);
   let g='';
   tk.forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v===0?1.6:1}"${v===0?'':' stroke-dasharray="2 3"'}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v<0?'▲':''}${Math.abs(v).toLocaleString('ja-JP')}</text>`});
@@ -34,11 +34,12 @@ function vzBars(o){
   o.bars.forEach((s,j)=>s.vals.forEach((v,i)=>{if(!v)return;const x=cx(i)-w*k/2+w*j,y=Math.min(Y(v),Y(0)),h=Math.abs(Y(v)-Y(0));
     g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(w-1).toFixed(1)}" height="${Math.max(0.5,h).toFixed(1)}" rx="2" fill="${v<0&&s.colorNeg?s.colorNeg:s.color}"/>`}));
   const step=Math.ceil(nn/12);o.labels.forEach((l,i)=>{if(i%step===0||i===nn-1)g+=`<text x="${cx(i)}" y="${H-10}" text-anchor="middle">${esc(l)}</text>`});
+  if(o.ref){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.ref.v).toFixed(1)}" y2="${Y(o.ref.v).toFixed(1)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${W-R}" y="${(Y(o.ref.v)-4).toFixed(1)}" text-anchor="end" style="fill:var(--bad);font-size:10px">${esc(o.ref.label)}</text>`}
   if(o.line){const pts=o.line.vals.map((v,i)=>cx(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="${o.line.color}" stroke-width="2.4" stroke-linejoin="round"/>`+o.line.vals.map((v,i)=>`<circle cx="${cx(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="${o.line.color}"/>`).join('')}
   g+=`<text x="${L+4}" y="${T-5}" style="font-size:10px">（${esc(o.yUnit||'万円')}）</text>`;
   const id='vz'+(++vzSeq);VZ[id]={xs:o.labels.map((_,i)=>i),L,R,rd:o.rd,X:i=>cx(i),W};
   return `<svg class="chart vz" id="${id}" data-vz="1" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'グラフ')}">${g}<line class="vzcur" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>
-   <div class="readout" id="${id}r"><span>グラフをなぞると、その年の数字が出ます</span></div>${vzLegend([...o.bars.map(b=>({name:b.name,color:b.color,bar:1})),...(o.line?[o.line]:[])])}`;
+   <div class="readout" id="${id}r"><span>グラフをなぞると、その時点の数字が出ます</span></div>${vzLegend([...o.bars.map(b=>({name:b.name,color:b.color,bar:1})),...(o.line?[o.line]:[])])}`;
 }
 /* 横棒の比較：rows=[{label,a,b,c}]（a＝予算などの基準、b＝実績、c＝目印の線）、names=[aの名前,bの名前,cの名前] */
 function vzHBars(rows,names){
