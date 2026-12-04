@@ -35,8 +35,8 @@ const keys=()=>PK.filter(k=>LP.plans[k]);
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 
 /* ---------- routing ---------- */
-const ROUTES=['home','quest','chizu','lifeplan','hoshou','iryou','kasu','sell','souba','matome','loan','rent2buy','prepay','souzoku','souzoku2','souzokuzei','akiya','vs','koujo','souzokubun','furusato','chukai','zoyo','yosan','minaoshi','tokubetsu','keikaku','yojitsu','shikin','rieki','kessan','toushi','kabe','chuko','links','glossary','articles','news','data','about','privacy','fptool'];
-function route(){if(window.PAGE)return window.PAGE;const h=(location.hash||'').replace('#','');return ROUTES.includes(h)?h:(h.startsWith('a-')?'article':h.startsWith('g-')?'hub':'home')}
+const ROUTES=['home','quest','chizu','lifeplan','hoshou','iryou','kasu','sell','souba','matome','loan','prepay','souzoku','souzoku2','souzokuzei','akiya','vs','koujo','souzokubun','furusato','chukai','zoyo','yosan','minaoshi','tokubetsu','keikaku','yojitsu','shikin','rieki','kessan','toushi','kabe','chuko','links','glossary','articles','news','data','about','privacy','fptool'];
+function route(){if(window.PAGE)return window.PAGE;let h=(location.hash||'').replace('#','');if(h==='rent2buy'){h='vs';try{history.replaceState(null,'','#vs')}catch(e){}}return ROUTES.includes(h)?h:(h.startsWith('a-')?'article':h.startsWith('g-')?'hub':'home')}
 const TITLES={quest:'いえさがしクエスト',chizu:'住まいの地図メモ',kasu:'貸す・売る 比べる診断',iryou:'病気・けがの備え診断',hoshou:'必要保障額の目安',matome:'わが家のまとめ',souba:'売却相場の目安',fptool:'自分で使える無料のFPツール',furusato:'ふるさと納税の上限の目安',chukai:'仲介手数料の計算',zoyo:'住宅資金の贈与税の目安',yosan:'毎月の予算の目安と答え合わせ',minaoshi:'固定費の見直し',tokubetsu:'特別費カレンダー',keikaku:'事業計画（5年）',yojitsu:'予実管理（月次）',shikin:'資金繰り表（12か月）',rieki:'損益分岐点と利益計画',kessan:'決算書かんたん診断',toushi:'不動産投資シミュレーター',kabe:'年収の壁シミュレーター',chuko:'中古住宅チェックシート',links:'一次情報リンク集',koujo:'住宅ローン控除の目安',souzokubun:'法定相続分の計算',glossary:'用語集',rent2buy:'家賃と同じ返済で買える家',prepay:'繰上げ返済シミュレーター',souzokuzei:'相続税がかかるかチェック',lifeplan:'ライフプラン診断',sell:'売却・住み替えシミュレーター',loan:'住宅ローン・購入予算診断',souzoku:'相続の準備チェックシート（遺す方へ）',souzoku2:'相続の手続きチェックシート（受け継ぐ方へ）',akiya:'相続した家・空き家の診断',vs:'賃貸vs持ち家 比べる診断',articles:'記事',news:'お知らせ',data:'使っているデータ',about:'サイトについて',privacy:'プライバシーポリシー'};
 function go(){
   const r=route();
@@ -62,7 +62,6 @@ const TOOLS=[
  {ic:'inherit',href:'#souzoku2',t:'相続の手続きチェックシート（受け継ぐ方へ）',d:'親が元気なうちに確かめること と、相続が起きたあとの手続きの期限日を一覧にします。'},
  {ic:'akiya',href:'#akiya',t:'相続した家・空き家の診断',d:'住む・貸す・売る・解体する。費用と手間を並べて比べます。'},
  {ic:'vs',href:'#vs',t:'賃貸vs持ち家 比べる診断',d:'賃貸と購入、戸建てとマンション、新築と中古。生涯の住居費を比べます。'},
- {ic:'key',href:'#rent2buy',t:'家賃と同じ返済で買える家',d:'今の家賃と同じ月々の負担で、いくらの家が買えるかがすぐわかります。'},
  {ic:'down',href:'#prepay',t:'繰上げ返済シミュレーター',d:'期間短縮型と返済額軽減型で、減る利息と毎月の返済を比べます。'},
  {ic:'scale',href:'#souzokuzei',t:'相続税がかかるかチェック',d:'財産の合計が基礎控除を超えそうかを確かめます。税額は計算しません。'},
  {ic:'scale',href:'#kabe',t:'年収の壁シミュレーター',d:'パートの年収から、税金・社会保険料・配偶者の税金まで計算。家族の手元に残るお金と「働き損」の範囲がわかります。'},
@@ -89,7 +88,7 @@ const TOOLS=[
 ];
 /* トップページ：目的から選ぶ入口 */
 const PURPOSE=[
- {id:'p-buy',t:'家を買いたい',d:'予算・住宅ローン・賃貸との比較',hub:'buy',tools:['loan','rent2buy','vs','chizu','koujo','zoyo','chukai','chuko','prepay']},
+ {id:'p-buy',t:'家を買いたい',d:'予算・住宅ローン・賃貸との比較',hub:'buy',tools:['loan','vs','chizu','koujo','zoyo','chukai','chuko','prepay']},
  {id:'p-sell',t:'売りたい・住み替えたい',d:'手元に残るお金と、住み替えの資金計画',hub:'sell',tools:['souba','sell','kasu','chukai','akiya','loan']},
  {id:'p-inherit',t:'相続・実家のこと',d:'準備・手続きの期限・相続税・空き家',hub:'souzoku',tools:['souzoku','souzoku2','souzokuzei','souzokubun','akiya','chizu','zoyo']},
  {id:'p-life',t:'家計・老後のお金',d:'教育費や老後まで、95歳までの収支',hub:'money',tools:['lifeplan','yosan','tokubetsu','minaoshi','kabe','hoshou','iryou','furusato','prepay','koujo']},

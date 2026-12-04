@@ -116,6 +116,7 @@ const QSKIPK='sainomado-quest-skip';
 const qSkipList=()=>{try{return JSON.parse(localStorage.getItem(QSKIPK)||'[]')}catch(e){return[]}};
 const qSkip=k=>qSkipList().includes(k);
 function qSetSkip(k,on){const a=qSkipList().filter(x=>x!==k);if(on)a.push(k);try{localStorage.setItem(QSKIPK,JSON.stringify(a))}catch(e){}}
+function qRb(){const r=qTool('rent2buy');if(r)return r;const v=qTool('vs');if(!v)return null;try{const V=vsRbV(v.V);return{V,R:RENT2BUYDEF.calc(V)}}catch(e){return null}}
 function qTool(k){const def=GDEF[k];if(!def||qSkip(k))return null;const v=mtLoad('sainomado-'+k+'-v1');if(!v||v.example)return null;
  try{const V=Object.assign(def.base(),v);return{V,R:def.calc(V)}}catch(e){return null}}
 function qLife(){try{if(qSkip('lifeplan')||!LP||LP.example)return null;const S=LP.plans.A;const rows=sim(S),s=summarize(rows,S);
@@ -129,7 +130,7 @@ function qSouba(){if(qSkip('souba'))return null;const s=mtLoad('sainomado-souba-
 const QITEM=[
  ['lifeplan','みらいの すいしょう','ライフプラン診断',()=>qLife()],
  ['loan','へんさいの てんびん','住宅ローン・購入予算診断',()=>qTool('loan')],
- ['rent2buy','やちんの ものさし','家賃と同じ返済で買える家',()=>qTool('rent2buy')],
+ ['rent2buy','やちんの ものさし','賃貸vs持ち家（家賃で買える家）',()=>qRb()],
  ['vs','かりる？かう？の コイン','賃貸vs持ち家 比べる診断',()=>qTool('vs')],
  ['souba','そうばの めがね','売却相場の目安',()=>qSouba()],
  ['chizu','ハザードの ちず','住まいの地図メモ',()=>qPins().length?1:0],
@@ -490,7 +491,7 @@ async function qCh2(){
  const loan=Q.gate==='max'?maxL:okL,B=Q.gate==='max'?Bmax:Bok;Q.loan=loan;Q.monthly=B;Q.cash=A;Q.gold=A+loan;Q.rate=rate;qSave();qHud();
  await qSay(['きみの そうよさん（ゴールド）は……',`${qm(Q.gold)}万円！\n（自己資金 ${qm(A)}万 ＋ 借入 ${qm(loan)}万）`,'自己資金は、貯金から 生活費の 半年分と\n引っ越し・家具の 100万円を 先に よけた 数字だよ。',n(Q.inp.sell)?`（いまの 家を 売った 手取り ${qm(Q.inp.sell)}万円も 入れてある）`:'',Q.type==='oya'?'土地代が かからない ぶん、ぜんぶ 建物に つかえる……\nと 思うでしょ？ それは 3章の おたのしみ。':'',qZ('kaesu'),qZ('shinsa')]);
  if(Q.type==='heiyou')await qSay(['住宅ローンで 建てるには、ふつう\n自宅の 部分が 建物の 50%以上 ひつよう。','それより 賃貸が 大きいと、アパートローン（金利 高め）に\nなる 銀行が 多いんだ。','住宅ローン控除も、自宅の 部分の 面積ぶんだけ。',qZ('heiyou')]);
- const rb=qTool('rent2buy');
+ const rb=qRb();
  if(rb)await qSay([`やちんの ものさしでは、いまの 家賃と おなじ 負担で\n買える 家は ${qm(rb.R.price)}万円 だったね。`,rb.R.price<Q.gold?'ゲームの そうよさんは それより 大きい。\n毎月の 負担は 家賃より 上がると おぼえておこう。':'家賃なみの 負担に おさまる 計算だ。']);
  const lt=qTool('loan');
  if(lt){const d=Math.round(loan-lt.R.ok);await qSay([`へんさいの てんびん（住宅ローン診断）の\n「無理なく返せる借入」は ${qm(lt.R.ok)}万円 だったね。`,Math.abs(d)<100?'ほぼ おなじだ。ブレない 計画だね！':d>0?`いまの 借入は それより ${qm(d)}万円 多い。\n……ちょっと 背のび ぎみだよ。`:`いまの 借入は それより ${qm(-d)}万円 少ない。\nよゆうを 残せているね。`])}

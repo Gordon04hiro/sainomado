@@ -207,8 +207,18 @@ const AKIYADEF={id:'akiya',title:'相続した家・空き家の診断',example:
 };
 
 /* ---------- 賃貸vs持ち家 ---------- */
+/* 賃貸vs持ち家の中の「今の家賃と同じ負担で買える家」（旧「家賃と同じ返済で買える家」を統合） */
+const vsRbV=V=>({rent:n(V.rent),upkeep:Math.round((n(V.upkeep)+n(V.ptax)/12)*10)/10,down:n(V.down),costRate:n(V.costRate),rate:n(V.rate),term:n(V.term),age:n(V.age),income:0});
+function vsRbHTML(V){const RV=vsRbV(V),R=RENT2BUYDEF.calc(RV),m1=v=>(Math.round(v*10)/10).toLocaleString('ja-JP');
+  return `<section class="panel" id="vsrb" style="margin:14px 0"><div class="ph"><span class="nm">今の家賃${m1(RV.rent)}万円と同じ負担で買える家</span></div>
+   <div class="kv">${kvRow('物件価格の目安',man(R.price))}${kvRow('借りる額',man(R.borrow))}${kvRow('毎月のローン返済',m1(R.m)+'<small>万円</small>')}${kvRow('入力した物件との差',(R.price>=n(V.price)?'＋':'−')+fmt(Math.abs(Math.round(R.price-n(V.price))))+'<small>万円</small>',R.price<n(V.price))}</div>
+   <p class="unit" style="margin:8px 0 0">家賃のうち月${m1(RV.upkeep)}万円（管理費・修繕・固定資産税の月割り）は家を持ったあとの維持費にあて、残りの${m1(R.m)}万円をローン返済にした場合です。頭金${fmt(RV.down)}万円・諸費用${RV.costRate}%・金利${RV.rate}%・${R.term}年で計算。
+   <button type="button" class="btn small ghost" data-act="vsrb" data-price="${Math.round(R.price)}" style="margin-left:6px">この価格で比べる</button></p>
+   <div class="cfwrap" style="margin-top:8px"><table class="cf"><tbody><tr class="hd"><th>家賃</th>${[0,0.5,1].map(di=>`<td>金利${(RV.rate+di).toFixed(2)}%</td>`).join('')}</tr>
+    ${R.grid.map(g=>`<tr${g.rent===RV.rent?' class="tot"':''}><th>${m1(g.rent)}万円/月</th>${g.vals.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vsrb"]');if(!b)return;const V=gtState(VSDEF);V.price=+b.dataset.price;V.example=false;gtSave(VSDEF);const el=document.getElementById('g_vs_price');if(el)el.value=V.price;gtBar(VSDEF);gtRender(VSDEF)});
 const VSDEF={id:'vs',title:'賃貸vs持ち家 比べる診断',example:'35歳・家賃9万円と、3,500万円の戸建て',
-  lead:'今の年齢から決めた年齢までに払う住居費の合計を、賃貸と購入で比べます。購入の場合は、最後に残る家の価値も差し引いて比べます。',
+  lead:'今の家賃と同じ負担でいくらの家が買えるかと、今の年齢から決めた年齢までに払う住居費の合計を、賃貸と購入で比べます。購入の場合は、最後に残る家の価値も差し引いて比べます。',
   base:()=>({age:35,end:85,rent:9,renew:1,rentUp:0.3,price:3500,down:300,costRate:7,rate:CFG.loanRates.hendo,term:35,type:'house',upkeep:2,ptax:12,remain:25}),
   groups:[
    {g:'比べる期間',f:[{id:'age',l:'今の年齢',u:'歳'},{id:'end',l:'比べる年齢',u:'歳'}]},
@@ -257,6 +267,7 @@ const VSDEF={id:'vs',title:'賃貸vs持ち家 比べる診断',example:'35歳・
      <section class="panel"><div class="ph"><span class="dot b"></span><span class="nm">賃貸</span></div><div class="kv">${kvRow('住居費の合計',man(R.cr))}${kvRow('最初の家賃',n(V.rent)+'<small>万円/月</small>')}</div></section>
      <section class="panel"><div class="ph"><span class="dot a"></span><span class="nm">購入（${V.type==='mansion'?'マンション':'戸建て'}）</span></div><div class="kv">${kvRow('住居費の合計',man(R.cb))}${kvRow(R.a1+'歳での家の価値',man(R.value))}${kvRow('価値を引いた実質の負担',man(R.net))}${kvRow('毎月のローン返済',(Math.round(R.m*10)/10).toLocaleString('ja-JP')+'<small>万円</small>')}</div></section>
     </div>
+    ${vsRbHTML(V)}
     <section class="chartcard"><div class="legend"><b style="color:var(--ink);font-size:14px">住居費の合計の推移</b><span><span class="dot a"></span>購入</span><span><span class="dot b"></span>賃貸（点線）</span></div>${`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="住居費の合計の推移">${g}</svg>`}</section>
     <section class="advice"><h3>入力した条件で計算すると</h3><ul>
      <li>${R.a1}歳までの実質の負担は、${diff>=0?`購入のほうが約${fmt(diff)}万円少ない`:`賃貸のほうが約${fmt(-diff)}万円少ない`}計算です。</li>
