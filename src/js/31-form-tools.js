@@ -43,6 +43,7 @@ function vGen(def,v){
   <div class="thead"><h1>${esc(def.title)}</h1><p>${def.lead}</p>
    <div class="safe">✓ 入力内容はこの端末の中だけに保存され、どこにも送信されません</div>
    ${stateBar('gt',def.id,V,def.example,gtEmpty(def,V))}</div>
+  ${def.guide?`<details class="grp inguide"${def.guideOpen?' open':''}><summary>入力ガイド：どこを見て、どう入れる？<small>決算書の見方と考え方</small></summary><div class="body">${def.guide}</div></details>`:''}
   <div class="formgrid">${def.groups.map(g=>`<details class="grp" open><summary>${g.g}${g.s?`<small>${g.s}</small>`:''}</summary><div class="body"><div class="fields">${g.f.map(f=>gtField(def,f,V)).join('')}</div></div></details>`).join('')}</div>
   <section class="result" id="gresult"></section></div>`;
   gtVis(def); gtRender(def);
