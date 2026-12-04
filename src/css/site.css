@@ -375,7 +375,7 @@ table.cf td.ev{font-family:var(--f-body);font-size:11px;color:var(--brand-ink);t
 .tool[href*="souzoku"] .ic{background:#ecf3e4;color:#4f6b2a}
 .tool[href*="akiya"] .ic{background:var(--sand);color:#7a5a22}
 .tool[href*="vs"] .ic{background:#ecebf8;color:#4d55a3}
-.tool[href*="rent2buy"] .ic{background:var(--sky);color:#2f5d73}
+.tool[href*="vs"] .ic{background:var(--sky);color:#2f5d73}
 .tool[href*="koujo"] .ic{background:var(--sand);color:#8a5a1c}
 .tool[href*="souzokubun"] .ic{background:var(--brand-soft);color:var(--brand)}
 .tool[href*="prepay"] .ic{background:var(--coin-soft);color:#b25f16}

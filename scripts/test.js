@@ -34,7 +34,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('記事の外部リンクに日本語がまじらない（URLの後ろの「）」までリンクにしない）',!bad.length,bad[0]);
    const h=fs.readFileSync(path.join(DIST,'index.html'),'utf8');check('トップに「まず読みたい記事」と浜松の記事のカード',/まず読みたい記事/.test(h)&&/articles\/souzoku-fudousan-taisaku\.html/.test(h)&&/articles\/hamamatsu-nini-baikyaku\.html/.test(h));}
   console.log('\n■ すべてのページが表示できる');
-  for(const f of pages){
+  for(const f of pages){if(f==='rent2buy.html')continue;
     if(['ig/index.html','x/index.html','line/index.html','fb/index.html','card/index.html'].includes(f))continue; // 転送だけのページ（別のテストで確認）
     if(f==='404.html'){const h=fs.readFileSync(path.join(DIST,f),'utf8');check(f+'（見つからないページ）',/ページが見つかりません/.test(h)&&/noindex/.test(h)&&/href="\/guide\//.test(h));continue}
     if(f==='hikitsugi.html'){const h=fs.readFileSync(path.join(DIST,f),'utf8');check(f+'（入力の引き継ぎ：noindex・アクセス解析なし）',/noindex/.test(h)&&!/gtag|googletagmanager|adsbygoogle/.test(h)&&/<h1>/.test(h)&&fs.existsSync(path.join(DIST,'matome.html')));continue}
@@ -190,7 +190,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_loan_income','500');await wait(350);
    check('入れ始めると結果が出る（数字が壊れない）',!d.querySelector('#gresult .rempty')&&!/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent)&&!!d.querySelector('.instate.own'));
    w.close();}
-  {let bad=[];for(const id of ['loan','akiya','vs','rent2buy','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','kessan','rieki','shikin','yojitsu','keikaku','tokubetsu','minaoshi','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
+  {let bad=[];for(const id of ['loan','akiya','vs','prepay','souzokuzei','koujo','souzokubun','furusato','chukai','zoyo','yosan','kabe','toushi','kessan','rieki','shikin','yojitsu','keikaku','tokubetsu','minaoshi','hoshou','iryou','kasu']){const w=await open(id+'.html'),d=w.document;
     click(w,'[data-act="gtclear"]');await wait(80);const i=[...d.querySelectorAll('.formgrid input[type=number]')].find(x=>x.value==='');if(i){set(w,i.id,'300');await wait(300)}
     if(w.__errs.length||/NaN|Infinity|undefined/.test(d.getElementById('gresult').textContent))bad.push(id);w.close()}
    check('すべてのツールで「すべてクリア」→1つ入れても計算が壊れない',!bad.length,bad.join(','));}
@@ -264,7 +264,8 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    const bad=new w2.File(['{"x":1}'],'x.json');Object.defineProperty(inp,'files',{configurable:true,value:[bad]});inp.dispatchEvent(new w2.Event('change',{bubbles:true}));await wait(100);
    check('ほかのファイルは読み込まない',/バックアップのファイルではない/.test(d2.getElementById('toast').textContent));w2.close();}
   console.log('\n■ 入口ツールの計算');
-  {const w=await open('rent2buy.html');check('家賃9万円で買える家が2,417万円',(T(w.document,'.panel .kv b')[0]||'').startsWith('2,417'),T(w.document,'.panel .kv b')[0]);w.close();}
+  {const w=await open('vs.html');const t=(w.document.getElementById('vsrb')||{}).textContent||'';check('賃貸vs持ち家に「今の家賃と同じ負担で買える家」が入っている（旧ツールを統合）',/今の家賃9万円と同じ負担で買える家/.test(t)&&/この価格で比べる/.test(t)&&!/NaN|undefined/.test(t));w.close();
+   const rd=fs.readFileSync(path.join(DIST,'rent2buy.html'),'utf8');check('旧「家賃と同じ返済で買える家」のURLは賃貸vs持ち家へ転送（404にしない・noindex）',/url=vs\.html/.test(rd)&&/noindex/.test(rd)&&!/rent2buy\.html/.test(fs.readFileSync(path.join(DIST,'sitemap.xml'),'utf8')));}
   {const w=await open('prepay.html');const b=T(w.document,'.panel .kv b');const s=parseFloat(b[0].replace(/,/g,'')),l=parseFloat(b[3].replace(/,/g,''));
    check('繰上げ返済：期間短縮のほうが利息が多く減る',s>l&&l>0,b.join(' / '));w.close();}
   {const w=await open('souzokuzei.html');const d=w.document;check('相続税チェック：入力例は基礎控除の範囲内',T(d,'.panel .chip')[0]==='基礎控除の範囲内の見込み');
@@ -338,7 +339,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const h=fs.readFileSync(path.join(DIST,'links.html'),'utf8');check('一次情報リンク集にリンクが並ぶ',(h.match(/class="links"/g)||[]).length>=4);}
 
   console.log('\n■ 結果の共有');
-  for(const f of ['lifeplan.html','sell.html','loan.html','rent2buy.html','prepay.html','souzokuzei.html','koujo.html','souzokubun.html']){
+  for(const f of ['lifeplan.html','sell.html','loan.html','prepay.html','souzokuzei.html','koujo.html','souzokubun.html']){
     const w=await open(f);click(w,'[data-act="share"]');await wait(200);
     const u=w.document.getElementById('shareurl');
     if(!u){check(f+' の共有リンク',false,'リンクが作られません');continue}
@@ -355,7 +356,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    w.close();}
 
   console.log('\n■ ツールの説明');
-  for(const f of ['lifeplan','sell','loan','vs','akiya','souzoku','souzoku2','rent2buy','prepay','souzokuzei','koujo','souzokubun','chuko']){
+  for(const f of ['lifeplan','sell','loan','vs','akiya','souzoku','souzoku2','prepay','souzokuzei','koujo','souzokubun','chuko']){
     const h=fs.readFileSync(path.join(DIST,f+'.html'),'utf8');
     check(f+'.html に計算の考え方とよくある質問',/計算の考え方/.test(h)&&/よくある質問/.test(h));
   }
