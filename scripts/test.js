@@ -278,6 +278,10 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
    check('不動産投資：入力例で表面利回り10.00%、耐用年数6年（簡便法）、10年後の売却とIRRが出る',/表面利回り10\.00%/.test(t)&&/6年/.test(t)&&/IRR/.test(t)&&!/NaN|undefined|Infinity/.test(t));
    set(w,'g_toushi_rate','4.5');await wait(400);t=d.getElementById('gresult').textContent;check('不動産投資：金利を上げると、もしもの比較にも反映され計算が壊れない',/金利が2%上がる/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
+  {const w=await open('yosan.html','',w=>{const m={};Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},key:i=>Object.keys(m)[i],get length(){return Object.keys(m).length}}})});const d=w.document;set(w,'g_yosan_a_food','8');await wait(400);d.getElementById('ys-ym').value='2026-11';d.getElementById('ys-asset').value='350';
+   click(w,'[data-ysact="rec"]');await wait(300);const h=JSON.parse(w.localStorage.getItem('sainomado-yosan-hist-v1')||'[]');
+   check('毎月の予算：月の結果を記録すると、記録の一覧（残ったお金・資産の残高）に出る',h.length===1&&h[0].ym==='2026-11'&&h[0].asset===350&&/2026年11月/.test(d.getElementById('yshist').textContent));
+   click(w,'[data-ysact="del"]');await wait(300);check('毎月の予算：記録を消せる',JSON.parse(w.localStorage.getItem('sainomado-yosan-hist-v1')||'[]').length===0);w.close()}
   {const w=await open('kabe.html');const d=w.document;let t=d.getElementById('gresult').textContent;
    check('年収の壁：入力例（パート140万円・扶養）で国民年金・国保になり、130万〜159万円の働き損の範囲と160万円以上が出る',/国民年金・国民健康保険/.test(t)&&/年収130万円〜159万円/.test(t)&&/160万円以上/.test(t)&&!/NaN|undefined/.test(t));
    set(w,'g_kabe_big','yes');await wait(50);set(w,'g_kabe_inc','120');await wait(400);t=d.getElementById('gresult').textContent;

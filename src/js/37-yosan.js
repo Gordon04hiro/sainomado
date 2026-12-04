@@ -23,7 +23,7 @@ function yosanCalc(V){
     remain:done.length===rows.length?free-spent:null};
 }
 const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',example:'手取り35万円・大人2人と子ども1人・家賃9万円',
-  lead:'月の手取りと家族の人数から、食費・光熱費・日用品など費目ごとの予算の目安を出します。国の家計調査の平均とも比べられます。月末に使った金額を入れると、予算との差と、来月どこを調整すればいいかがわかります。',
+  lead:'月の手取りと家族の人数から、食費・光熱費・日用品など費目ごとの予算の目安を出します。国の家計調査の平均とも比べられます。月末に使った金額を入れると、予算との差と、来月どこを調整すればいいかがわかります。月ごとに記録すれば貯金の推移も見られ、マネーフォワード MEのCSVも読み込めます。',
   base:()=>({tedori:35,adults:2,kids:1,house:9,edu:1,ins:2,save:5,a_food:'',a_util:'',a_daily:'',a_cloth:'',a_med:'',a_trans:'',a_fun:'',a_other:''}),
   groups:[
    {g:'家族と手取り',f:[
@@ -68,9 +68,100 @@ const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',ex
     <h3 style="margin-top:22px">費目ごとの予算の目安</h3>
     <div class="cfwrap"><table class="cf fit"><thead><tr><th>費目</th><th>今月の予算</th><th>1週間あたり</th><th>全国平均（${R.people}人の目安）</th><th>使った額</th><th>予算との差</th></tr></thead><tbody>${tr}${tot}</tbody></table></div>
     <section class="advice"><h3>入力した条件で計算すると</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></section>${check}
+    ${ysHistHTML(V,R)}
     <div class="taxnote">費目の割合と全国平均は、${esc(YS.source)}をもとにしています（住居・教育を除く8費目）。全国平均は、平均の世帯人数（${YS.persons}人）との差を、人数の平方根で調整した目安です。家庭ごとの事情で大きく変わるので、最初の1〜2か月は目安として使い、実際の使い方に合わせて配分を変えてください。</div>`;
   },
   dock:(V,R)=>['やりくりに使える金額（月）',(R.free>0?ysYen(R.free):'0')+' 円',R.free<=0],
   related:['lifeplan','hoshou','furusato']
 };
 Object.assign(GDEF,{yosan:YOSANDEF});
+
+/* ---------- 月ごとの記録・貯金の推移・マネーフォワード MEのCSV読み込み ---------- */
+const YSHK='sainomado-yosan-hist-v1';
+const ysHist=()=>{try{const a=JSON.parse(localStorage.getItem(YSHK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const ysHistSave=a=>{try{localStorage.setItem(YSHK,JSON.stringify(a.sort((x,y)=>x.ym<y.ym?-1:1).slice(-120)))}catch(e){}};
+const ysYm=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ysYmLabel=ym=>{const [y,m]=ym.split('-');return `${y}年${+m}月`};
+function ysChart(h){
+  const key=h.filter(r=>r.asset!=null).length>=2?'asset':'remain',pts=h.filter(r=>r[key]!=null);if(pts.length<2)return'';
+  const W=640,H=180,P=36,vs=pts.map(r=>r[key]);let lo=Math.min(...vs),hi=Math.max(...vs);if(key==='remain'){lo=Math.min(0,lo);hi=Math.max(0,hi)}const pad=(hi-lo)*0.15||Math.max(1,Math.abs(hi)*0.05);lo-=pad;hi+=pad;const rg=hi-lo;
+  const X=i=>P+i*(W-P*2)/(pts.length-1),Y=v=>H-24-(v-lo)/rg*(H-48);
+  const line=pts.map((r,i)=>`${X(i).toFixed(1)},${Y(r[key]).toFixed(1)}`).join(' ');
+  return `<figure style="margin:14px 0 4px"><figcaption class="unit" style="margin-bottom:4px">${key==='asset'?'貯金・資産の残高の推移（万円）':'毎月残ったお金の推移（万円）'}</figcaption>
+   <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px;height:auto;display:block" role="img" aria-label="推移のグラフ">
+   ${key==='remain'?`<line x1="${P}" x2="${W-P}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="currentColor" stroke-opacity=".2"/>`:''}
+   <polyline points="${line}" fill="none" stroke="#2f7d5b" stroke-width="2.5" stroke-linejoin="round"/>
+   ${pts.map((r,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(r[key]).toFixed(1)}" r="3.5" fill="#2f7d5b"/>`).join('')}
+   ${pts.map((r,i)=>(i===0||i===pts.length-1||pts.length<=8)?`<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${+r.ym.split('-')[1]}月</text><text x="${X(i).toFixed(1)}" y="${(Y(r[key])-8).toFixed(1)}" font-size="11" text-anchor="middle" fill="currentColor">${Math.round(r[key]*10)/10}</text>`:'').join('')}
+   </svg></figure>`;
+}
+function ysHistHTML(V,R){
+  const h=ysHist(),m1=v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('ja-JP');
+  const rows=h.slice().reverse().map((r,i,a)=>{const prev=a[i+1],d=r.asset!=null&&prev&&prev.asset!=null?r.asset-prev.asset:null;
+    return `<tr><th>${ysYmLabel(r.ym)}${r.csv?'<br><small class="unit">CSV</small>':''}</th><td>${m1(r.take)}</td><td>${m1(r.spent)}</td><td><b class="${r.remain<0?'neg':''}">${m1(r.remain)}</b></td><td>${m1(r.asset)}</td><td>${d==null?'—':`<span class="${d<0?'neg':''}">${d<0?'−':'＋'}${m1(Math.abs(d))}</span>`}</td><td><button class="btn ghost" style="padding:2px 10px;font-size:12px" data-ysact="del" data-ym="${r.ym}">消す</button></td></tr>`}).join('');
+  const avg=h.length?h.reduce((s,r)=>s+(r.remain||0),0)/h.length:null;
+  return `<section class="advice" id="yshist"><h3>月ごとの記録と貯金の推移</h3>
+   <p class="unit" style="margin:0 0 10px">月末に、今月使った金額を入れてから記録すると、毎月残ったお金と貯金の増え方が一覧になります。記録はこの端末の中だけに保存されます。</p>
+   <div class="fields" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+    <label class="fld" style="min-width:150px"><span class="lab">記録する月</span><span class="inp"><input type="month" id="ys-ym" value="${V.ysYm||ysYm()}"></span></label>
+    <label class="fld" style="min-width:180px"><span class="lab">月末の貯金・資産の残高（任意）</span><span class="inp"><input type="number" inputmode="decimal" step="0.1" id="ys-asset" placeholder="例：350"><span class="u">万円</span></span></label>
+    <button class="btn primary" data-ysact="rec">この月の結果を記録する</button></div>
+   <p style="margin:12px 0 4px"><label class="btn ghost" style="cursor:pointer">マネーフォワード MEのCSVを読み込む<input type="file" id="ys-csv" accept=".csv,text/csv" hidden></label></p>
+   <p class="unit" style="margin:0">家計簿アプリ「マネーフォワード ME」の入出金の一覧（CSV）を読み込むと、月ごとの費目の合計を自動で集計して記録し、いちばん新しい月の使った額を上の欄に入れます。ファイルはこの端末の中で読むだけで、どこにも送信されません。</p>
+   <div id="ys-msg" class="unit" role="status" style="margin-top:6px"></div>
+   ${h.length?ysChart(h)+`<div class="cfwrap"><table class="cf fit"><thead><tr><th>月</th><th>手取り</th><th>使った額</th><th>残ったお金</th><th>貯金・資産の残高</th><th>前の月との差</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p style="margin:8px 0 0">記録した${h.length}か月の平均で、毎月<b class="${avg<0?'neg':''}">${m1(avg)}万円</b>残っています${avg>0?`（1年で約${m1(avg*12)}万円）`:''}。</p>`:''}
+  </section>`;
+}
+/* 記録する：手取り−住居費−学費−保険料−使った額＝残ったお金（先取り貯金は残ったお金に含めない） */
+function ysRecord(){
+  const V=gtState(YOSANDEF),R=yosanCalc(V),ym=(document.getElementById('ys-ym')||{}).value||ysYm(),av=(document.getElementById('ys-asset')||{}).value;
+  const old0=ysHist().find(r=>r.ym===ym);
+  if(old0&&old0.csv&&V.ysYm&&ym!==V.ysYm){if(av===''||av==null||isNaN(parseFloat(av))){ysMsg(ysYmLabel(ym)+'はCSVで記録ずみです。貯金・資産の残高を入れると、残高だけ更新します。');return}
+    ysHistSave(ysHist().map(r=>r.ym===ym?Object.assign(r,{asset:parseFloat(av)}):r));gtRender(YOSANDEF);ysMsg(ysYmLabel(ym)+'の貯金・資産の残高を更新しました。');return}
+  if(!R.done.length){ysMsg('今月使った金額を、わかる費目だけでも入れてから記録してください。');return}
+  const spent=R.spent/10000,fixed=(R.house+R.edu+R.ins)/10000,take=R.take/10000;
+  const h=ysHist().filter(r=>r.ym!==ym),old=ysHist().find(r=>r.ym===ym);
+  h.push({ym,take,fixed,spent,remain:take-fixed-spent,asset:av!==''&&av!=null&&!isNaN(parseFloat(av))?parseFloat(av):(old?old.asset:null),cats:Object.fromEntries(R.done.map(r=>[r.id,r.actual/10000]))});
+  ysHistSave(h);gtRender(YOSANDEF);ysMsg(ysYmLabel(ym)+'の結果を記録しました。');
+  try{track('yosan_record',{tool:'yosan'})}catch(e){}
+}
+function ysMsg(t){setTimeout(()=>{const el=document.getElementById('ys-msg');if(el)el.textContent=t},30)}
+/* マネーフォワード MEの「入出金」CSV：計算対象,日付,内容,金額（円）,保有金融機関,大項目,中項目,メモ,振替,ID */
+const YSMF={'食費':'food','水道・光熱費':'util','日用品':'daily','衣服・美容':'cloth','健康・医療':'med','交通費':'trans','自動車':'trans','通信費':'trans','趣味・娯楽':'fun','交際費':'other','特別な支出':'other','現金・カード':'other','その他':'other','未分類':'other','住宅':'house','教養・教育':'edu','保険':'ins','税・社会保障':'skip','収入':'income'};
+function ysCsvRows(text){const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}
+  if(cur!==''||row.length){row.push(cur);rows.push(row)}return rows}
+function ysParseMF(text){
+  const rows=ysCsvRows(text.replace(/^\uFEFF/,'')),hd=rows[0]||[],ix=k=>hd.findIndex(h=>h.trim().replace(/"/g,'').startsWith(k));
+  const iC=ix('計算対象'),iD=ix('日付'),iA=ix('金額'),iL=ix('大項目'),iT=ix('振替');
+  if(iD<0||iA<0||iL<0)return null;
+  const months={};
+  rows.slice(1).forEach(r=>{if(r.length<=Math.max(iD,iA,iL))return;if(iC>=0&&String(r[iC]).trim()==='0')return;if(iT>=0&&String(r[iT]).trim()==='1')return;
+    const d=String(r[iD]).trim().match(/^(\d{4})[\/\-](\d{1,2})/);if(!d)return;const ym=d[1]+'-'+d[2].padStart(2,'0');
+    const amt=parseFloat(String(r[iA]).replace(/[,円\s]/g,''));if(isNaN(amt))return;
+    const cat=YSMF[String(r[iL]).trim()]||(amt>0?'income':'other');const M=months[ym]||(months[ym]={income:0,cats:{},house:0,edu:0,ins:0,n:0});M.n++;
+    if(cat==='income'||amt>0){if(amt>0)M.income+=amt;return}
+    if(cat==='skip')return;const v=-amt;if(cat==='house'||cat==='edu'||cat==='ins')M[cat]+=v;else M.cats[cat]=(M.cats[cat]||0)+v});
+  return months;
+}
+function ysImport(text){
+  const M=ysParseMF(text);if(!M||!Object.keys(M).length){ysMsg('マネーフォワード MEの入出金のCSVとして読めませんでした。「入出金」の画面からダウンロードしたファイルか確かめてください。');return}
+  const V=gtState(YOSANDEF),take0=Math.max(0,n(V.tedori)),h=ysHist(),yms=Object.keys(M).sort();
+  yms.forEach(ym=>{const m=M[ym],man=v=>Math.round(v/1000)/10,spent=man(Object.values(m.cats).reduce((s,v)=>s+v,0));
+    const take=m.income>0?man(m.income):take0,fixed=(m.house>0?man(m.house):n(V.house))+(m.edu>0?man(m.edu):n(V.edu))+(m.ins>0?man(m.ins):n(V.ins));
+    const old=h.find(r=>r.ym===ym),i=h.indexOf(old);const rec={ym,take,fixed,spent,remain:take-fixed-spent,asset:old?old.asset:null,csv:true,cats:Object.fromEntries(Object.entries(m.cats).map(([k,v])=>[k,man(v)]))};
+    if(i>=0)h[i]=rec;else h.push(rec)});
+  ysHistSave(h);
+  const last=M[yms[yms.length-1]];YS.cats.forEach(([id])=>{V['a_'+id]=last.cats[id]?Math.round(last.cats[id]/1000)/10:0;const el=document.getElementById('g_yosan_a_'+id);if(el)el.value=V['a_'+id]});
+  V.example=false;V.ysYm=yms[yms.length-1];gtSave(YOSANDEF);gtBar(YOSANDEF);gtRender(YOSANDEF);
+  ysMsg(`${yms.length}か月分（${ysYmLabel(yms[0])}〜${ysYmLabel(yms[yms.length-1])}）を記録し、${ysYmLabel(yms[yms.length-1])}の使った額を上の欄に入れました。振替と「計算対象外」の明細、税・社会保険料は除いています。`);
+  try{track('yosan_csv',{tool:'yosan'})}catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ysact]');if(!b)return;
+  if(b.dataset.ysact==='rec')ysRecord();
+  else if(b.dataset.ysact==='del'){ysHistSave(ysHist().filter(r=>r.ym!==b.dataset.ym));gtRender(YOSANDEF)}});
+document.addEventListener('change',e=>{if(e.target.id!=='ys-csv'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];
+  f.arrayBuffer().then(buf=>{let t=new TextDecoder('utf-8').decode(buf);if(!/日付/.test(t.slice(0,300))){try{t=new TextDecoder('shift_jis').decode(buf)}catch(err){}}ysImport(t)}).catch(()=>ysMsg('ファイルを読み込めませんでした。'));e.target.value=''});
