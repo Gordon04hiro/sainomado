@@ -220,5 +220,10 @@ ${boot}
   fs.writeFileSync(path.join(out,'sw.js'),read('src/sw.js').replace('__VER__',hash8(appCode+cssCode)));
   fs.writeFileSync(path.join(out,'CNAME'),SITE_URL.replace(/^https?:\/\//,'')+'\n');
   fs.writeFileSync(path.join(out,'.nojekyll'),'');
+  // 短いリンク（/ig /x /line /fb /card）にも、トップと同じ共有用の情報（タイトル・説明・画像）を入れる。
+  // LINEやFacebookにリンクを貼ったとき、プレビューのカードが出るようにするため（転送の前に読まれる）
+  {const top=fs.readFileSync(path.join(out,'index.html'),'utf8');
+   const tags=(top.match(/<meta (?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>/g)||[]).join('');
+   for(const k of Object.keys(SHORT)){const f=path.join(out,k,'index.html');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('<title>サイのまど</title>','<title>サイのまど｜住まいとお金の無料シミュレーション</title>'+tags))}}
   console.log(`✔ ${list.length}ページを作りました（記事 ${ARTS.length}本、うち下書き ${ARTS.filter(a=>a.draft).length}本）`);
 })();
