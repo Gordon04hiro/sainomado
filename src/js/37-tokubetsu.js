@@ -47,7 +47,7 @@ const TOKUBETSUDEF={id:'tokubetsu',title:'特別費カレンダー',example:'帰
   related:['yosan','minaoshi','lifeplan']
 };
 /* ---------- 固定費の見直し ---------- */
-const MNITEMS=[['phone','スマホ・通信','家族全員分。格安プランへの変更など'],['net','インターネット回線',''],['denki','電気・ガス','料金プランや会社の変更'],['hoken','保険料','生命保険・医療保険など（年払いは12で割る）'],['car','車の費用','ローン・自動車保険・駐車場など。台数を減らす・保険の見直し'],,['sub','サブスク・会費','動画・音楽・アプリ・ジムなど'],['house','住居費','住宅ローンの借り換え・家賃の見直し'],['other','その他','新聞・習い事・お小遣いなど']];
+const MNITEMS=[['phone','スマホ・通信','家族全員分。格安プランへの変更など'],['net','インターネット回線',''],['denki','電気・ガス','料金プランや会社の変更'],['hoken','保険料','生命保険・医療保険など（年払いは12で割る）'],['car','車の費用','ローン・自動車保険・駐車場など。台数を減らす・保険の見直し'],['sub','サブスク・会費','動画・音楽・アプリ・ジムなど'],['house','住居費','住宅ローンの借り換え・家賃の見直し'],['other','その他','新聞・習い事・お小遣いなど']];
 function minaoshiCalc(V){
   const items=MNITEMS.map(([id,nm])=>({id,nm,a:Math.max(0,n(V[id])),b:V[id+'2']===''||V[id+'2']==null?Math.max(0,n(V[id])):Math.max(0,n(V[id+'2']))}));
   const save=items.reduce((s,x)=>s+(x.a-x.b),0),r=n(V.rate)/100/12,years=Math.max(1,Math.round(n(V.years))||30),xs=[],cash=[],inv=[];
