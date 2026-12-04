@@ -36,7 +36,7 @@ function gtField(def,f,V){
   if(f.type==='sel') return `<label class="fld${fc}" data-gf="${def.id}_${f.id}"><span class="lab">${esc(f.l)}${fromTag(sr)}</span><select ${at}>${f.o.map(o=>`<option value="${o[0]}"${v===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select>${hint}</label>`;
   return `<label class="fld${fc}" data-gf="${def.id}_${f.id}"><span class="lab">${esc(f.l)}${fromTag(sr)}</span><span class="inp"><input ${at} type="number" inputmode="decimal" step="${f.st||1}" value="${esc(v)}"><span class="u">${f.u}</span></span>${hint}</label>`;
 }
-function gtVis(def){const V=gtState(def);def.groups.flatMap(g=>g.f).forEach(f=>{if(f.show){const el=document.querySelector(`[data-gf="${def.id}_${f.id}"]`);if(el)el.hidden=!f.show(V)}})}
+function gtVis(def){const V=gtState(def);def.groups.flatMap(g=>g.f).forEach(f=>{if(f.show){const el=document.querySelector(`[data-gf="${def.id}_${f.id}"]`);if(el)el.hidden=!f.show(V)}});document.querySelectorAll('.formgrid details.grp').forEach(d=>{const fs=[...d.querySelectorAll('[data-gf]')];d.hidden=fs.length>0&&fs.every(x=>x.hidden)})}
 function vGen(def,v){
   const V=gtState(def);
   v.innerHTML=`<div class="wrap"><div class="crumb"><a href="#home">サイのまど</a> › ${esc(def.title)}</div>
