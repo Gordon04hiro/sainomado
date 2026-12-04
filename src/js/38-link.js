@@ -15,8 +15,11 @@ const FROMLP={
   koujo(V,S){V.how='gross';V.gross=toGross(S.inc);
     V.kids=(kidAges(S).some(a=>a<19)||n(S.age)<40||(S.spouse==='yes'&&n(S.sage)<40))?'yes':'no';
     if(planBuy(S)){V.loan=Math.max(0,n(S.price)-n(S.down));V.rate=n(S.rate);V.term=n(S.term);V.year=Y0+Math.max(0,Math.round(n(S.buyAge)-n(S.age)))}},
-  furusato(V,S){V.gross=toGross(S.inc);V.sp=S.spouse==='yes'&&toGross(S.sinc)<=123?'yes':'no';
+  furusato(V,S){V.gross=toGross(S.inc);V.sp=S.spouse==='yes'&&toGross(S.sinc)<=136?'yes':'no';
     const a=kidAges(S);V.dep=a.filter(x=>(x>=16&&x<=18)||x>=23).length;V.tok=a.filter(x=>x>=19&&x<=22).length},
+  yosan(V,S){const sp=S.spouse==='yes';V.tedori=Math.round((n(S.inc)+(sp?n(S.sinc):0))/12*10)/10;V.adults=sp?2:1;V.kids=(S.kids||[]).length;
+    V.house=S.house==='own'?n(S.loanPay):n(S.rent);if(S.ins!=null&&S.ins!=='')V.ins=n(S.ins)},
+  kabe(V,S){if(S.spouse!=='yes')return;V.role='spouse';V.partner=toGross(S.inc);const s=n(S.sinc);V.inc=s<=110?s:toGross(s)},
   prepay(V,S){if(S.house==='own'&&n(S.loanPay)>0&&n(S.loanEnd)>n(S.age)){const y=Math.round(n(S.loanEnd)-n(S.age));V.years=y;V.rate=n(S.orate);V.bal=Math.round(pvLoan(n(S.loanPay),S.orate,y)/10)*10}}
 };
 Object.entries(FROMLP).forEach(([k,f])=>{if(GDEF[k])GDEF[k].fromLP=f});
@@ -29,6 +32,12 @@ const TOLP={
     name:'この条件で家を買う',apply(T,V){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=n(V.price);T.down=n(V.down);T.rate=n(V.rate);T.term=n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
   rent2buy:{t:'この家を買ったあとの家計を確かめる',d:(V,R)=>`今の家賃と同じ負担で買える家（約${fmt(R.price)}万円）を買うパターンを、ライフプラン診断に追加して確かめられます。`,
     name:'家賃と同じ負担で買う',apply(T,V,R){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=Math.round(R.price);T.down=n(V.down);T.rate=n(V.rate);T.term=R.term||n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
+  kabe:{t:'この働き方で、95歳までの家計を確かめる',d:(V,R)=>`年収${fmt(n(V.inc))}万円で働くパターンを、ライフプラン診断に追加します。配偶者の手取りに、配偶者の税金・家族手当の減少を差し引いた「家族に残るお金」約${fmt(Math.round(R.house))}万円を入れます。`,
+    name:'働き方を変える',apply(T,V,R){if(V.role==='spouse'){T.spouse='yes';T.sinc=Math.round(R.house)}else T.inc=Math.round(R.net)}},
+  toushi:{t:'この投資をしたあとの家計を確かめる',d:(V,R)=>`自己資金${fmt(Math.round(R.own))}万円で買い、毎年の手残り（税引後）と${R.N}年後の売却の手取りが入るパターンを、ライフプラン診断に追加します。`,
+    name:'不動産投資をする',apply(T,V,R){const a=Math.round(n(T.age));const ev=[{name:'不動産投資：自己資金',age:a,amt:Math.round(R.own),kind:'out'}];
+      R.rows.forEach((r,k)=>{const amt=Math.round(r.cfa+(k===R.N-1?R.proceeds:0));if(amt)ev.push({name:k===R.N-1?'不動産投資：手残り＋売却の手取り':'不動産投資：手残り（税引後）',age:a+k+1,amt:Math.abs(amt),kind:amt>=0?'in':'out'})});
+      T.events=(T.events||[]).concat(ev)}},
   zoyo:{t:'援助を受けたあとの家計を確かめる',d:(V,R)=>`親などから${fmt(n(V.amount))}万円の援助を受けるパターンを、ライフプラン診断に追加して確かめられます（贈与税の目安を引いた額で入れます）。`,
     name:'親から援助を受ける',apply(T,V,R){const tax=R.canHouse?Math.min(R.A,R.B,R.C):R.A;const age=planBuy(T)?Math.round(n(T.buyAge)):Math.round(n(T.age));
       T.events=(T.events||[]).concat([{name:'住宅資金などの贈与（贈与税の目安より）',age,amt:Math.max(0,Math.round(n(V.amount)-n(tax))),kind:'in'}])}}
@@ -51,6 +60,8 @@ function nextHTML(S){
     if(n(S.loanPay)>0&&n(S.loanEnd)>n(S.age))L.push(['sell','今の家を売ったら手元にいくら残る','毎月の返済額と完済の年齢から逆算したローンの残りを入れて、売却・住み替えシミュレーターを開きます。'])}
   if(S.house==='rent')L.push(['rent2buy','今の家賃で買える家',`家賃${n(S.rent)}万円と同じ負担で、いくらの家が買えるかを計算します。`]);
   if(S.spouse==='yes'||(S.kids||[]).length)L.splice(Math.min(L.length,2),0,['hoshou','もしものときに必要な保障額',`${(S.kids||[]).length?'子ども'+(S.kids||[]).length+'人の教育費や':''}今の住まいから、家計を支える人が亡くなった場合に、遺族年金と貯蓄でどこまでまかなえるかを計算します。`]);
+  if(S.spouse==='yes'&&n(S.sinc)>0&&n(S.sinc)<=180)L.push(['kabe','配偶者の働き方と年収の壁',`配偶者の手取り${fmt(n(S.sinc))}万円の働き方で、税金・社会保険料・家族に残るお金がどう変わるかと、「働き損」の範囲を計算します。`]);
+  if(n(S.inc)>0)L.push(['yosan','毎月の予算に落とし込む','この計画の手取りと家族の人数から、食費・光熱費など費目ごとの毎月の予算の目安を出し、月末の答え合わせもできます。']);
   if(n(S.inc)>0)L.push(['iryou','病気・けがで働けなくなったら',`入院や休職のときの医療費と収入の減り方を、高額療養費・傷病手当金を入れて計算し、貯蓄で足りるかを確かめます。`]);
   if(n(S.inc)>0)L.push(['furusato','ふるさと納税の上限','年収と家族から、自己負担2,000円ですむ上限の目安を出します。']);
   if(n(S.age)>=40)L.push(['souzoku','親の家・相続の準備','相続が起きる前に確かめておきたいことを、順番にチェックできます。']);

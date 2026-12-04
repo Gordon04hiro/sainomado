@@ -99,7 +99,7 @@ const KSDEF={id:'kasu',title:'貸す・売る 比べる診断',example:'築10年
      <div class="taxnote">計算は<b>目安</b>です。不動産所得の税金は、本業の所得に足した分にかかる税率の目安で計算しています（赤字の場合の損益通算の制限、事業的規模の判定、青色申告の特典などは省略）。減価償却は、住んでいた期間を非業務用の償却、貸してからを法定耐用年数の定額法で計算しています。売るときの税金は、売却・住み替えシミュレーターと同じ計算です。実際の申告は税務署や税理士に確かめてください。</div>`;
   },
   dock:(V,R)=>[R.N+'年貸してから売ると',(R.diff>=0?'+':'▲')+fmt(Math.abs(R.diff))+' 万円',R.diff<0],
-  related:['souba','sell','akiya']
+  related:['toushi','souba','sell']
 };
 GDEF.kasu=KSDEF;
 SHARE.kasu={get:()=>gtState(KSDEF),set:d=>{GT.kasu=d}};

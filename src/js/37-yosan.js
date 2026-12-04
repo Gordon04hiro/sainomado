@@ -65,6 +65,8 @@ const YOSANDEF={id:'yosan',title:'毎月の予算の目安と答え合わせ',ex
     return `<h2>計算結果</h2><p class="unit">入力するたびに自動で更新されます（単位：円／月）。</p>
     <div class="panels"><section class="panel"><div class="ph"><span class="nm">毎月やりくりに使える金額</span></div><div class="kv">${kvRow('手取り − 先に取り分けるお金',ysYen(R.free)+'<small>円</small>')}${kvRow('1週間あたり',ysYen(R.free/4.3)+'<small>円</small>')}</div></section>
      <section class="panel"><div class="ph"><span class="nm">先に取り分けるお金</span></div><div class="kv">${kvRow('住居費',ysYen(R.house)+'<small>円</small>')}${kvRow('学費・習い事',ysYen(R.edu)+'<small>円</small>')}${kvRow('保険料',ysYen(R.ins)+'<small>円</small>')}${kvRow('先取り貯金',ysYen(R.save)+'<small>円</small>')}</div></section></div>
+    <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 8px">費目ごとの予算${R.done.length?'と使った額':''}（万円／月）</h3>
+     ${vzHBars(R.rows.map(r=>({label:r.label,a:r.budget/10000,b:r.actual==null?null:r.actual/10000,c:r.avg/10000})),['今月の予算',R.done.length?'使った額':'','全国平均（同じ人数）'])}</section>
     <h3 style="margin-top:22px">費目ごとの予算の目安</h3>
     <div class="cfwrap"><table class="cf fit"><thead><tr><th>費目</th><th>今月の予算</th><th>1週間あたり</th><th>全国平均（${R.people}人の目安）</th><th>使った額</th><th>予算との差</th></tr></thead><tbody>${tr}${tot}</tbody></table></div>
     <section class="advice"><h3>入力した条件で計算すると</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></section>${check}

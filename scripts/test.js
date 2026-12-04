@@ -154,7 +154,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('質問の途中は結果を出さない',d.getElementById('result').hidden===true);
    w.close();}
 
-  {const w=await open('index.html'),d=w.document;check('トップに「目的から選ぶ」タブが4つある',d.querySelectorAll('.purpose [data-ptab]').length===4&&d.querySelectorAll('.pgroup').length===4);
+  {const w=await open('index.html'),d=w.document;check('トップに「目的から選ぶ」タブが5つある',d.querySelectorAll('.purpose [data-ptab]').length===5&&d.querySelectorAll('.pgroup').length===5);
    check('最初は1つ目のグループだけ表示',!d.getElementById('p-buy').hidden&&d.getElementById('p-sell').hidden&&d.getElementById('p-life').hidden);
    click(w,'[data-ptab="p-inherit"]');check('タブを押すとそのグループだけ表示',!d.getElementById('p-inherit').hidden&&d.getElementById('p-buy').hidden&&d.querySelector('[data-ptab="p-inherit"]').getAttribute('aria-selected')==='true');
    check('同じアイコンのツールがない（賃貸vs持ち家と中古住宅チェック）',d.querySelector('#p-buy a[href$="chuko.html"] .ic')?.innerHTML!==d.querySelector('#p-buy a[href$="vs.html"] .ic')?.innerHTML);w.close();}
@@ -275,6 +275,8 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('年収600万円なら所得税は約14.5万円の目安（2026年の基礎控除104万円で計算）',/所得税は年約14\.5万円/.test(d.getElementById('gresult').textContent));w.close();}
 
   {const w=await open('chukai.html');const d=w.document;check('仲介手数料：3,000万円なら上限1,056,000円（3%＋6万円＋消費税）',/^1,056,000/.test(T(d,'.panel .kv b')[0]||''),T(d,'.panel .kv b')[0]);set(w,'g_chukai_price','600');await wait(400);check('600万円なら原則264,000円・特例33万円も表示',/^264,000/.test(T(d,'.panel .kv b')[0]||'')&&/330,000/.test(d.getElementById('gresult').textContent),T(d,'.panel .kv b')[0]);w.close();}
+  {let ok=true;for(const id of ['kabe','toushi']){const w=await open(id+'.html');ok=ok&&!!w.document.querySelector('[data-act="gt2lp"]')&&!!w.document.querySelector('#gresult svg.chart');w.close()}
+   check('年収の壁・不動産投資：グラフがあり、結果をライフプラン診断のパターンに追加できる',ok);}
   {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
    check('不動産投資：入力例で表面利回り10.00%、耐用年数6年（簡便法）、10年後の売却とIRRが出る',/表面利回り10\.00%/.test(t)&&/6年/.test(t)&&/IRR/.test(t)&&!/NaN|undefined|Infinity/.test(t));
    set(w,'g_toushi_rate','4.5');await wait(400);t=d.getElementById('gresult').textContent;check('不動産投資：金利を上げると、もしもの比較にも反映され計算が壊れない',/金利が2%上がる/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
@@ -405,9 +407,9 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   console.log('\n■ メニュー・導線');
   {const w=await open('sell.html');const d=w.document;
    check('ヘッダーに「目的から探す」とライフプラン診断のボタン',!!d.querySelector('.gmenu')&&!!d.querySelector('.gnav .gcta'));
-   check('メニューに4つの目的とガイド',d.querySelectorAll('#mega .mcol').length===4&&d.querySelectorAll('#mega .mguide').length===4);
+   check('メニューに5つの目的（事業・投資を含む）とガイド',d.querySelectorAll('#mega .mcol').length===5&&d.querySelectorAll('#mega .mguide').length===4);
    click(w,'.gmenu');check('押すとメニューが開く',!d.getElementById('mega').hidden&&d.querySelector('.gmenu').getAttribute('aria-expanded')==='true');
-   check('フッターを目的ごとに整理',d.querySelectorAll('footer .fcols .mcol').length===5);
+   check('フッターを目的ごとに整理',d.querySelectorAll('footer .fcols .mcol').length===6);
    check('ツールのページに「あわせて使いたいツール」',d.querySelectorAll('.tnext a').length>=2);
    const h=require('fs').readFileSync('dist/articles/sell-cost.html','utf8');check('記事のパンくずにガイド',/<div class="crumb">[^]*?guide\/sell\.html/.test(h));}
   console.log('\n■ 売却相場の目安');
