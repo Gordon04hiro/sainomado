@@ -113,7 +113,7 @@ function sim(S,opt){
       if(k>=0&&k<=17) iAl+=rank>=3?CFG.allowance.third:(k<=2?CFG.allowance.u3:CFG.allowance.std);
       eEdu+=eduCost(k,c)*f;
     });
-    let eLive=n(S.live)*12*f*(a>=n(S.workEnd)?n(S.retRatio)/100:1);
+    let eLive=(n(S.live)*12+n(S.toku))*f*(a>=n(S.workEnd)?n(S.retRatio)/100:1);
     // 住まい
     let eHouse=0,eOne=0,eRent=0,eHcost=0,eHpay=0,eBuyCost=0,eDown=0;
     if(S.house==='rent') eRent=n(S.rent)*12;
@@ -248,6 +248,7 @@ const GROUPS=[
   {id:'hdep',l:'家の価値の変わり方',u:'%/年',st:.1,h:'建物は年々価値が下がります。戸建て・マンションとも−1〜−2%程度で見込むことが多い',show:S=>S.house!=='rent',pre:'hdep',rec:-1.5}]},
  {t:'毎月の支出',f:[
   {id:'live',easy:1,l:'生活費（住居費・保険料以外）',u:'万円/月',h:'食費・光熱費・通信費・お小遣いなど'},
+  {id:'toku',l:'年に数回の出費（特別費）',u:'万円/年',h:'帰省・旅行・車検・自動車税・冠婚葬祭・家電の買い替えなど、生活費（月）に入れていない分。車の買い替えと固定資産税は別の欄です',link:['#tokubetsu','特別費カレンダーで計算する']},
   {id:'retRatio',l:'退職後の生活費',u:'%',h:'今の生活費に対する割合',pre:'retRatio',rec:80},
   {id:'ins',l:'保険料',u:'万円/月',h:'生命保険・医療保険・がん保険など。積立型の保険も含めた、払っている額',show:S=>!insOn(S)},
   {id:'insEnd',l:'保険料を払い終える年齢',u:'歳',show:S=>!insOn(S)}],insl:1},
@@ -288,7 +289,7 @@ function fieldsHTML(g,S){
   }).join('');
 }
 function fieldHTML(f,S,who){
-  const hint=f.h&&!who?`<span class="hint">${esc(f.h)}</span>`:'';
+  const hint=f.h&&!who?`<span class="hint">${esc(f.h)}${f.link?` <a href="${f.link[0]}">${esc(f.link[1])} →</a>`:''}</span>`:'';
   const lab=who?`<span class="lab who">${who}</span>`:`<span class="lab">${esc(f.l)}</span>`;
   if(f.type==='sel') return `<label class="fld" data-f="${f.id}"${f.easy?'':' data-adv'}><span class="lab">${esc(f.l)}</span><select id="f_${f.id}" data-k="${f.id}">${f.o.map(o=>`<option value="${o[0]}"${S[f.id]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>${hint}</label>`;
   return `<label class="fld" data-f="${f.id}"${f.easy?'':' data-adv'}${who?` aria-label="${esc(f.l)}"`:''}>${lab}<span class="inp"><input id="f_${f.id}" data-k="${f.id}" type="number" inputmode="decimal" step="${f.st||1}" value="${esc(S[f.id])}"><span class="u">${f.u}</span></span>${f.pre?preHTML(f.pre,'f_'+f.id,S[f.id],f.rec,f.recNote):''}${f.none?`<span class="pre none" role="group"><button type="button" data-act="pre" data-for="f_${f.id}" data-v="0" aria-pressed="${S[f.id]!==''&&S[f.id]!=null&&+S[f.id]===0}">${f.none}</button></span>`:''}${hint}</label>`;

@@ -17,7 +17,7 @@ const FROMLP={
     if(planBuy(S)){V.loan=Math.max(0,n(S.price)-n(S.down));V.rate=n(S.rate);V.term=n(S.term);V.year=Y0+Math.max(0,Math.round(n(S.buyAge)-n(S.age)))}},
   furusato(V,S){V.gross=toGross(S.inc);V.sp=S.spouse==='yes'&&toGross(S.sinc)<=136?'yes':'no';
     const a=kidAges(S);V.dep=a.filter(x=>(x>=16&&x<=18)||x>=23).length;V.tok=a.filter(x=>x>=19&&x<=22).length},
-  yosan(V,S){const sp=S.spouse==='yes';V.tedori=Math.round((n(S.inc)+(sp?n(S.sinc):0))/12*10)/10;V.adults=sp?2:1;V.kids=(S.kids||[]).length;
+  yosan(V,S){const sp=S.spouse==='yes';if(n(S.toku)>0)V.toku=Math.round(n(S.toku)/12*10)/10;V.tedori=Math.round((n(S.inc)+(sp?n(S.sinc):0))/12*10)/10;V.adults=sp?2:1;V.kids=(S.kids||[]).length;
     V.house=S.house==='own'?n(S.loanPay):n(S.rent);if(S.ins!=null&&S.ins!=='')V.ins=n(S.ins)},
   tokubetsu(V,S){V.cars=carOn(S)?'1':'0';V.home=S.house==='rent'?'rent':'own';const k=(S.kids||[]).length;V.kids=String(Math.min(4,k))},
   kabe(V,S){if(S.spouse!=='yes')return;V.role='spouse';V.partner=toGross(S.inc);const s=n(S.sinc);V.inc=s<=110?s:toGross(s)},
@@ -33,8 +33,8 @@ const TOLP={
     name:'この条件で家を買う',apply(T,V){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=n(V.price);T.down=n(V.down);T.rate=n(V.rate);T.term=n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
   rent2buy:{t:'この家を買ったあとの家計を確かめる',d:(V,R)=>`今の家賃と同じ負担で買える家（約${fmt(R.price)}万円）を買うパターンを、ライフプラン診断に追加して確かめられます。`,
     name:'家賃と同じ負担で買う',apply(T,V,R){T.house='buy';T.buyAge=Math.max(Math.round(n(T.age)),Math.round(n(V.age)));T.price=Math.round(R.price);T.down=n(V.down);T.rate=n(V.rate);T.term=R.term||n(V.term);if(!(n(T.rent)>0))T.rent=n(V.rent)||8}},
-  tokubetsu:{t:'特別費を入れて、95歳までの家計を確かめる',d:(V,R)=>`特別費（月${fmt(Math.round((R.avgM-R.koteiM)*10)/10)}万円。固定資産税は診断の「固定資産税・修繕など」に入っているので除きます）を生活費に足したパターンを、ライフプラン診断に追加します。今の生活費に特別費が入っていない場合に使ってください。`,
-    name:'特別費を入れる',apply(T,V,R){T.live=Math.round((n(T.live)+R.avgM-(T.house==='rent'?0:R.koteiM))*10)/10}},
+  tokubetsu:{t:'ライフプラン診断の「特別費」に入れる',d:(V,R)=>`1年あたりの特別費 約${fmt(Math.round((R.avgM-R.koteiM)*12))}万円を、ライフプラン診断の「年に数回の出費（特別費）」に入れます（固定資産税は診断の別の欄にあるので除きます）。`,
+    name:'特別費を入れる',apply(T,V,R){T.toku=Math.round((R.avgM-(T.house==='rent'?0:R.koteiM))*12)}},
   minaoshi:{t:'見直したあとの家計を確かめる',d:(V,R)=>`固定費が毎月${fmt(Math.round(R.save*10)/10)}万円減るパターンを、ライフプラン診断に追加します（保険は保険料、住居費は家賃・ローン返済、ほかは生活費から引きます）。`,
     name:'固定費を見直す',apply(T,V,R){const d=id=>{const x=R.items.find(i=>i.id===id);return x?x.a-x.b:0},r=v=>Math.round(v*100)/100;
       T.live=r(Math.max(0,n(T.live)-['phone','net','denki','car','sub','other'].reduce((s,k)=>s+d(k),0)));if(T.ins!=null&&T.ins!=='')T.ins=r(Math.max(0,n(T.ins)-d('hoken')));
@@ -50,9 +50,12 @@ const TOLP={
       T.events=(T.events||[]).concat([{name:'住宅資金などの贈与（贈与税の目安より）',age,amt:Math.max(0,Math.round(n(V.amount)-n(tax))),kind:'in'}])}}
 };
 Object.entries(TOLP).forEach(([k,o])=>{if(GDEF[k])GDEF[k].toLP=o});
-function gtBridge(def,V,R){const o=def.toLP;return o?bridgeHTML(o.t,o.d(V,R),'gt2lp" data-id="'+def.id):''}
+function gtBridge(def,V,R){const o=def.toLP;if(o&&def.id==='tokubetsu')return `<section class="lpbridge"><b>${o.t}</b><p>${o.d(V,R)}</p><button class="btn small primary" data-act="gt2lp" data-id="tokubetsu">診断に入れる</button><span class="unit">今の診断の、すべてのパターンの「特別費」の欄が、この金額に置きかわります。</span></section>`;return o?bridgeHTML(o.t,o.d(V,R),'gt2lp" data-id="'+def.id):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gt2lp"]');if(!b)return;const def=GDEF[b.dataset.id];if(!def||!def.toLP)return;
-  const V=gtState(def),R=def.calc(V);lpAddPattern(def.toLP.name,T=>def.toLP.apply(T,V,R))});
+  const V=gtState(def),R=def.calc(V);
+  /* 特別費は、別のパターンにせず、今の診断のすべてのパターンの欄にそのまま入れる */
+  if(def.id==='tokubetsu'&&typeof LP!=='undefined'&&LP&&LP.plans&&LP.plans.A&&!LP.example){Object.keys(LP.plans).forEach(k=>{if(LP.plans[k])def.toLP.apply(LP.plans[k],V,R)});try{localStorage.setItem(LKEY,JSON.stringify(LP))}catch(e){}location.href=pageURL('lifeplan');return}
+  lpAddPattern(def.toLP.name,T=>def.toLP.apply(T,V,R))});
 
 /* ライフプラン診断の「次に確かめること」：今のパターンの入力に合わせて、使うと役立つツールを最大4つ */
 function nextHTML(S){
