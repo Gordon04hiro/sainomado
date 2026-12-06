@@ -28,7 +28,7 @@ function loanBorrow(V,R){const p=(typeof loanRec==='function'?loanRec(V,R).price
 function zoyoNet(V,R){const tax=R.canHouse?Math.min(R.A,R.B,R.C):R.A;return Math.max(0,Math.round(n(V.amount)-n(tax)))}
 Object.entries(TOTOOLS).forEach(([k,a])=>{if(GDEF[k])GDEF[k].toTools=a});
 function toToolsHTML(def,V,R){const a=def.toTools;if(!a||!a.length)return '';
-  return `<section class="handoff"><h3>続けて確かめる</h3>${a.map((o,i)=>GDEF[o.to]?`<div class="hrow"><p>${esc(o.d(V,R))}</p><button type="button" class="btn small primary" data-act="handoff" data-from="${def.id}" data-i="${i}">${esc(o.t)} →</button></div>`:'').join('')}
+  return `<section class="handoff"><h3>続けて確かめる</h3>${a.map((o,i)=>GDEF[o.to]&&(!o.when||o.when(V,R))?`<div class="hrow"><p>${esc(o.d(V,R))}</p><button type="button" class="btn small primary" data-act="handoff" data-from="${def.id}" data-i="${i}">${esc(o.t)} →</button></div>`:'').join('')}
    <p class="unit" style="margin:6px 0 0">結果は<a href="#matome">わが家のまとめ</a>にも集まります。</p></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="handoff"]');if(!b)return;const def=GDEF[b.dataset.from];if(!def||!def.toTools)return;
   const o=def.toTools[+b.dataset.i],V=gtState(def),R=def.calc(V);track('handoff',{tool:def.id,name:o.to});gtHand(o.to,o.v(V,R),TITLES[def.id]||def.title)});

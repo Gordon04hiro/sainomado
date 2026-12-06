@@ -73,34 +73,55 @@ const TOKUBETSUDEF={id:'tokubetsu',title:'特別費カレンダー',example:'車
 };
 /* ---------- 固定費の見直し ---------- */
 const MNITEMS=[['phone','スマホ・通信','家族全員分。格安プランへの変更など'],['net','インターネット回線',''],['denki','電気・ガス','料金プランや会社の変更'],['hoken','保険料','生命保険・医療保険など（年払いは12で割る）'],['car','車の費用','ローン・自動車保険・駐車場など。台数を減らす・保険の見直し'],['sub','サブスク・会費','動画・音楽・アプリ・ジムなど'],['house','住居費','住宅ローンの借り換え・家賃の見直し'],['other','その他','新聞・習い事・お小遣いなど']];
+/* 質問の答えから、費目ごとの「今」と「見直したあと」を作る。細かく調整の欄（x_〜）があれば優先 */
+function mnPairs(V){
+  const o=k=>{const x=V['x_'+k];return x===''||x==null||isNaN(parseFloat(x))?null:Math.max(0,parseFloat(x))};
+  const ph=Math.round(n(V.phones)),big=V.carrier==='big',P={};
+  P.phone=[ph*(big?0.75:0.25),ph*0.25,big&&ph?`${ph}台を格安プラン（1台月2,500円くらい）にする`:''];
+  P.net=[0,0,''];
+  const ene=Math.max(0,n(V.energy));P.denki=[ene,V.energyDo==='yes'?ene*0.93:ene,V.energyDo==='yes'?'電気・ガスの料金プランや会社を見直す（7%くらい安く）':''];
+  const ins=Math.max(0,n(V.insAmt));P.hoken=[ins,V.insDo==='yes'?ins*0.75:ins,V.insDo==='yes'?'必要保障額に合わせて保険を見直す（2〜3割安く）':''];
+  const cars=Math.round(n(V.cars)),carNow=cars*3;P.car=[carNow,V.carDo==='one'&&cars>0?carNow-3:V.carDo==='hoken'&&cars>0?carNow-0.3*cars:carNow,V.carDo==='one'&&cars>0?'車を1台減らす（駐車場・保険・税金・ガソリンなどで月3万円くらい）':V.carDo==='hoken'&&cars>0?'自動車保険を見直す（1台月3,000円くらい）':''];
+  const sub=Math.max(0,n(V.subAmt));P.sub=[sub,V.subDo==='yes'?sub/2:sub,V.subDo==='yes'?'使っていないサブスクをやめる（半分に）':''];
+  P.house=[0,0,''];P.other=[0,0,''];
+  return MNITEMS.map(([id,nm])=>{const p=P[id]||[0,0,''],a=o(id)??p[0],b=o(id+'2')??(o(id)!=null&&!p[2]?a:p[1]);return{id,nm,a,b,todo:p[2]}});
+}
 function minaoshiCalc(V){
-  const items=MNITEMS.map(([id,nm])=>({id,nm,a:Math.max(0,n(V[id])),b:V[id+'2']===''||V[id+'2']==null?Math.max(0,n(V[id])):Math.max(0,n(V[id+'2']))}));
+  const items=mnPairs(V);
   const save=items.reduce((s,x)=>s+(x.a-x.b),0),r=n(V.rate)/100/12,years=Math.max(1,Math.round(n(V.years))||30),xs=[],cash=[],inv=[];
   let c=0,v=0;for(let y=0;y<=years;y++){xs.push(y);cash.push(c);inv.push(v);for(let m=0;m<12;m++){c+=save;v=v*(1+r)+save}}
   return{items,save,year:save*12,years,xs,cash,inv,end:inv[years],endCash:cash[years]};
 }
-const MINAOSHIDEF={id:'minaoshi',title:'固定費の見直し',example:'スマホ2台で月1.6万円→0.6万円、保険を月2.4万円→1.6万円など',
-  lead:'スマホ・保険・車・サブスクなど、毎月決まって出ていく固定費の「今」と「見直したあと」を入れると、1か月・1年でいくら浮くか、浮いた分を積み立て・運用すると何年後にいくらになるかを計算します。',
-  guide:`<p style="margin:0 0 6px">固定費は<b>一度見直せば、何もしなくても毎月効く</b>のが強みです。通帳・クレジットカードの明細の「毎月同じ額の引き落とし」を拾ってください。</p><ul style="margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.8"><li>「見直したあと」は、乗り換え先の料金表や見積もりの金額。まだ決めていなければ空欄（今のまま）で大丈夫です。</li><li>保険は、<a href="#hoshou">必要保障額の目安</a>で必要な額を確かめてから見直すと、減らしすぎ・残しすぎを防げます。</li></ul>`,
-  base:()=>({phone:1.6,phone2:0.6,net:0.5,net2:'',denki:1.8,denki2:1.6,hoken:2.4,hoken2:1.6,car:3,car2:'',sub:0.8,sub2:0.4,house:9,house2:'',other:0,other2:'',rate:3,years:30}),
+const MINAOSHIDEF={id:'minaoshi',title:'固定費の見直し',example:'スマホ2台（大手キャリア）・保険料 月2万円・車1台・サブスク 月6,000円',
+  lead:'いくつかの質問に答えて「見直す」を選ぶだけで、毎月・毎年いくら浮くか、浮いたお金を積み立てると何年後にいくらになるかがわかります。金額は答えから目安を自動で入れます。',
+  base:()=>({phones:'2',carrier:'big',energy:1.5,energyDo:'yes',insAmt:2,insDo:'yes',cars:'1',carDo:'hoken',subAmt:0.6,subDo:'yes',rate:3,years:30,detail:'no'}),
   groups:[
-   {g:'毎月の固定費',s:'左に今、右に見直したあと（空欄なら今のまま）',f:MNITEMS.flatMap(([id,nm,h])=>[{id,l:nm+'（今）',u:'万円',st:0.1,keep:true,h},{id:id+'2',l:nm+'（見直したあと）',u:'万円',st:0.1,keep:true}])},
+   {g:'かんたん質問',s:'今の状況と、見直すかどうかを選んでください',f:[
+    {id:'phones',l:'スマホは家族で何台',type:'sel',o:[['0','0台'],['1','1台'],['2','2台'],['3','3台'],['4','4台'],['5','5台']]},
+    {id:'carrier',l:'今のスマホのプラン',type:'sel',o:[['big','大手キャリア（ドコモ・au・ソフトバンク）'],['cheap','格安プラン・格安SIM']],show:V=>n(V.phones)>0},
+    {id:'energy',l:'電気代＋ガス代（月）',u:'万円',st:0.1,keep:true,h:'1年の平均。わからなければ1.5万円くらい'},
+    {id:'energyDo',l:'電気・ガスのプランを見直す',type:'sel',o:[['yes','見直す'],['no','見直さない']]},
+    {id:'insAmt',l:'保険料（月）',u:'万円',st:0.1,keep:true,h:'生命保険・医療保険・がん保険などの合計'},
+    {id:'insDo',l:'保険を見直す',type:'sel',o:[['yes','必要な保障に合わせて見直す'],['no','見直さない']]},
+    {id:'cars',l:'車は何台',type:'sel',o:[['0','持っていない'],['1','1台'],['2','2台'],['3','3台']]},
+    {id:'carDo',l:'車の見直し',type:'sel',o:[['no','見直さない'],['hoken','自動車保険を見直す'],['one','1台減らす']],show:V=>n(V.cars)>0},
+    {id:'subAmt',l:'サブスク・会費（月）',u:'万円',st:0.1,keep:true,h:'動画・音楽・アプリ・ジム・オンラインサービスなど'},
+    {id:'subDo',l:'使っていないサブスクをやめる',type:'sel',o:[['yes','やめる'],['no','このまま']]},
+    {id:'detail',l:'金額を細かく変えたい',type:'sel',o:[['no','このままでいい'],['yes','細かく調整する']]}]},
+   {g:'細かく調整する（任意）',s:'空欄なら、上の答えから自動で計算します（万円／月）',f:MNITEMS.flatMap(([id,nm,h])=>[{id:'x_'+id,l:nm+'（今）',u:'万円',st:0.1,keep:true,h,show:V=>V.detail==='yes'},{id:'x_'+id+'2',l:nm+'（見直したあと）',u:'万円',st:0.1,keep:true,show:V=>V.detail==='yes'}])},
    {g:'浮いたお金の使い方',f:[{id:'rate',l:'積み立てて運用するときの利回り',u:'%',st:0.5,h:'預金なら0%、NISAで投資信託なら3〜4%を目安に'},{id:'years',l:'何年続けるか',u:'年'}]}
   ],
   calc:V=>minaoshiCalc(V),
   result(V,R){
-    const tips=[];
-    tips.push(R.save>0?`見直しで<b>毎月${tbM(R.save)}万円</b>、<b>1年で${tbM(R.year)}万円</b>浮きます。`:'「見直したあと」の欄に、乗り換え先の金額を入れてください。');
-    if(R.save>0)tips.push(`浮いた分を${R.years}年間ためると<b>${tbM(R.endCash)}万円</b>、年${n(V.rate)}%で運用しながら積み立てると<b>${tbM(R.end)}万円</b>になる計算です。`);
-    const top=R.items.filter(x=>x.a-x.b>0).sort((a,b)=>(b.a-b.b)-(a.a-a.b));if(top.length)tips.push(`効果が大きいのは${top.slice(0,3).map(x=>`${x.nm}（月${tbM(x.a-x.b)}万円）`).join('、')}です。`);
-    tips.push('浮いたお金は、使わないうちに先取り貯金やNISAの積立に回すのがコツです。<a href="#lifeplan">ライフプラン診断</a>に反映すると、95歳までの貯蓄の変わり方も確かめられます。');
-    return `<h2>計算結果</h2><p class="unit">入力するたびに自動で更新されます（単位：万円）。</p>
-    <div class="panels"><section class="panel"><div class="ph"><span class="nm">見直しの効果</span></div><div class="kv">${kvRow('毎月',tbM(R.save)+'<small>万円</small>')}${kvRow('1年',tbM(R.year)+'<small>万円</small>')}${kvRow(R.years+'年で（ためるだけ）',tbM(R.endCash)+'<small>万円</small>')}${kvRow(R.years+'年で（運用しながら）',tbM(R.end)+'<small>万円</small>')}</div></section></div>
-    <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 8px">費目ごとの、今と見直したあと（万円／月）</h3>${vzHBars(R.items.filter(x=>x.a>0).map(x=>({label:x.nm,a:x.a,b:x.b})),['今','見直したあと'])}</section>
+    const yen=v=>(Math.round(v*100)*100).toLocaleString('ja-JP'),todo=R.items.filter(x=>x.a-x.b>0);
+    return `<h2>計算結果</h2>
+    <section class="panel" style="text-align:center;padding:18px 14px"><div class="unit">見直しで浮くお金</div><div style="font-size:32px;font-weight:800;color:var(--brand);margin:4px 0">毎月 ${yen(R.save)}円</div><div class="unit">1年で${yen(R.year)}円。${R.save>0?`${R.years}年積み立てて運用すると約${tbM(R.end)}万円（年${n(V.rate)}%の場合）`:''}</div></section>
+    ${todo.length?`<section class="advice" style="margin-top:14px"><h3>やることリスト（効果の大きい順）</h3><ul>${todo.sort((a,b)=>(b.a-b.b)-(a.a-a.b)).map(x=>`<li><b>${x.todo||x.nm+'を見直す'}</b>：毎月 約${yen(x.a-x.b)}円${x.id==='hoken'?'（<a href="#hoshou">必要保障額の目安</a>で、減らしすぎていないか確かめてから）':''}</li>`).join('')}</ul></section>`:'<section class="advice" style="margin-top:14px"><h3>見直す項目を選んでください</h3><ul><li>上の質問で「見直す」を選ぶと、浮くお金が出ます。</li></ul></section>'}
+    <section class="chartcard"><h3 style="font-size:16px;margin:0 0 8px">費目ごとの、今と見直したあと（万円／月）</h3>${vzHBars(R.items.filter(x=>x.a>0).map(x=>({label:x.nm,a:x.a,b:x.b})),['今','見直したあと'])}</section>
     ${R.save>0?`<section class="chartcard"><h3 style="font-size:16px;margin:0 0 8px">浮いたお金の育ち方</h3>${vzLine({xs:R.xs,series:[{name:'運用しながら積み立て',color:'var(--brand)',vals:R.inv,fill:1},{name:'ためるだけ',color:'var(--muted)',vals:R.cash,dash:1}],xFmt:v=>v+'年',aria:'浮いたお金の育ち方',rd:i=>`<span><b>${R.xs[i]}年後</b></span><span>運用 <b>${tbM(R.inv[i])}</b>万円</span><span>ためるだけ <b>${tbM(R.cash[i])}</b>万円</span>`})}</section>`:''}
-    <section class="advice"><h3>入力した条件で計算すると</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></section>`;
+    <p class="unit">金額は一般的な目安です。実際の料金は、乗り換え先の料金表や見積もりで確かめて「細かく調整する」に入れてください。浮いたお金は、使わないうちに先取り貯金やNISAの積立に回すのがコツです。</p>`;
   },
-  dock:(V,R)=>['浮くお金（月）',tbM(R.save)+' 万円',false],
+  dock:(V,R)=>['浮くお金（月）',(Math.round(R.save*100)*100).toLocaleString('ja-JP')+' 円',false],
   related:['yosan','tokubetsu','hoshou']
 };
 TOKUBETSUDEF.toTools=[{to:'yosan',t:'毎月の予算に入れる',d:R=>'毎月の積立額を、毎月の予算の「特別費の積立」に入れて、やりくりに使える金額を計算し直します。',v:(V,R)=>({toku:Math.round(R.avgM*10)/10})}];
