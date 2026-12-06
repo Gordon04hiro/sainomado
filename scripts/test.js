@@ -279,10 +279,12 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {let ok=true;for(const id of ['kabe','toushi']){const w=await open(id+'.html');ok=ok&&!!w.document.querySelector('[data-act="gt2lp"]')&&!!w.document.querySelector('#gresult svg.chart');w.close()}
    check('年収の壁・不動産投資：グラフがあり、結果をライフプラン診断のパターンに追加できる',ok);}
   {const w=await open('kessan.html');const d=w.document;let t=d.getElementById('gresult').textContent;
-   check('決算書診断：入力例で経常利益270万円・債務償還年数3.4年・5つの力のレーダーと貸借対照表の図が出る',/270万円/.test(t)&&/約3\.4年/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=3&&!!d.querySelector('.inguide')&&!/NaN|undefined|Infinity/.test(t));
+   check('決算書診断（かんたん）：4つの数字＋任意の欄で、利益270万円・債務償還年数4.4年・レーダーと滝グラフが出る',/270万円/.test(t)&&/約4\.4年/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=2&&d.querySelector('[data-gf="kessan_genka"]').hidden&&!/NaN|undefined|Infinity/.test(t));
+   set(w,'g_kessan_mode','full');await wait(400);t=d.getElementById('gresult').textContent;
+   check('決算書診断（くわしく）：経常利益270万円・債務償還年数3.4年・貸借対照表の図・入力ガイド',/270万円/.test(t)&&/約3\.4年/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=3&&!!d.querySelector('.inguide')&&!/NaN|undefined|Infinity/.test(t));
+   check('決算書診断（くわしく）：損益分岐点と利益計画へ数字を渡すボタンがある',!!d.querySelector('[data-act="handoff"][data-from="kessan"]'));
    set(w,'g_kessan_kind','indiv');await wait(400);t=d.getElementById('gresult').textContent;
-   check('決算書診断：個人事業主に切りかえると、生活費を引いた返済原資と専従者給与の欄が出る',!d.querySelector('[data-gf="kessan_seikatsu"]').hidden&&d.querySelector('[data-gf="kessan_yakuin"]').hidden&&/生活費/.test(t)&&!/NaN|undefined/.test(t));
-   check('決算書診断：損益分岐点と利益計画へ数字を渡すボタンがある',!!d.querySelector('[data-act="handoff"][data-from="kessan"]'));w.close()}
+   check('決算書診断：個人事業主に切りかえると、生活費を引いた返済原資と専従者給与の欄が出る',!d.querySelector('[data-gf="kessan_seikatsu"]').hidden&&d.querySelector('[data-gf="kessan_yakuin"]').hidden&&/生活費/.test(t)&&!/NaN|undefined/.test(t));w.close()}
   {const w=await open('shikin.html');const d=w.document;set(w,'g_shikin_startM','1');await wait(400);let t=d.getElementById('gresult').textContent;
    check('資金繰り表：1月からの12か月で、月末残高のグラフと表、いちばん少ない月が出る',/いちばん残高が少なくなるのは/.test(t)&&/12月/.test(t)&&!!d.querySelector('#gresult svg.chart')&&!/NaN|undefined|Infinity/.test(t));
    set(w,'g_shikin_uri','300');await wait(400);t=d.getElementById('gresult').textContent;check('資金繰り表：預金が少ないとマイナスになる月と不足額を知らせる',/預金がマイナス/.test(t));w.close()}
@@ -295,7 +297,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('特別費カレンダー：質問の答えだけで、毎月取り分ける額・12か月のカレンダー・予算への引き継ぎが出る',/毎月 [0-9,]+円/.test(t)&&/車検/.test(t)&&d.querySelectorAll('#gresult svg.chart').length>=1&&d.querySelector('[data-gf="tokubetsu_x_kotei"]').hidden&&!!d.querySelector('[data-act="handoff"][data-from="tokubetsu"]')&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('lifeplan.html');const d=w.document;check('ライフプラン診断に「年に数回の出費（特別費）」の欄と、特別費カレンダーへのリンクがある',!!d.querySelector('[data-k="toku"],#f_toku,[name="toku"]')||/年に数回の出費（特別費）/.test(d.body.innerHTML)&&/特別費カレンダーで計算する/.test(d.body.innerHTML));w.close()}
   {const w=await open('minaoshi.html');const d=w.document;const t=d.getElementById('gresult').textContent;
-   check('固定費の見直し：入力例で毎月2.4万円浮き、ライフプランへの反映ボタンが出る',/毎月2\.4万円/.test(t)&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
+   check('固定費の見直し：質問の答えだけで、毎月浮くお金とやることリスト、ライフプランへの反映ボタンが出る',/毎月 [0-9,]+円/.test(t)&&/やることリスト/.test(t)&&/格安プラン/.test(t)&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('rieki.html');const d=w.document;const t=d.getElementById('gresult').textContent;
    check('損益分岐点：入力例で損益分岐点2,666.7万円・目標まであと100万円・値上げ3.3%で届く',/2,666\.7/.test(t)&&/あと100万円/.test(t)&&/値上げ3\.3%/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
