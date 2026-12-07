@@ -34,13 +34,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-house]');i
 /* ツールごとに出すアフィリエイト（affiliates.yml の名前） */
 const TOOL_AFF={
  chizu:[], hoshou:[], iryou:[], kasu:[], souba:[], chuko:['住宅ローン比較'], koujo:['住宅ローン比較','ふるさと納税'], furusato:['ふるさと納税'], chukai:[], zoyo:['住宅ローン比較'], souzokubun:[],
- lifeplan:['証券口座','子ども口座','住宅ローン比較'], loan:['住宅ローン比較'], vs:['住宅ローン比較'], rent2buy:['住宅ローン比較'], prepay:['住宅ローン比較'],
+ lifeplan:['証券口座','子ども口座','住宅ローン借り換え'], loan:['住宅ローン比較'], vs:['住宅ローン比較'], rent2buy:['住宅ローン比較'], prepay:['住宅ローン借り換え'],
  sell:[], akiya:[], souzoku:[], souzoku2:[], souzokuzei:[]
 };
 /* ページの下の広告（ツールのページだけ。#view の外なので、入力で描き直されない） */
 function adTail(r){
   const box=document.getElementById('adtail'); if(!box) return;
-  const affs=(TOOL_AFF[r]||[]).map(affBox).filter(Boolean);
+  /* 借り換えの広告は、ライフプラン診断では「持ち家で住宅ローンを払っている」人にだけ出す */
+  const hasLoan=()=>{try{const S=LP&&LP.plans&&LP.plans.A;return !!S&&!LP.example&&S.house==='own'&&n(S.loanPay)>0&&n(S.loanEnd)>n(S.age)}catch(e){return false}};
+  const affs=(TOOL_AFF[r]||[]).filter(k=>k!=='住宅ローン借り換え'||r!=='lifeplan'||hasLoan()).map(affBox).filter(Boolean);
   const unit=TOOL_AFF[r]?adUnit('ツールの下'):'';
   box.innerHTML=houseFor('ツール',r,'tool_'+r)+(affs.length?`<p class="pr-note">当サイトはアフィリエイト広告を利用しています。「PR」と表示したリンクから申し込みがあると、当サイトが報酬を受け取ることがあります。</p>${affs.join('')}`:'')+unit;
   box.hidden=!box.innerHTML;
