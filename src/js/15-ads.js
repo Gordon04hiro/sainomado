@@ -9,7 +9,7 @@ function adUnit(name){
 }
 function affBox(key){
   const a=AFF_ADS[key]; if(!a) return '';
-  return `<aside class="pr-box" data-aff="${esc(key)}"><span class="pr-label">PR</span><b>${esc(a.h)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="pr-code">${a.code}</div></aside>`;
+  return `<aside class="pr-box" data-aff="${esc(key)}"><span class="pr-label">PR</span><b>${esc(a.h).split('、').map((t,i,x)=>`<span class="nb">${t}${i<x.length-1?'、':''}</span>`).join('')}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="pr-code">${a.code}</div></aside>`;
 }
 /* 自社の広告（site.yml の 自社広告）。ページの内容（テーマ）に合わせて出し分ける。where はどのページから来たか（utm_content） */
 function houseTheme(kind,v){const h=SITE_CFG.houseAd;if(!h||!h['出す']||!h['テーマ'])return null;
