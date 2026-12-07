@@ -44,7 +44,7 @@ function adTail(r){
   const hasLoan=()=>{try{const S=LP&&LP.plans&&LP.plans.A;return !!S&&!LP.example&&S.house==='own'&&n(S.loanPay)>0&&n(S.loanEnd)>n(S.age)}catch(e){return false}};
   const affs=(TOOL_AFF[r]||[]).filter(k=>k!=='住宅ローン借り換え'||r!=='lifeplan'||hasLoan()).map(affBox).filter(Boolean);
   const unit=TOOL_AFF[r]?adUnit('ツールの下'):'';
-  box.innerHTML=houseFor('ツール',r,'tool_'+r)+(affs.length?`<p class="pr-note">当サイトはアフィリエイト広告を利用しています。「PR」と表示したリンクから申し込みがあると、当サイトが報酬を受け取ることがあります。</p>${affs.join('')}`:'')+unit;
+  box.innerHTML=(affs.length?`<p class="pr-note">当サイトはアフィリエイト広告を利用しています。「PR」と表示したリンクから申し込みがあると、当サイトが報酬を受け取ることがあります。</p>${affs.join('')}`:'')+houseFor('ツール',r,'tool_'+r)+unit;
   box.hidden=!box.innerHTML;
 }
 /* 記事の本文に、見出し2つごとに広告を入れる */
