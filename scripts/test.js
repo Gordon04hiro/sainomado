@@ -298,6 +298,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const w=await open('lifeplan.html');const d=w.document;check('ライフプラン診断に「年に数回の出費（特別費）」の欄と、特別費カレンダーへのリンクがある',!!d.querySelector('[data-k="toku"],#f_toku,[name="toku"]')||/年に数回の出費（特別費）/.test(d.body.innerHTML)&&/特別費カレンダーで計算する/.test(d.body.innerHTML));w.close()}
   {const w=await open('minaoshi.html');const d=w.document;const t=d.getElementById('gresult').textContent;
    check('固定費の見直し：質問の答えだけで、毎月浮くお金とやることリスト、ライフプランへの反映ボタンが出る',/毎月 [0-9,]+円/.test(t)&&/やることリスト/.test(t)&&/格安プラン/.test(t)&&!!d.querySelector('[data-act="gt2lp"]')&&!/NaN|undefined|Infinity/.test(t));w.close()}
+  {const h=fs.readFileSync(path.join(DIST,'index.html'),'utf8'),pv=fs.readFileSync(path.join(DIST,'privacy.html'),'utf8');check('アクセス解析：?ga=off か プライバシーポリシーのボタンで、この端末のアクセスを送らない（gtagの公式の停止）',/ga-disable-G-/.test(h)&&/sainomado-ga-off/.test(h)&&/data-act="gaoff"/.test(pv));}
   {const w=await open('rieki.html');const d=w.document;const t=d.getElementById('gresult').textContent;
    check('損益分岐点：入力例で損益分岐点2,666.7万円・目標まであと100万円・値上げ3.3%で届く',/2,666\.7/.test(t)&&/あと100万円/.test(t)&&/値上げ3\.3%/.test(t)&&!/NaN|undefined|Infinity/.test(t));w.close()}
   {const w=await open('toushi.html');const d=w.document;let t=d.getElementById('gresult').textContent;
