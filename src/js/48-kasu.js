@@ -9,7 +9,7 @@ const KSLIFE={wood:[22,0.046],light:[27,0.038],steel:[34,0.030],rc:[47,0.022]}; 
 function ksRate(g){g=n(g);const ky=g<=190?65:g<=360?g*0.3+8:g<=660?g*0.2+44:g<=850?g*0.1+110:195;
   const t=Math.max(0,g-ky-g*0.15-58);const r=t<=195?0.05:t<=330?0.10:t<=695?0.20:t<=900?0.23:t<=1800?0.33:t<=4000?0.40:0.45;return r*1.021+0.10}
 /* 住宅ローン：毎月の返済額と、t年後の残り */
-function ksLoan(P,rate,yrs){const i=n(rate)/100/12,N=Math.max(1,Math.round(n(yrs)*12));const m=P>0?(i>0?P*i/(1-Math.pow(1+i,-N)):P/N):0;
+function ksLoan(P,rate,yrs){const i=Math.min(30,Math.max(0,n(rate)))/100/12,N=Math.max(1,Math.round(n(yrs)*12));const m=P>0?(i>0?P*i/(1-Math.pow(1+i,-N)):P/N):0;
   const bal=k=>{if(P<=0||k>=N)return 0;return i>0?P*Math.pow(1+i,k)-m*(Math.pow(1+i,k)-1)/i:P-m*k};return{m,N,bal}}
 function ksSellV(V,o){return Object.assign(sellBase(),{price:n(V.price),loan:n(V.loan),buyYear:n(V.buyYear),buyPrice:n(V.buyPrice),bldPrice:n(V.bldPrice),struct:V.struct,feeMode:'std',other:n(V.other),move:0,plan:'none',example:false},o||{})}
 function ksCalc(V){
@@ -20,14 +20,14 @@ function ksCalc(V){
   const ddl=n(V.moveOut)+3; // 3,000万円特別控除が使える最後の年（住まなくなってから3年目の年末）
   const sellAt=(t,dep)=>{const y=Y0+t,tok=y<=ddl?'3000':'none';
     // 貸した年数分は、住んでいたときの償却（非業務用）のかわりに、貸してからの償却を引く
-    const V2=ksSellV(V,{buyYear:n(V.buyYear)-t,price:Math.round(n(V.price)*Math.pow(1-n(V.dec)/100,t)),loan:L.bal(t*12),tokurei:tok,
+    const V2=ksSellV(V,{buyYear:n(V.buyYear)-t,price:Math.round(n(V.price)*Math.pow(1-Math.min(99,Math.max(-50,n(V.dec)))/100,t)),loan:L.bal(t*12),tokurei:tok,
       buyPrice:n(V.buyPrice)-Math.max(0,dep-Math.min(bld*0.9*st[1]*t,bld*0.95))});
     const c=sellCalc(V2);return{c,tok,price:V2.price,loan:V2.loan}};
-  const now=sellAt(0,0), grow=x=>x*Math.pow(1+n(V.yield)/100,1);
+  const now=sellAt(0,0), grow=x=>x*Math.pow(1+Math.min(50,Math.max(-50,n(V.yield)))/100,1);
   const rows=[],A=[{a:0,bal:Math.round(now.c.net)}],B=[{a:0,bal:Math.round(now.c.net)}];
   let cum=0,dep=0,left=left0,aVal=now.c.net,T={rent:0,cost:0,loan:0,tax:0,cash:0,dep:0};
   for(let t=1;t<=N;t++){
-    const rent=n(V.rent)*12*Math.pow(1-n(V.rentDec)/100,t-1), eff=rent*(12-Math.min(12,n(V.vacancy)))/12;
+    const rent=n(V.rent)*12*Math.pow(1-Math.min(99,Math.max(-50,n(V.rentDec)))/100,t-1), eff=rent*(12-Math.min(12,n(V.vacancy)))/12;
     const cost=eff*n(V.kanri)/100+n(V.mc)*12+n(V.repair)+n(V.ptax)+n(V.fire);
     const k0=(t-1)*12,k1=t*12, paid=k0<L.N?Math.min(12,L.N-k0)*L.m:0, prin=L.bal(k0)-L.bal(k1), intr=Math.max(0,paid-prin);
     const d=Math.min(left,bld*life[1]);left-=d;dep+=d;
@@ -85,7 +85,7 @@ const KSDEF={id:'kasu',title:'貸す・売る 比べる診断',example:'築10年
       <section class="panel"><div class="ph"><span class="nm">${R.N}年貸してから売る</span><span class="chip ${good?'good':'bad'}">${good?'今売るより多い':'今売るより少ない'}</span></div>
        <div class="kv">${kvRow('1年目の手残り（税引き後）',sg(y1.cash)+'<small>万円</small>',y1.cash<0)}${kvRow(R.N+'年間の手残りの合計',sgI(L.cum)+'<small>万円</small>',L.cum<0)}${kvRow(R.N+'年後に売ったときの手取り',sgI(L.sale)+'<small>万円</small>')}${kvRow('合計',sgI(L.cum+L.sale)+'<small>万円</small>')}</div></section></div>
      <section class="advice"><h3>入力した条件で計算すると</h3><ul>
-      <li>${R.N}年貸してから売ると、今売って${n(V.yield)?'運用'+n(V.yield)+'%で':'そのまま持って'}いる場合より、<b>${fmt(Math.abs(R.diff))}万円${good?'多く':'少なく'}</b>手元に残る計算です。</li>
+      <li>${R.N}年貸してから売ると、今売って${n(V.yield)?'運用'+Math.min(50,Math.max(-50,n(V.yield)))+'%で':'そのまま持って'}いる場合より、<b>${fmt(Math.abs(R.diff))}万円${good?'多く':'少なく'}</b>手元に残る計算です。</li>
       <li>1年目の家賃収入（空室を引いた後）は${f1(y1.eff)}万円、管理費・修繕・税金などの費用が${f1(y1.cost)}万円、ローンの返済が${f1(y1.paid)}万円、不動産所得の税金が${y1.tax<0?'▲'+f1(-y1.tax)+'万円（赤字で本業の税金が減る分）':f1(y1.tax)+'万円'}で、手残りは<b>月${sg(y1.cash/12)}万円</b>${y1.cash<0?'（毎月の持ち出し）':''}です。${y1.cash<0&&L.sale>R.now.c.net?'毎月は持ち出しでも、ローンの残りが減る分、売るときの手取りが増えています。':''}</li>
       ${R.now.tok==='3000'&&L.tok!=='3000'?`<li><b>3,000万円特別控除は、${R.ddl}年の年末までに売らないと使えません。</b>${(t=>t>0?`${R.N}年貸してから売ると特例が使えず、今の価格で売るなら税金が${fmt(t)}万円ほどかかる計算です。`:'今の価格なら、特例がなくても売るときの税金はかからない計算です。')(sellCalc(ksSellV(V,{tokurei:'none'})).tax)}</li>`:''}
       <li>住宅ローンを借りたまま貸すのは、原則として借りた銀行の承諾が必要です（転勤などで認められることもあります）。住宅ローン控除も、住まなくなると受けられません。</li></ul></section>
