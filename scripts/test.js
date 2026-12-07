@@ -239,7 +239,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    await adv(9);
    const seen=[];for(let i=0;i<12;i++){seen.push(d.getElementById('qtxt').textContent);await adv(1)}
    check('いえさがしクエスト：保存された住宅ローン診断を「どうぐ」として読む',seen.some(t=>/どうぐぶくろの 中は 1\/|へんさいの てんびん/.test(t)),seen.join('｜').slice(0,200));
-   check('いえさがしクエスト：ライフプラン診断がまだなら、サイさんがすすめる',seen.some(t=>/まだ ライフプラン診断、してないの/.test(t)));
+   check('いえさがしクエスト：ライフプラン診断がまだなら、サイちゃんがすすめる',seen.some(t=>/まだ ライフプラン診断、してないの/.test(t)));
    d.querySelector('[data-qa="bag"]').click();
    check('どうぐぶくろに、使ったツールと、まだのツールへのリンク',/へんさいの てんびん/.test(d.getElementById('qzukan').textContent)&&!!d.querySelector('#qzukan a[data-qtool="lifeplan"]'));
    check('進み具合はこの端末に保存される',!!cm['sainomado-quest-v1']);w.close();}
