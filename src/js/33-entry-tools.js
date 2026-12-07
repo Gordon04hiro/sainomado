@@ -60,6 +60,7 @@ const PREPAYDEF={id:'prepay',title:'繰上げ返済シミュレーター',exampl
      <section class="panel"><div class="ph"><span class="nm">期間短縮型</span><span class="chip good">利息が減りやすい</span></div><div class="kv">${kvRow('減る利息',man(R.short.saved))}${kvRow('短くなる期間',ym(R.short.months))}${kvRow('毎月の返済',man1(R.M)+'<small>万円（変わらない）</small>')}</div></section>
      <section class="panel"><div class="ph"><span class="nm">返済額軽減型</span><span class="chip muted">毎月が楽になる</span></div><div class="kv">${kvRow('減る利息',man(R.light.saved))}${kvRow('毎月の返済',man1(R.light.M3)+'<small>万円</small>')}${kvRow('毎月減る額',man1(R.light.down)+'<small>万円</small>')}</div></section>
     </div>
+    ${affInline('住宅ローン借り換え','繰上げ返済の前に、借り換えで金利を下げられるか比べる',`手元のお金を減らさずに利息を減らせるのが借り換えです。今のローンの条件を入れると、借り換えでいくら得になるかを、複数の金融機関の実際の金利で比べられます（無料）。<a href="#karikaesim">借り換えの損得を自分で計算する</a>こともできます。`,'モゲチェックで借り換えを比べる')}
     <section class="advice"><h3>入力した条件で計算すると</h3><ul>
      <li>${fmt(R.A)}万円を繰上げ返済すると、期間短縮型では利息が約${fmt(R.short.saved)}万円、返済額軽減型では約${fmt(R.light.saved)}万円減る計算です。</li>
      <li>期間短縮型のほうが利息は減りますが、毎月の返済は変わりません。教育費がかかる時期など、毎月の余裕を増やしたいときは返済額軽減型も選択肢です。</li>

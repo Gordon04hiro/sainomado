@@ -54,6 +54,7 @@ const KARIKAESIMDEF={id:'karikaesim',title:'住宅ローン借り換えシミュ
     const xs=R.pts.map(p=>p.m/12);
     return `<h2>計算結果</h2><p class="unit">入力するたびに自動で更新されます（単位：万円）。</p>
     <section class="panel" style="text-align:center;padding:18px 14px"><div class="unit">借り換えると、返し終わるまでの総額で</div><div style="font-size:30px;font-weight:800;color:${ok?'var(--brand)':'var(--bad)'};margin:4px 0">${ok?m1(R.gain)+'万円 得':m1(-R.gain)+'万円 損'}</div><div class="unit">毎月の返済 ${m1(R.M0-R.M1)}万円${R.M0>=R.M1?'減':'増'}・${R.be?kkY(R.be)+'で元が取れる':'元が取れない'}</div></section>
+    ${affInline('住宅ローン借り換え',ok?'この条件なら、実際の金利で比べてみる価値があります':'金利の低いローンが見つかれば、得になるかもしれません',ok?`ここでの計算は目安の金利です。今のローンの条件を入れると、借り換えでいくら得になるかを、複数の金融機関の<b>実際の金利</b>で比べられます（無料）。`:`得になる金利の境目は<b>${R.breakRate.toFixed(2)}%</b>です。今の条件で借り換え先の金利を比べて、境目より低いローンがあるか確かめられます（無料）。`,'モゲチェックで借り換え先を比べる')}
     <section class="chartcard" style="margin-top:14px"><h3 style="font-size:16px;margin:0 0 4px">借り換えた場合の、得の累計</h3><p class="unit" style="margin:0 0 8px">減った返済の合計と残高の差から、手持ちで払った諸費用を引いた額です。0を上回ったところで元が取れます。</p>
      ${vzLine({xs,series:[{name:'借り換えた場合の得の累計',color:'var(--brand)',vals:R.pts.map(p=>p.net),fill:1}],marks:R.be?[{x:R.be/12,label:'元が取れる'}]:[],xFmt:v=>Math.round(v)+'年',xUnit:'借り換えてから',aria:'借り換えの得の累計',
        rd:i=>{const p=R.pts[i];return `<span><b>${kkY(p.m)}後</b></span><span>得の累計 <b class="${p.net<0?'neg':''}">${m1(p.net)}</b>万円</span>`}})}</section>
