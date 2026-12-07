@@ -88,6 +88,7 @@ function vPrivacy(v){
   <h2>アフィリエイトについて</h2><p>当サイトは、アフィリエイトプログラムを利用して商品・サービスを紹介することがあります。紹介先での購入・申込みにより、当サイト運営者が報酬を受け取る場合があります。</p>
   <h2>不動産会社の広告について</h2><p>当サイトには、不動産会社（KJプランニング株式会社）のバナー広告を掲載しています。バナーを押すと、その会社のホームページが開きます。どのページのバナーから移動したかを数えるため、リンクのアドレスに目印（utmパラメータ）を付けています。ツールに入力した内容が送られることはありません。</p>
   <h2>アクセス解析ツールについて</h2><p>当サイトは、アクセス状況を把握するために Google アナリティクスを利用することがあります。Google アナリティクスは Cookie を使用してデータを収集します。データは匿名で収集されており、個人を特定するものではありません。ツールに入力した金額や、共有リンクに含まれる計算の条件は、Google アナリティクスに送られないようにしています。</p>
+  <p>この端末からのアクセスを、アクセス解析に送らないようにすることもできます（この端末・このブラウザだけに効きます）。<br><button type="button" class="btn small ghost" data-act="gaoff" id="gaoffbtn">${(()=>{try{return localStorage.getItem('sainomado-ga-off')?'アクセス解析に送る設定に戻す':'この端末のアクセスを解析に送らない'}catch(e){return 'この端末のアクセスを解析に送らない'}})()}</button> <span class="unit" id="gaoffst"></span></p>
   <h2>外部への情報の送信について</h2><p>当サイトでは、次のサービスにより、閲覧したページのアドレス、閲覧日時、ブラウザの種類、Cookieの識別子などの情報が、各社に送信されることがあります。</p><ul><li><b>Google アナリティクス（Google LLC）</b>：アクセス状況の把握のため。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleのポリシー</a></li><li><b>Google アドセンス（Google LLC）</b>：広告の配信のため（利用を始めた場合）</li><li><b>アフィリエイト（各ASP・広告主）</b>：広告の成果を確認するため（広告を掲載したページのみ）</li></ul><p>Cookieは、ブラウザの設定で無効にできます。Google アナリティクスによる収集は、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">オプトアウト アドオン</a>で止めることもできます。</p>
   <h2>免責事項</h2><p>当サイトのツールは一般的な計算方法による目安を示すもので、個別の税務相談・法律相談に応じるものではありません。当サイトの情報やツールの計算結果は、正確性に努めていますが、その内容を保証するものではありません。当サイトの利用により生じた損害について、当サイト運営者は責任を負いかねます。</p>
   <h2>このポリシーの変更</h2><p>当サイトは、法令の改正やサービス内容の変更に合わせて、このポリシーを見直すことがあります。変更後の内容は、このページに掲載した時点から効力を持ちます。</p>
@@ -95,3 +96,7 @@ function vPrivacy(v){
   <p class="unit" style="margin-top:18px">制定日：2026年11月16日（最終改定：2026年11月17日）</p></div>`;
 }
 
+
+/* プライバシーポリシーの「この端末のアクセスを解析に送らない」：次のページから Google アナリティクスを止める */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gaoff"]');if(!b)return;let off=false;try{off=!!localStorage.getItem('sainomado-ga-off');if(off)localStorage.removeItem('sainomado-ga-off');else localStorage.setItem('sainomado-ga-off','1')}catch(err){}
+  b.textContent=off?'この端末のアクセスを解析に送らない':'アクセス解析に送る設定に戻す';const st=document.getElementById('gaoffst');if(st)st.textContent=off?'送る設定に戻しました。':'この端末のアクセスは、次のページから解析に送られません。'});
