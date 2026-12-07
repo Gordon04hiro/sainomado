@@ -9,7 +9,7 @@ function adUnit(name){
 }
 function affBox(key){
   const a=AFF_ADS[key]; if(!a) return '';
-  return `<aside class="pr-box" data-aff="${esc(key)}"><span class="pr-label">PR</span><b>${esc(a.h)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="pr-code">${a.code}</div></aside>`;
+  return `<aside class="pr-box" data-aff="${esc(key)}"><span class="pr-label">PR</span><b>${esc(a.h).split('、').map((t,i,x)=>`<span class="nb">${t}${i<x.length-1?'、':''}</span>`).join('')}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="pr-code">${a.code}</div></aside>`;
 }
 /* 自社の広告（site.yml の 自社広告）。ページの内容（テーマ）に合わせて出し分ける。where はどのページから来たか（utm_content） */
 function houseTheme(kind,v){const h=SITE_CFG.houseAd;if(!h||!h['出す']||!h['テーマ'])return null;
@@ -34,15 +34,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-house]');i
 /* ツールごとに出すアフィリエイト（affiliates.yml の名前） */
 const TOOL_AFF={
  chizu:[], hoshou:[], iryou:[], kasu:[], souba:[], chuko:['住宅ローン比較'], koujo:['住宅ローン比較','ふるさと納税'], furusato:['ふるさと納税'], chukai:[], zoyo:['住宅ローン比較'], souzokubun:[],
- lifeplan:['証券口座','子ども口座','住宅ローン比較'], loan:['住宅ローン比較'], vs:['住宅ローン比較'], rent2buy:['住宅ローン比較'], prepay:['住宅ローン比較'],
+ lifeplan:['証券口座','子ども口座','住宅ローン借り換え'], loan:['住宅ローン比較'], vs:['住宅ローン比較'], rent2buy:['住宅ローン比較'], prepay:['住宅ローン借り換え'],
  sell:[], akiya:[], souzoku:[], souzoku2:[], souzokuzei:[]
 };
 /* ページの下の広告（ツールのページだけ。#view の外なので、入力で描き直されない） */
 function adTail(r){
   const box=document.getElementById('adtail'); if(!box) return;
-  const affs=(TOOL_AFF[r]||[]).map(affBox).filter(Boolean);
+  /* 借り換えの広告は、ライフプラン診断では「持ち家で住宅ローンを払っている」人にだけ出す */
+  const hasLoan=()=>{try{const S=LP&&LP.plans&&LP.plans.A;return !!S&&!LP.example&&S.house==='own'&&n(S.loanPay)>0&&n(S.loanEnd)>n(S.age)}catch(e){return false}};
+  const affs=(TOOL_AFF[r]||[]).filter(k=>k!=='住宅ローン借り換え'||r!=='lifeplan'||hasLoan()).map(affBox).filter(Boolean);
   const unit=TOOL_AFF[r]?adUnit('ツールの下'):'';
-  box.innerHTML=houseFor('ツール',r,'tool_'+r)+(affs.length?`<p class="pr-note">当サイトはアフィリエイト広告を利用しています。「PR」と表示したリンクから申し込みがあると、当サイトが報酬を受け取ることがあります。</p>${affs.join('')}`:'')+unit;
+  box.innerHTML=(affs.length?`<p class="pr-note">当サイトはアフィリエイト広告を利用しています。「PR」と表示したリンクから申し込みがあると、当サイトが報酬を受け取ることがあります。</p>${affs.join('')}`:'')+houseFor('ツール',r,'tool_'+r)+unit;
   box.hidden=!box.innerHTML;
 }
 /* 記事の本文に、見出し2つごとに広告を入れる */
