@@ -11,6 +11,11 @@ function affBox(key){
   const a=AFF_ADS[key]; if(!a) return '';
   return `<aside class="pr-box" data-aff="${esc(key)}"><span class="pr-label">PR</span><b>${esc(a.h).split('、').map((t,i,x)=>`<span class="nb">${t}${i<x.length-1?'、':''}</span>`).join('')}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="pr-code">${a.code}</div></aside>`;
 }
+/* 結果のすぐ下に置くPR枠：affiliates.yml のコードからテキストリンクのURLだけを使う（画像・計測タグは入れない） */
+function affInline(key,head,note,btn){
+  const a=AFF_ADS[key];if(!a)return '';const urls=[...String(a.code).matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>m[1]);const url=urls[urls.length-1];if(!url)return '';
+  return `<aside class="pr-box pr-inline" data-aff="${esc(key)}" style="margin:14px 0"><span class="pr-label">PR</span><b>${esc(head)}</b>${note?`<p>${note}</p>`:''}<a class="btn primary" href="${esc(url)}" rel="nofollow sponsored noopener" target="_blank" style="display:inline-block;margin-top:6px">${esc(btn)} →</a><p class="unit" style="margin:8px 0 0">当サイトはアフィリエイト広告を利用しています。</p></aside>`;
+}
 /* 自社の広告（site.yml の 自社広告）。ページの内容（テーマ）に合わせて出し分ける。where はどのページから来たか（utm_content） */
 function houseTheme(kind,v){const h=SITE_CFG.houseAd;if(!h||!h['出す']||!h['テーマ'])return null;
   return Object.keys(h['テーマ']).find(t=>[].concat(h['テーマ'][t][kind]||[]).includes(v))||null}
