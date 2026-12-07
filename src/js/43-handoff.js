@@ -22,6 +22,7 @@ const TOTOOLS={
   koujo:[
    {to:'furusato',t:'ふるさと納税の上限も確かめる',d:()=>'同じ年収で、ふるさと納税の上限の目安を出します。住宅ローン控除との関係は「住宅ローン控除とふるさと納税の併用」の記事で説明しています。',v:V=>V.how==='gross'&&n(V.gross)>0?{gross:n(V.gross)}:{}}],
   prepay:[
+   {to:'karikaesim',t:'借り換えとくらべる',d:V=>`同じローン（残り${fmt(n(V.bal))}万円・金利${n(V.rate)}%）を、金利の低いローンに借り換えた場合の損得を計算します。`,v:V=>({bal:n(V.bal),rate:n(V.rate),years:n(V.years),newYears:n(V.years)})},
    {to:'koujo',t:'住宅ローン控除への影響を見る',d:()=>'控除を受けている間に繰上げ返済すると、年末の残高が減るぶん控除も小さくなります。住宅ローン控除の目安を開きます。',v:V=>({loan:n(V.bal),rate:n(V.rate),term:n(V.years)})}]
 };
 function loanBorrow(V,R){const p=(typeof loanRec==='function'?loanRec(V,R).price:R.priceOk);return Math.max(0,Math.round(p-n(V.down)))}
