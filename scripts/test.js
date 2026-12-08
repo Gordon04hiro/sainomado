@@ -50,6 +50,19 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   }
 
   console.log('\n■ 売却・住み替えの計算');
+  {const w=await open('sell.html'),d=w.document;const Y=new Date().getFullYear();
+   const S=(o)=>{for(const [k,v] of Object.entries(o))set(w,'s_'+k,String(v))};
+   const tx=()=>T(d,'.cfwrap')[0]||'',adv=()=>T(d,'.advice')[0]||'';
+   S({price:3000,loan:0,origin:'inherit',inhYear:Y-1,buyYear:1975,buyPrice:0,bldPrice:0,built:'old',heirs:'2',inhTax:200,other:0,move:0,plan:'none',tokurei:'akiya'});await wait(400);
+   check('相続：ラベルが「亡くなった方が買った年」に変わる',/亡くなった方が買った年/.test(d.querySelector('[data-sf="buyYear"]').textContent));
+   check('相続：買った価格がわからなければ売却価格の5%',/取得費（売却価格の5%）150/.test(tx()),tx().slice(0,200));
+   check('相続：空き家の特例（3,000万円）で税金0',/相続した空き家の特例（3,000万円）/.test(tx())&&/税金の計算例0/.test(tx()));
+   S({heirs:'3'});await wait(400);check('相続人3人以上は2,000万円',/相続した空き家の特例（2,000万円）/.test(tx()));
+   S({heirs:'2',built:'new'});await wait(400);check('1981年6月以降の家は空き家の特例の対象外',/昭和56年/.test(adv()));
+   S({built:'old',inhYear:Y-4});await wait(400);check('相続から3年後の年末を過ぎたら対象外',/3年後の12月31日/.test(adv()));
+   S({inhYear:Y-1,tokurei:'kasan'});await wait(400);check('相続税の取得費加算が内訳に出る',/相続税の取得費加算▲200/.test(tx()),tx().slice(0,300));
+   S({origin:'buy',tokurei:'akiya'});await wait(400);check('自分で買った家に空き家の特例は使えない',/相続した家を売る場合だけ/.test(adv()));
+   w.close()}
   {const w=await open('sell.html');const d=w.document;
    check('入力例の手取りが1,235万円',T(d,'.panel .kv b')[0].startsWith('1,235'),T(d,'.panel .kv b')[0]);
    set(w,'s_buyPrice','2000');set(w,'s_bldPrice','1000');set(w,'s_price','6000');set(w,'s_buyYear',String(new Date().getFullYear()-26));set(w,'s_newPrice','5000');await wait(400);
