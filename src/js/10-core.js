@@ -163,6 +163,7 @@ function vHome(v){
     <div class="acts"><a class="btn primary big" href="#lifeplan" data-lpguide="1">ライフプラン診断をはじめる</a><a class="btn big ghost" href="#tools">ツール一覧</a></div>
     <div class="promise"><span>登録不要</span><span>入力内容は送信されません</span><span>スマホで5分</span></div>
     <div class="heroalts" aria-label="目的から始める">
+     <a class="ospromo" href="#osaifu"><span class="ospromo-px" aria-hidden="true">${['risu','tanuki','lion','neko','iruka','panda','fukurou','saru'].map(i=>osSVG(i,2)).join('')}</span><span class="ospromo-tx"><span class="ospromo-k">NEW・1分でできる</span><b>おさいふどうぶつ診断</b><small>12の質問で、あなたのお金のタイプが16の動物でわかる</small></span><span class="ospromo-go" aria-hidden="true">→</span></a>
      <a class="heroalt feat" href="#souba"><span class="ic">${IC.map}</span><span><span class="hbadge">国土交通省のデータを町名ごとに集計</span><b>家の相場を、名前も電話番号も出さずに調べる</b><small>実際に売れた価格から、町名ごとの相場の幅と、2010年からの値動きがわかります。全国対応・無料</small></span><span class="go">→</span></a>
      <div class="heroalt2">
       <a class="heroalt" href="#loan"><span class="ic">${IC.loan}</span><span><b>無理なく買える家の予算</b><small>借りられる額ではなく、返していける額から</small></span><span class="go">→</span></a>
