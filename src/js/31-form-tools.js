@@ -6,12 +6,12 @@ function gtState(def){
   let fresh=false;try{if(sessionStorage.getItem('sainomado-lp-fresh')===def.id){sessionStorage.removeItem('sainomado-lp-fresh');fresh=true}}catch(e){}
   if(!v||fresh) v=Object.assign(def.base(),{example:true});
   /* ライフプラン診断に自分の入力があれば、まだ何も入れていないツールにはその値を最初から入れる */
-  if(v.example&&!v.noLp&&def.fromLP&&typeof lpSrc==='function'){const S=lpSrc();if(S){const b0=clone(v);def.fromLP(v,clone(S));v.example=false;v.fromLp=true;v.exRest=true;v.src=srcDiff(b0,v,'ライフプラン診断')}}
+  if(v.example&&!v.noLp&&def.fromLP&&typeof lpSrc==='function'){const S=lpSrc();if(S){const b0=clone(v);def.fromLP(v,clone(S));v.example=false;v.fromLp=true;v.exRest=true;v.src=srcDiff(b0,v,'ライフプラン診断');try{const k=lpSrcKey();v.lpFrom='cur:'+k;v.lpFromL='今の入力'+(Object.keys(LP.plans).filter(x=>LP.plans[x]).length>1?'・パターン'+k:'')}catch(e){}}}
   if(def.fix) def.fix(v);
   GT[def.id]=v;return v;
 }
 /* ほかのツールから自動で入れた欄：{項目:元のツール名}。色を付けて「○○から」と出す。書き換えたら外す */
-const SRCMETA=['example','fromLp','fromTool','noLp','src','exRest'];
+const SRCMETA=['example','fromLp','fromTool','noLp','src','exRest','lpFrom','lpFromL'];
 function srcDiff(a,b,from){const o={};Object.keys(b).forEach(k=>{if(!SRCMETA.includes(k)&&JSON.stringify(a[k])!==JSON.stringify(b[k]))o[k]=from});return o}
 const fromTag=s=>s?`<em class="fromtag">${esc(s)}から</em>`:'';
 /* 入力の状態（入力例／引き継ぎ／自分の入力）と、「入力例を見る」「すべてクリア」をまとめた帯。ns＝ボタンの種類（gt＝共通ツール、sv＝売却） */
@@ -20,9 +20,9 @@ function stateBar(ns,id,V,exText,empty){
   const st=V.example?'ex':from.length?'from':empty?'blank':'own';
   const B=(a,l,c)=>`<button type="button" class="btn small${c?' '+c:''}" data-act="${ns}${a}"${id?` data-id="${id}"`:''}>${l}</button>`;
   const msg=st==='ex'?`いまは<b>入力例</b>（${esc(exText)}）が入っています。自分の数字に書き換えると、結果も変わります。`
-   :st==='from'?`${V.src&&Object.keys(V.src).length?'<i class="fromsw" aria-hidden="true"></i>色の付いた欄は、':''}<b>${from.map(esc).join('・')}</b>から自動で入れた数字です。${V.exRest?'ほかの欄は入力例のままなので、':''}違うところは書き換えてください。`
+   :st==='from'?`${V.src&&Object.keys(V.src).length?'<i class="fromsw" aria-hidden="true"></i>色の付いた欄は、':''}<b>${from.map(esc).join('・')}</b>${V.lpFromL&&from.includes('ライフプラン診断')?`（${esc(V.lpFromL)}）`:''}から自動で入れた数字です。${V.exRest?'ほかの欄は入力例のままなので、':''}違うところは書き換えてください。`
    :st==='blank'?'わかるところから入れてください。入れた数字は、この端末に自動で保存されます。':'自分の入力で計算しています（この端末に自動で保存）。';
-  return `<div class="instate ${st}" id="instate" role="status"><span class="ischip">${st==='ex'?'入力例':st==='from'?'引き継ぎ':st==='blank'?'未入力':'自分の入力'}</span><p>${msg}</p><div class="isacts">${st==='ex'?B('clear','空にして入力する','primary'):B('example','入力例を見る','ghost')+B('clear','すべてクリア','ghost')}</div></div>`;
+  return `<div class="instate ${st}" id="instate" role="status"><span class="ischip">${st==='ex'?'入力例':st==='from'?'引き継ぎ':st==='blank'?'未入力':'自分の入力'}</span><p>${msg}</p><div class="isacts">${st==='ex'?B('clear','空にして入力する','primary'):B('example','入力例を見る','ghost')+B('clear','すべてクリア','ghost')}</div>${ns==='gt'&&typeof lpPickHTML==='function'?lpPickHTML(id,V):''}</div>`;
 }
 /* 「すべてクリア」：自分の数字の欄を空にする。金利・割合・期間などの前提の欄と、選ぶ欄は目安のまま残す */
 const GTKEEP=['term','years','misc','outMisc','vacancy','cDays','cOut','cOff','renew','funeral'];

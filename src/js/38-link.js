@@ -2,7 +2,8 @@
    1) ライフプラン診断の入力（パターンA）を、各ツールの最初の値として引き継ぐ（fromLP）
    2) 各ツールの結果を、ライフプラン診断の比べるパターンとして追加する（toLP）
    3) ライフプラン診断の結果に「次に確かめること」を出す（nextHTML） */
-function lpSrc(){if(!LP||LP.example||!LP.plans||!LP.plans.A)return null;let k='A';try{const x=sessionStorage.getItem('sainomado-lp-src');if(x&&LP.plans[x])k=x}catch(e){}return LP.plans[k]}
+function lpSrcKey(){let k='A';try{const x=sessionStorage.getItem('sainomado-lp-src');if(x&&LP.plans[x])k=x}catch(e){}return k}
+function lpSrc(){if(!LP||LP.example||!LP.plans||!LP.plans.A)return null;return LP.plans[lpSrcKey()]}
 const toGross=v=>Math.round(n(v)/0.78/10)*10; // ライフプランは手取り。額面は手取りの約1.28倍（手取り≒額面の78%）で逆算
 const planBuy=S=>S.house==='buy'&&n(S.buyAge)>=Math.round(n(S.age));
 const kidAges=S=>(S.kids||[]).map(k=>Y0-n(k.by));
@@ -24,6 +25,28 @@ const FROMLP={
   prepay(V,S){if(S.house==='own'&&n(S.loanPay)>0&&n(S.loanEnd)>n(S.age)){const y=Math.round(n(S.loanEnd)-n(S.age));V.years=y;V.rate=n(S.orate);V.bal=Math.round(pvLoan(n(S.loanPay),S.orate,y)/10)*10}}
 };
 Object.entries(FROMLP).forEach(([k,f])=>{if(GDEF[k])GDEF[k].fromLP=f});
+
+/* ライフプラン診断のどの入力から入れるかを選ぶ：今の入力（パターンごと）と、名前を付けて保存したもの。
+   今の診断を消していても、保存したものから選べる */
+function lpSources(){const out=[];
+  const add=(pre,lp,tag)=>{if(!lp||!lp.plans)return;const ks=Object.keys(lp.plans).filter(k=>lp.plans[k]);
+    ks.forEach(k=>out.push({v:tag+':'+k,l:pre+(ks.length>1?`・パターン${k}${lp.names&&lp.names[k]?'「'+lp.names[k]+'」':''}`:''),S:lp.plans[k]}))};
+  if(typeof LP!=='undefined'&&LP&&!LP.example)add('今の入力',LP,'cur');
+  if(typeof lpSaves==='function')lpSaves().forEach((s,i)=>add('保存「'+s.name+'」',s.lp,'sv'+i));
+  return out}
+function lpPickHTML(id,V){const def=GDEF[id];if(!def||!def.fromLP||window.__shared)return '';const L=lpSources();if(!L.length)return '';
+  const cur=V.lpFrom&&L.some(o=>o.v===V.lpFrom)?V.lpFrom:L[0].v;
+  return `<div class="lppick"><label for="lppick_${id}">ライフプラン診断から入れる</label><select id="lppick_${id}">${L.map(o=>`<option value="${esc(o.v)}"${o.v===cur?' selected':''}>${esc(o.l)}</option>`).join('')}</select><button type="button" class="btn small" data-act="gtlppick" data-id="${id}">この数字を入れる</button><span class="unit">年齢・収入・住まいなど、ライフプラン診断と共通の欄だけを入れ直します。ほかの欄はそのままです。</span></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gtlppick"]');if(!b)return;const def=GDEF[b.dataset.id];if(!def||!def.fromLP)return;
+  const sel=document.getElementById('lppick_'+def.id),o=lpSources().find(x=>sel&&x.v===sel.value);if(!o)return;
+  const V=gtState(def),b0=clone(V);
+  if(V.example){Object.assign(V,def.base())}
+  def.fromLP(V,clone(o.S));
+  const d=srcDiff(b0,V,'ライフプラン診断');V.src=Object.assign({},V.src||{},d);
+  V.exRest=!!(b0.example||b0.exRest);V.example=false;V.fromLp=true;V.noLp=false;V.lpFrom=o.v;V.lpFromL=o.l;
+  gtSave(def);vGen(def,document.getElementById('view'));
+  toast(Object.keys(d).length?`「${o.l}」から${Object.keys(d).length}つの欄を入れました`:`「${o.l}」の数字は、今の入力と同じでした`);
+  track('lp_pick',{tool:def.id})});
 
 const TOLP={
   prepay:{t:'繰上げ返済したあとの家計を確かめる',d:(V,R)=>`${fmt(R.A)}万円を今繰上げ返済（期間短縮型）するパターンを、ライフプラン診断に追加して、手元のお金の動きまで確かめられます。`,
