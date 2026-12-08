@@ -217,6 +217,17 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('サービスワーカーはほかのサイト（広告・解析）に触れない',/u\.origin!==location\.origin/.test(sw));
    const w=await open('loan.html'),d=w.document;click(w,'[data-act="pwa"]');await wait(30);
    check('フッターの「ホーム画面に追加」で手順が出る',!!d.getElementById('pwasheet')&&/ホーム画面に追加/.test(d.getElementById('pwasheet').textContent));click(w,'[data-act="pwaclose"]');check('閉じられる',!d.getElementById('pwasheet'));w.close();}
+  {const cm={};const w=await open('osaifu.html','',w=>{Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]}}})}),d=w.document;
+   check('おさいふどうぶつ診断：はじめの画面に16体のドット絵',d.querySelectorAll('.osgrid .ospx').length===16);
+   d.querySelector('[data-act="osbegin"]').click();
+   for(let i=0;i<12;i++){const b=d.querySelector('[data-act="osans"][data-v="0"]');if(b)b.click()}
+   check('全部Aで「コツコツ備えるリス」',/コツコツ備えるリス/.test(d.getElementById('osbox').textContent));
+   check('結果はこの端末に保存される',/SMFP/.test(cm['sainomado-osaifu-v1']||''));
+   check('相性・正反対のタイプが出る',/相性がいい/.test(d.getElementById('osbox').textContent)&&/好奇心のサル/.test(d.getElementById('osbox').textContent));
+   check('ライフプラン診断へ案内する',!!d.querySelector('[data-act="oslp"][href="#lifeplan"]'));
+   d.querySelector('[data-act="osbegin"]').click();
+   for(let i=0;i<12;i++){const b=d.querySelector('[data-act="osans"][data-v="1"]');if(b)b.click()}
+   check('全部Bで「好奇心のサル」',/好奇心のサル/.test(d.getElementById('osbox').textContent));}
   {const cm={};const w=await open('chizu.html','',w=>{Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]}}})}),d=w.document;w.fetch=()=>Promise.reject(new Error('offline'));
    check('住まいの地図メモ：ハザードの重ね合わせ（洪水・土砂・津波・高潮）とピンの一覧',['flood','dosha','tsunami','takashio'].every(k=>d.querySelector(`[data-czov="${k}"]`))&&!!d.getElementById('czpins'));
    click(w,'[data-act="czadd"]');await wait(150);const t=d.querySelector('[id^="czt_"]');

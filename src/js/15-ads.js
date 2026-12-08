@@ -38,7 +38,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-mlad]');if
 document.addEventListener('click',e=>{const a=e.target.closest('[data-house]');if(a){const [t,p]=a.dataset.house.split(':');track('kj_banner_click',{theme:t,place:p})}});
 /* ツールごとに出すアフィリエイト（affiliates.yml の名前） */
 const TOOL_AFF={
- chizu:[], hoshou:[], iryou:[], kasu:[], souba:[], chuko:['住宅ローン比較'], koujo:['住宅ローン比較','ふるさと納税'], furusato:['ふるさと納税'], chukai:[], zoyo:['住宅ローン比較'], souzokubun:[],
+ osaifu:[], chizu:[], hoshou:[], iryou:[], kasu:[], souba:[], chuko:['住宅ローン比較'], koujo:['住宅ローン比較','ふるさと納税'], furusato:['ふるさと納税'], chukai:[], zoyo:['住宅ローン比較'], souzokubun:[],
  lifeplan:['証券口座','子ども口座','住宅ローン借り換え'], loan:['住宅ローン比較'], vs:['住宅ローン比較'], rent2buy:['住宅ローン比較'], prepay:['住宅ローン借り換え'], karikaesim:['住宅ローン借り換え'],
  sell:[], akiya:[], souzoku:[], souzoku2:[], souzokuzei:[]
 };
