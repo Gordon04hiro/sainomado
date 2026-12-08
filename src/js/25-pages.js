@@ -70,9 +70,9 @@ function vArticle(v,slug){
 }
 function vNews(v){
   v.innerHTML=`<div class="wrap doc"><div class="crumb"><a href="#home">サイのまど</a> › お知らせ</div><h1>お知らせ</h1>
-  <ul class="news">${NEWS.map((x,i)=>`<li><span class="num">${x.d.replace(/-/g,'.')}</span><span>${esc(x.t)}<button type="button" class="newsx noprint" data-act="newsx" data-i="${i}" aria-label="このお知らせをXに投稿">Xに投稿</button></span></li>`).join('')}</ul></div>`;
+  <ul class="news">${NEWS.map((x,i)=>`<li><span class="num">${x.d.replace(/-/g,'.')}</span><span>${esc(x.t)}${x.u?` <a class="newsgo" href="${esc(x.u)}">見てみる →</a>`:''}<button type="button" class="newsx noprint" data-act="newsx" data-i="${i}" aria-label="このお知らせをXに投稿">Xに投稿</button></span></li>`).join('')}</ul></div>`;
 }
-/* お知らせを X に投稿する文章：「【お知らせ】」＋本文＋お知らせページのリンク。
+/* お知らせを X に投稿する文章：「【お知らせ】」＋本文＋そのお知らせのページ（リンクがなければトップ）。
    X の文字数（日本語は1文字を2と数えて280まで、リンクは23）に収まるよう、文の区切りで切る */
 function newsXText(t){
   const w=s=>[...s].reduce((a,c)=>a+(/[\u0000-\u10FF\u2000-\u200D\u2010-\u201F\u2032-\u2037]/.test(c)?1:2),0);
@@ -84,7 +84,7 @@ function newsXText(t){
   return head+out+'…';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="newsx"]');if(!b)return;const x=NEWS[+b.dataset.i];if(!x)return;
-  const url=(location.origin&&location.origin.startsWith('http')?location.origin:'https://sainomado.jp')+'/news.html';
+  const url=(location.origin&&location.origin.startsWith('http')?location.origin:'https://sainomado.jp')+'/'+(x.u||'')+'?utm_source=x&utm_medium=social&utm_campaign=news';
   track('news_x',{date:x.d});window.open('https://x.com/intent/post?text='+encodeURIComponent(newsXText(x.t))+'&url='+encodeURIComponent(url),'_blank','noopener')});
 function vData(v){
   const cats=[...new Set(DATA_ITEMS.map(x=>x.cat))];
