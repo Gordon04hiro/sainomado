@@ -163,7 +163,6 @@ function vHome(v){
     <div class="acts"><a class="btn primary big" href="#lifeplan" data-lpguide="1">ライフプラン診断をはじめる</a><a class="btn big ghost" href="#tools">ツール一覧</a></div>
     <div class="promise"><span>登録不要</span><span>入力内容は送信されません</span><span>スマホで5分</span></div>
     <div class="heroalts" aria-label="目的から始める">
-     <a class="ospromo" href="#osaifu"><span class="ospromo-px" aria-hidden="true">${['risu','tanuki','lion','neko','iruka','panda','fukurou','saru'].map(i=>osSVG(i,2)).join('')}</span><span class="ospromo-tx"><span class="ospromo-k">NEW・1分でできる</span><b>おさいふどうぶつ診断</b><small>12の質問で、あなたのお金のタイプが16の動物でわかる</small></span><span class="ospromo-go" aria-hidden="true">→</span></a>
      <a class="heroalt feat" href="#souba"><span class="ic">${IC.map}</span><span><span class="hbadge">国土交通省のデータを町名ごとに集計</span><b>家の相場を、名前も電話番号も出さずに調べる</b><small>実際に売れた価格から、町名ごとの相場の幅と、2010年からの値動きがわかります。全国対応・無料</small></span><span class="go">→</span></a>
      <div class="heroalt2">
       <a class="heroalt" href="#loan"><span class="ic">${IC.loan}</span><span><b>無理なく買える家の予算</b><small>借りられる額ではなく、返していける額から</small></span><span class="go">→</span></a>
@@ -178,6 +177,7 @@ function vHome(v){
    <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg></span><span><b>宅地建物取引士が作成</b>売買・相続の現場の目線で</span></div>
    <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></span><span><b>データの出典を公開</b><a href="#data">使っているデータ</a>で確認できます</span></div>
   </section>
+  <section class="wrap ospromo-s" aria-label="おさいふどうぶつ診断"><a class="ospromo" href="#osaifu"><span class="ospromo-px" aria-hidden="true">${['risu','tanuki','lion','neko','iruka','panda','fukurou','saru'].map(i=>osSVG(i,2)).join('')}</span><span class="ospromo-tx"><span class="ospromo-k">NEW・1分でできる</span><b>おさいふどうぶつ診断</b><small>12の質問で、あなたのお金のタイプが16の動物でわかる</small></span><span class="ospromo-go" aria-hidden="true">→</span></a></section>
   <section class="wrap qpromo" aria-label="いえさがしクエスト"><a href="#quest" class="qpromo-in"><img class="qpromo-px" src="${window.BASE||''}assets/icon.svg" width="56" height="56" alt=""><span class="qpromo-tx"><span class="qpromo-k">NEW・ゲームで まなぶ</span><b>いえさがしクエスト</b><span>サイちゃんと7つの章をめぐる、家づくりのレトロRPG。注文住宅・建売・中古・マンション・賃貸併用・二世帯住宅・社長の家など10の買い方を、予算・物件えらび・契約のボス戦・引き渡し・20年後まで遊びながら体験できます。サイのまどのツールの結果も読んでくれます。</span></span><span class="qpromo-go">あそんでみる →</span></a></section>
   ${exampleHTML(S)}
   ${lpViewsHTML('h2')}
