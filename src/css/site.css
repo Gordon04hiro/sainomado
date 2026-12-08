@@ -1042,3 +1042,4 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 /* スマホで入力欄をタップしたときに、画面が勝手に拡大されないように（iPhoneは16px未満の欄を拡大する） */
 @media (max-width:760px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)}}
+.newsgo{font-weight:700;white-space:nowrap;margin-left:4px}

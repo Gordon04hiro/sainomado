@@ -270,7 +270,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const w=await open('news.html'),d=w.document;let u='';w.open=x=>{u=x};
    check('お知らせの1件ごとに「Xに投稿」',d.querySelectorAll('[data-act="newsx"]').length>=3);
    click(w,'[data-act="newsx"][data-i="0"]');await wait(20);const q=new URL(u),t=q.searchParams.get('text')||'',W=[...t].reduce((a,c)=>a+(/[\u0000-\u10FF]/.test(c)?1:2),0);
-   check('押すと、お知らせの文章とリンク入りでXの投稿画面を開く（文字数に収まる）',q.host==='x.com'&&/^【お知らせ】/.test(t)&&/news\.html$/.test(q.searchParams.get('url')||'')&&W+24<=280,W);w.close();}
+   check('押すと、お知らせの文章とリンク入りでXの投稿画面を開く（文字数に収まる）',q.host==='x.com'&&/^【お知らせ】/.test(t)&&/sainomado\.jp\/[^?]*\?utm_source=x&utm_campaign=news|sainomado\.jp\/[^?]*\?utm_source=x/.test(q.searchParams.get('url')||'')&&W+24<=280,W);w.close();}
   {const w=await open('loan.html'),d=w.document;
    check('結果のすぐ上に「保存」ボタン',!!d.querySelector('#gresult [data-act="ressave"]'));
    click(w,'#gresult [data-act="ressave"]');await wait(30);

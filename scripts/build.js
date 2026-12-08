@@ -90,7 +90,7 @@ const SITE_CFG=${JSON.stringify({prof:SITE['運営者']||{},contactForm:SITE.con
 const AFF_ADS=${JSON.stringify(Object.fromEntries(Object.entries(AFF).filter(([k,v])=>String((v||{})['コード']||'').trim()).map(([k,v])=>[k,{h:v['見出し']||'',d:v['説明']||'',code:String(v['コード']).trim()}])))};
 const CFG=${JSON.stringify(RULES).replace(/"Infinity"/g,'Infinity')};
 const DATA_ITEMS=${JSON.stringify(SOURCES.map(x=>({cat:x['カテゴリ'],name:x['項目'],val:x['値'],src:x['出典'],url:x['リンク']||'',until:x['期限']||'',tool:x['使うツール']||''})))};
-const NEWS=${JSON.stringify(NEWS.map(x=>({d:x['日付'],t:x['内容']})))};
+const NEWS=${JSON.stringify(NEWS.map(x=>({d:x['日付'],t:x['内容'],u:x['リンク']||''})))};
 const ARTICLES=${JSON.stringify(ARTS.map(({body,...a})=>a))};
 const HUBS=${JSON.stringify(HUBS)};
 const GLOSSARY=${JSON.stringify(GLOSSARY)};
