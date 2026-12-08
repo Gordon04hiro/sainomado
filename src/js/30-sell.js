@@ -1,6 +1,6 @@
 /* ---------- 売却・住み替えシミュレーター ---------- */
 const SKEY='sainomado-sell-v2';
-function sellBase(){return{price:3200,loan:1800,buyYear:Y0-12,buyPrice:3800,bldPrice:1800,struct:'wood',tokurei:'3000',feeMode:'std',
+function sellBase(){return{price:3200,loan:1800,origin:'buy',buyYear:Y0-12,buyPrice:3800,bldPrice:1800,struct:'wood',tokurei:'3000',feeMode:'std',inhYear:Y0-1,built:'old',heirs:'2',inhTax:0,
   other:30,move:20,
   plan:'buy',newPrice:4200,newCostRate:7,cash:300,rate:CFG.loanRates.hendo,term:35,income:600,example:true}}
 let SV=null;
@@ -10,7 +10,8 @@ let svT=0;const saveSV=()=>{if(window.__shared)return;clearTimeout(svT);svT=setT
 
 /* 構造ごとの非業務用の償却率（耐用年数×1.5年の旧定額法相当） */
 const STRUCT={wood:['木造',0.031],light:['軽量鉄骨',0.025],steel:['鉄骨造',0.020],rc:['鉄筋コンクリート',0.015]};
-const TK={'3000':'3,000万円特別控除（＋所有10年超なら軽減税率）',kaikae:'特定のマイホーム買い替え特例',none:'特例を使わない'};
+const TK={'3000':'3,000万円特別控除（＋所有10年超なら軽減税率）',kaikae:'特定のマイホーム買い替え特例',akiya:'相続した空き家の3,000万円特例',kasan:'相続税の取得費加算の特例',none:'特例を使わない'};
+const TKMODES=V=>V.origin==='inherit'?['akiya','kasan','3000','none']:['3000','kaikae','none'];
 function brokerFee(p,mode){ // 上限額・税込（10%）
   if(p<=0) return 0;
   if(mode==='low'&&p<=CFG.fee.lowMax) return CFG.fee.lowCap;
@@ -42,7 +43,24 @@ function taxCalc(V,c,mode){
       return o;
     }
   }
+  const inh=V.origin==='inherit',sy=Y0,iy=Math.round(n(V.inhYear));
+  if(mode==='akiya'||mode==='kasan'){
+    if(!inh){o.ok=false;o.why='相続した家を売る場合だけ計算できます'}
+    else if(mode==='akiya'){
+      if(V.built!=='old'){o.ok=false;o.why='昭和56年（1981年）5月31日以前に建てられた家が対象です'}
+      else if(c.p>10000){o.ok=false;o.why='売却価格が1億円以下である必要があります'}
+      else if(iy&&sy>iy+3){o.ok=false;o.why='相続から3年後の12月31日までに売る必要があります'}
+      else if(sy>+String(CFG.akiyaUntil).slice(0,4)){o.ok=false;o.why=jd(CFG.akiyaUntil)+'までの売却が対象です'}
+    }else{
+      if(!(n(V.inhTax)>0)){o.ok=false;o.why='この家の分の相続税を払った場合だけ使えます'}
+      else if(iy&&sy-iy>3){o.ok=false;o.why='相続から3年10か月以内に売る必要があります'}
+    }
+    if(!o.ok){mode='none';o.mode='none'}
+    else if(mode==='akiya'){o.ded=V.heirs==='3'?CFG.akiyaDed[1]:CFG.akiyaDed[0]}
+    else{o.kasan=Math.min(n(V.inhTax),Math.max(0,c.gain))}
+  }
   if(mode==='3000') o.ded=CFG.tax.ded;
+  if(o.kasan){o.taxable=Math.max(0,c.gain-o.kasan);if(o.taxable>0){if(c.years>5){o.tax=o.taxable*longRate;o.rateLabel='長期譲渡'}else{o.tax=o.taxable*shortRate;o.rateLabel='短期譲渡'}}return o}
   o.taxable=Math.max(0,c.gain-o.ded);
   if(o.taxable>0){
     if(mode==='3000'&&c.years>10){const a=Math.min(o.taxable,CFG.tax.reducedCap);o.tax=a*CFG.tax.reduced+(o.taxable-a)*longRate;o.rateLabel='軽減税率'}
@@ -91,11 +109,16 @@ const SF=[
   {id:'loan',l:'住宅ローンの残り',u:'万円',h:'返済予定表か、毎年10〜11月ごろ金融機関から届く「住宅ローン残高証明書」で確認できます。金融機関のアプリでも見られます。なければ0'},
   {id:'feeMode',l:'仲介手数料の計算',type:'sel',o:[['std','通常の上限で計算'],['low','800万円以下の特例で計算（上限33万円）']],h:'800万円以下の家は、事前に説明・合意があれば上限が33万円（税込）になる特例があります',show:V=>n(V.price)<=CFG.fee.lowMax},
  ]},
- {g:'買ったときのこと',closed:1,s:'税金の計算例に使います。わかる範囲で（開いて入力）',f:[
-  {id:'buyYear',l:'買った年',u:'年'},
-  {id:'buyPrice',l:'買った価格（土地＋建物）',u:'万円',h:'売買契約書で確認できます（土地を買って建てた場合は、土地の契約書と工事の請負契約書の合計）。買ったときの仲介手数料や登記の費用も、ここに足せます。わからなければ0（売った価格の5%で計算します）'},
+ {g:'手に入れたときのこと',closed:1,s:'税金の計算例に使います。相続した家もここで（開いて入力）',f:[
+  {id:'origin',l:'この家は',type:'sel',o:[['buy','自分で買った'],['inherit','相続した（親などから）']],h:'相続した家は、亡くなった方が買ったときの価格と時期を引き継いで計算します'},
+  {id:'inhYear',l:'相続した年（亡くなった年）',u:'年',show:V=>V.origin==='inherit'},
+  {id:'buyYear',l:V=>V.origin==='inherit'?'亡くなった方が買った年':'買った年',u:'年',h:V=>V.origin==='inherit'?'所有期間は、亡くなった方が買ったときから数えます（5年を超えると長期の税率）。わからなければ相続した年でも計算できます':''},
+  {id:'buyPrice',l:V=>V.origin==='inherit'?'亡くなった方が買った価格（土地＋建物）':'買った価格（土地＋建物）',u:'万円',hi:'亡くなった方の売買契約書で確認します。見つからなければ0のままで、売却価格の5%（概算取得費）で計算します',h:'売買契約書で確認できます（土地を買って建てた場合は、土地の契約書と工事の請負契約書の合計）。買ったときの仲介手数料や登記の費用も、ここに足せます。わからなければ0（売った価格の5%で計算します）'},
   {id:'bldPrice',l:'うち建物の価格',u:'万円',h:'契約書に建物の金額があればその額。消費税額だけ書いてあれば「消費税額÷当時の税率」が建物の価格の目安です（不動産会社から買った場合。2014年3月までは5%、2019年9月までは8%、その後は10%）。内訳がなければ、戸建ては半分、マンションは6割ほどが目安'},
   {id:'struct',l:'建物の構造',type:'sel',o:Object.entries(STRUCT).map(([k,v])=>[k,v[0]])},
+  {id:'built',l:'家を建てた時期',type:'sel',o:[['old','1981年（昭和56年）5月31日以前'],['new','それより後']],h:'空き家の3,000万円特例は、1981年5月31日以前に建てられた家が対象です',show:V=>V.origin==='inherit'},
+  {id:'heirs',l:'この家を相続した人の数',type:'sel',o:[['2','2人以下'],['3','3人以上']],h:'空き家の特例は、3人以上で相続した場合（2024年以降の売却）は1人あたり2,000万円になります',show:V=>V.origin==='inherit'},
+  {id:'inhTax',l:'この家の分の相続税',u:'万円',h:'相続税を払った場合の目安は「相続税額 × この家の評価額 ÷ 遺産全体の課税価格」。払っていなければ0',show:V=>V.origin==='inherit'},
   {id:'tokurei',l:'計算に使う特例',type:'sel',o:Object.entries(TK),h:'使えるかどうかは要件によります。下の「特例の主な要件」で確認してください'},
  ]},
  {g:'売るときにかかるお金',s:'仲介手数料・印紙代・抵当権の抹消費用は自動で計算します',f:[
@@ -114,11 +137,14 @@ const SF=[
 ];
 const SALL=SF.flatMap(g=>g.f);
 function sField(f){
-  const v=SV[f.id], hint=f.h?`<span class="hint">${esc(f.h)}</span>`:'',sr=SV.src&&SV.src[f.id],fc=sr?' from':'';
-  if(f.type==='sel') return `<label class="fld${fc}" data-sf="${f.id}"><span class="lab">${esc(f.l)}${fromTag(sr)}</span><select id="s_${f.id}" data-sk="${f.id}">${f.o.map(o=>`<option value="${o[0]}"${v===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select>${hint}</label>`;
-  return `<label class="fld${fc}" data-sf="${f.id}"><span class="lab">${esc(f.l)}${fromTag(sr)}</span><span class="inp"><input id="s_${f.id}" data-sk="${f.id}" type="number" inputmode="decimal" step="${f.st||1}" value="${esc(v)}"><span class="u">${f.u}</span></span>${hint}</label>`;
+  const v=SV[f.id],hh=sHint(f),hint=`<span class="hint"${hh?'':' hidden'}>${esc(hh)}</span>`,sr=SV.src&&SV.src[f.id],fc=sr?' from':'';
+  if(f.type==='sel') return `<label class="fld${fc}" data-sf="${f.id}"><span class="lab"><span class="lt">${esc(sLab(f))}</span>${fromTag(sr)}</span><select id="s_${f.id}" data-sk="${f.id}">${f.o.map(o=>`<option value="${o[0]}"${v===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select>${hint}</label>`;
+  return `<label class="fld${fc}" data-sf="${f.id}"><span class="lab"><span class="lt">${esc(sLab(f))}</span>${fromTag(sr)}</span><span class="inp"><input id="s_${f.id}" data-sk="${f.id}" type="number" inputmode="decimal" step="${f.st||1}" value="${esc(v)}"><span class="u">${f.u}</span></span>${hint}</label>`;
 }
-function sVis(){SALL.forEach(f=>{if(f.show){const el=document.querySelector(`[data-sf="${f.id}"]`);if(el)el.hidden=!f.show(SV)}})}
+function sLab(f){return typeof f.l==='function'?f.l(SV):f.l}
+function sHint(f){if(f.hi&&SV.origin==='inherit')return f.hi;return typeof f.h==='function'?f.h(SV):(f.h||'')}
+function sVis(){SALL.forEach(f=>{const el=document.querySelector(`[data-sf="${f.id}"]`);if(!el)return;if(f.show)el.hidden=!f.show(SV);
+  const lt=el.querySelector('.lt');if(lt)lt.textContent=sLab(f);const h=el.querySelector('.hint');if(h){const t=sHint(f);h.textContent=t;h.hidden=!t}})}
 const TAXNOTE='<div class="taxnote">税金はすべて一般的な計算方法による<b>計算例</b>です。特例が使えるかどうかの判断や実際の税額は、税理士または税務署にご確認ください。当サイトでは個別の税務相談にはお答えしていません。</div>';
 function vSell(v){
   v.innerHTML=`<div class="wrap"><div class="crumb"><a href="#home">サイのまど</a> › 売却・住み替えシミュレーター</div>
@@ -155,14 +181,14 @@ function sRender(){
   const s=sellCalc(SV), mv=moveCalc(SV,s), be=breakEven(SV), t=s.t;
   const st=s.net>=0?['good','ローンを返し切れる']:['bad','ローンが残る'];
   const row=(l,v,cls='')=>`<tr class="${cls}"><th>${l}</th><td class="${v<-0.5?'neg':''}">${fmt(v)}</td></tr>`;
-  const alt=['3000','kaikae','none'].map(m=>{const x=taxCalc(SV,s,m);return{m,x}});
+  const alt=TKMODES(SV).map(m=>{const x=taxCalc(SV,s,m);return{m,x}});
   let taxRows='';
   if(t.mode==='kaikae'&&t.ok){
     taxRows=SV.plan==='buy'&&n(SV.newPrice)>=s.p
       ?row('税金の計算例（買い替え特例・課税の繰延べ）',-t.tax)+row('繰り延べられる利益',t.deferred)
       :row('課税される収入（売却価格−次の家の価格）',t.kaikaeIncome)+row('対応する取得費・費用',-t.kaikaeExp)+row('課税される利益',t.taxable)+row('税金の計算例（'+t.rateLabel+'）',-t.tax)+row('繰り延べられる利益',t.deferred);
   }else{
-    taxRows=row('3,000万円特別控除',-Math.min(t.ded,Math.max(0,s.gain)))+row('課税される利益',t.taxable)+row('税金の計算例'+(t.rateLabel?'（'+t.rateLabel+'）':''),-t.tax);
+    taxRows=(t.kasan?row('相続税の取得費加算',-t.kasan):row((t.mode==='akiya'?'相続した空き家の特例（'+fmt(t.ded)+'万円）':'3,000万円特別控除'),-Math.min(t.ded,Math.max(0,s.gain))))+row('課税される利益',t.taxable)+row('税金の計算例'+(t.rateLabel?'（'+t.rateLabel+'）':''),-t.tax);
   }
   box.innerHTML=`<div class="rhead"><h2>シミュレーション結果</h2><div class="exportbar">${resSaveBtn()}${shareBtn()}</div></div><p class="unit">入力するたびに自動で更新されます（単位：万円）。</p>
   <div class="panels">
@@ -199,6 +225,9 @@ function sRender(){
   </tbody></table></div>
   <details class="grp" style="margin-top:14px"><summary>特例の主な要件<small>国税庁の資料をもとにした一般的な説明です</small></summary><div class="body reqs">
    <p><b>3,000万円特別控除</b>：住んでいる家、または住まなくなってから3年後の12月31日までに売る家が対象。親子・夫婦など特別な関係の人への売却は対象外。売った年の前年・前々年にこの控除や買い替え特例などを使っていないこと。</p>
+   <p><b>相続した空き家の3,000万円特例</b>：亡くなった方が一人で住んでいた家（1981年5月31日以前の建築・マンションは対象外）と土地を相続し、${jd(CFG.akiyaUntil)}までに、相続から3年後の12月31日までに売る場合が対象。売却価格1億円以下。家を耐震リフォームするか、取り壊して売る必要があります（売った翌年2月15日までに行えば買主が行っても可）。相続した人が3人以上なら1人2,000万円。市区町村の「被相続人居住用家屋等確認書」が必要です。</p>
+   <p><b>相続税の取得費加算</b>：相続税を払った人が、相続から3年10か月以内（相続税の申告期限から3年以内）に売る場合、その家にかかった相続税を取得費に足せます。空き家の3,000万円特例とはどちらか一方だけです。</p>
+   <p><b>相続した家を自分が住んでから売る場合</b>：自分が住んでいた家なら、ふつうの3,000万円特別控除が使えます（所有期間は亡くなった方が買ったときから数えます）。</p>
    <p><b>軽減税率の特例</b>：3,000万円控除のあと、売った年の1月1日時点で家と土地の所有期間がともに10年を超えている場合、課税される利益のうち6,000万円までの部分の税率が下がります。</p>
    <p><b>特定のマイホーム買い替え特例</b>：${jd(CFG.kaikaeUntil)}までの売却が対象。居住期間10年以上、所有期間10年超、売却価格1億円以下。買い替え先は売った年の前年から翌年までに取得し、床面積50㎡以上・土地500㎡以下などの要件があります。新築は省エネ基準、中古は築25年以内または耐震基準の要件があります。税金がなくなるのではなく、次の家を売るときまで繰り延べる仕組みです。3,000万円控除・軽減税率とは一緒に使えません。</p>
    <p><b>仲介手数料の800万円以下の特例</b>：売買価格が800万円以下の家・土地は、通常の上限を超えて30万円（税込33万円）まで受け取れる特例です。仲介を頼む前に、不動産会社から説明を受けて合意することが前提です。</p>
@@ -211,7 +240,9 @@ function sAdvice(s,mv,be){
   const out=[], t=s.t;
   if(s.net<0) out.push(`この価格で売ると、約${fmt(-s.net)}万円のローンが残る計算です（オーバーローン）。差額を預貯金で埋めるか、残りを新しいローンにまとめる「住み替えローン」という方法があります。`);
   else out.push(`ローンを返して、手元に約${fmt(s.net)}万円残る計算です。価格を${fmt(s.p-be)}万円下げても、ローンは返し切れる計算になります。`);
-  if(!t.ok) out.push(`買い替え特例は、入力した条件では計算の対象外です（${t.why}）。表の計算例は特例を使わない場合の数字です。`);
+  if(SV.origin==='inherit') out.push(`相続した家は、亡くなった方が買ったときの価格と時期を引き継いで計算しています（所有期間は約${s.years}年${s.years>5?'で長期の税率':'で短期の税率'}）。${s.usedEst?'買った価格がわからない・小さい場合は、売却価格の5%（概算取得費）で計算しています。':''}`);
+  if(!t.ok) out.push(`「${TK[SV.tokurei]||''}」は、入力した条件では計算の対象外です（${t.why}）。表の計算例は特例を使わない場合の数字です。`);
+  if(SV.origin==='inherit'){const ak=taxCalc(SV,s,'akiya'),ks=taxCalc(SV,s,'kasan');if(ak.ok&&ks.ok&&s.gain>0)out.push(`空き家の特例（税金の計算例 約${fmt(ak.tax)}万円）と、相続税の取得費加算（約${fmt(ks.tax)}万円）は、どちらか一方しか使えません。下の表で比べてください。`)}
   if(s.gain<=0) out.push('入力した条件では売却益が出ないため、税金はかからない計算です。');
   else if(s.tax>0) out.push(`「${TK[t.mode]}」で計算すると、税金は約${fmt(s.tax)}万円です。売却益の税金は、売った翌年の確定申告で納めます。`);
   else if(t.mode==='kaikae') out.push(`買い替え特例で計算すると、今回の税金は0円で、約${fmt(t.deferred)}万円の利益が次の家を売るときまで繰り延べられる計算です。`);
