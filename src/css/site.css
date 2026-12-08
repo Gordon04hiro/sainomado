@@ -1040,3 +1040,5 @@ body.qmode header.site,body.qmode footer.ft,body.qmode #tinfo,body.qmode #legal,
 /* 数字の欄の上下の矢印は出さない（パソコンで押したまま止まらなくなることがあるため。キーボードの↑↓は使える） */
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* スマホで入力欄をタップしたときに、画面が勝手に拡大されないように（iPhoneは16px未満の欄を拡大する） */
+@media (max-width:760px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)}}
