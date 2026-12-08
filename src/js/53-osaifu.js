@@ -44,7 +44,7 @@ function osSVG(id,px){const s=OSPR[id];if(!s)return '';const fx={k:'#14121f',w:'
  return `<svg class="ospx" width="${w*px}" height="${h*px}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" role="img" aria-label="${OST[osById(id)]?OST[osById(id)][1]:''}">${r}</svg>`}
 function osLoad(){try{return JSON.parse(localStorage.getItem(OSK)||'null')}catch(e){return null}}
 function osSave(o){try{localStorage.setItem(OSK,JSON.stringify(o))}catch(e){}}
-function osShared(){const m=(location.search||'').match(/[?&]t=([a-z]+)/);return m&&osById(m[1])?osById(m[1]):''}
+function osShared(){const m=(location.pathname||'').match(/\/osaifu\/([a-z]+)\.html$/)||(location.search||'').match(/[?&]t=([a-z]+)/);return m&&osById(m[1])?osById(m[1]):''}
 function vOsaifu(v){
  const sh=osShared(),last=osLoad();
  v.innerHTML=`<div class="wrap os"><div class="crumb"><a href="#home">サイのまど</a> › おさいふどうぶつ診断</div><div id="osbox"></div></div>`;
@@ -69,13 +69,14 @@ function osResult(c,sc,shared){const b=document.getElementById('osbox');if(!b)re
   <div class="oshero">${osSVG(id,9)}<h1>${t[2]}</h1><p>${t[3]}</p></div>
   ${bars?`<div class="osbars">${bars}</div>`:''}
   <div class="oscards"><div><h3>強み</h3><p>${t[4]}</p></div><div><h3>つまずきやすいところ</h3><p>${t[5]}</p></div><div><h3>今日からできる一歩</h3><p>${t[6]}</p></div></div>
+  <div class="osstory" id="osstory" hidden></div>
   <div class="ospair"><a href="?t=${good[0]}#osaifu" data-act="ospeek" data-c="${osFlip(c,[0,3])}">${osSVG(good[0],3)}<span><small>相性がいい</small>${good[2]}</span></a><a href="?t=${opp[0]}#osaifu" data-act="ospeek" data-c="${osFlip(c,[0,1,2,3])}">${osSVG(opp[0],3)}<span><small>正反対</small>${opp[2]}</span></a></div>
-  ${shared?'<button type="button" class="btn primary osgo" data-act="osbegin">自分も診断してみる</button>':`<div class="osshare"><button type="button" class="btn primary" data-act="osimg">ストーリーズ用の画像を保存</button><button type="button" class="btn" data-act="osline">LINEで送る</button><button type="button" class="btn" data-act="osx">Xでシェア</button><button type="button" class="btn" data-act="oscopy">リンクをコピー</button></div>`}
+  ${shared?'<button type="button" class="btn primary osgo" data-act="osbegin">自分も診断してみる</button>':`<div class="osshare"><button type="button" class="btn primary" data-act="osimg">インスタのストーリーズに載せる</button><button type="button" class="btn" data-act="ossave">画像を保存</button><button type="button" class="btn" data-act="osline">LINEで送る</button><button type="button" class="btn" data-act="osx">Xでシェア</button><button type="button" class="btn" data-act="oscopy">リンクをコピー</button></div>`}
   <div class="oslp"><h2>このタイプが確かめておきたい数字</h2><p><b>${t[7]}</b>は、ライフプラン診断で見られます。お金の傾向がわかったら、次は家計の未来を数字で。</p><a class="btn primary" href="#lifeplan" data-act="oslp">ライフプラン診断へ →</a></div>
   ${shared?'':'<button type="button" class="btn small" data-act="osbegin">もう一度診断する</button>'}
   <p class="unit">お金の使い方の「傾向」を楽しく知るための診断です。性格や将来を言い当てるものではなく、特定の商品をすすめるものでもありません。</p></section>`;
  b.scrollIntoView({block:'start'})}
-function osURL(c){return (location.origin&&location.origin!=='null'?location.origin:'https://sainomado.jp')+'/osaifu.html?t='+OST[c][0]}
+function osURL(c){return (location.origin&&location.origin!=='null'?location.origin:'https://sainomado.jp')+'/osaifu/'+OST[c][0]+'.html'}
 function osText(c){return `わたしは「${OST[c][2]}」タイプでした🐾 #おさいふどうぶつ診断`}
 function osImage(c,sc){const t=OST[c],s=OSPR[t[0]],W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  g.fillStyle='#FFF4E6';g.fillRect(0,0,W,H);g.fillStyle='#1F6F68';g.fillRect(0,0,W,560);
@@ -98,10 +99,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="os"]
  else if(a==='osback'){OS.i=Math.max(0,OS.i-1);osQ()}
  else if(a==='oslast'){e.preventDefault();if(L&&OST[L.c])osResult(L.c,L.sc,false)}
  else if(a==='ospeek'){e.preventDefault();osResult(b.dataset.c,null,true)}
- else if(a==='osimg'&&L){const cv=osImage(L.c,L.sc);cv.toBlob(async bl=>{const f=new File([bl],'osaifu-'+OST[L.c][0]+'.png',{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:osText(L.c)+' '+osURL(L.c)})}catch(_){}}
-   else{const u=URL.createObjectURL(bl);const x=document.createElement('a');x.href=u;x.download=f.name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-   track('share',{kind:'osaifu_img'})},'image/png')}
+ else if((a==='osimg'||a==='ossave')&&L){const cv=osImage(L.c,L.sc),url=osURL(L.c);cv.toBlob(async bl=>{const f=new File([bl],'osaifu-'+OST[L.c][0]+'.png',{type:'image/png'});
+   const dl=()=>{const u=URL.createObjectURL(bl);const x=document.createElement('a');x.href=u;x.download=f.name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+   const guide=document.getElementById('osstory');
+   if(a==='osimg'){try{await navigator.clipboard.writeText(url)}catch(_){}
+     if(guide){guide.hidden=false;guide.innerHTML=`<b>ストーリーズへの載せ方</b><ol><li>開いた共有画面で<b>Instagram</b>を選び、<b>ストーリーズ</b>をタップ</li><li>ステッカーの<b>「リンク」</b>を選び、URLの欄に貼り付け（リンクはコピー済みです）</li><li>「タップして診断」などと書き添えて投稿</li></ol><p class="unit">共有画面にInstagramが出ないときは、「画像を保存」でカメラロールに保存してから、ストーリーズで選んでください。<br>リンク：<a href="${url}">${url.replace(/^https?:\/\//,'')}</a></p>`}
+     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}}else{dl()}
+     track('share',{kind:'osaifu_story'})}
+   else{dl();toast('画像を保存しました');track('share',{kind:'osaifu_img'})}
+  },'image/png')}
  else if(a==='osline'&&L){window.open('https://line.me/R/share?text='+encodeURIComponent(osText(L.c)+'\n'+osURL(L.c)),'_blank','noopener');track('share',{kind:'osaifu_line'})}
  else if(a==='osx'&&L){window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(osText(L.c))+'&url='+encodeURIComponent(osURL(L.c)),'_blank','noopener');track('share',{kind:'osaifu_x'})}
  else if(a==='oscopy'&&L){try{navigator.clipboard.writeText(osText(L.c)+' '+osURL(L.c));toast('リンクをコピーしました')}catch(_){toast('コピーできませんでした')}}
