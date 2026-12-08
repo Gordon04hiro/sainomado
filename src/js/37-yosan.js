@@ -106,7 +106,7 @@ function ysHistHTML(V,R){
   return `<section class="advice" id="yshist"><h3>月ごとの記録と貯金の推移</h3>
    <p class="unit" style="margin:0 0 10px">月末に、今月使った金額を入れてから記録すると、毎月残ったお金と貯金の増え方が一覧になります。記録はこの端末の中だけに保存されます。</p>
    <div class="fields" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
-    <label class="fld" style="min-width:150px"><span class="lab">記録する月</span><span class="inp"><input type="month" id="ys-ym" value="${V.ysYm||ysYm()}"></span></label>
+    <label class="fld" style="min-width:150px"><span class="lab">記録する月</span><span class="inp"><select id="ys-ym">${ysYmOpts(V.ysYm||ysYm())}</select></span></label>
     <label class="fld" style="min-width:180px"><span class="lab">月末の貯金・資産の残高（任意）</span><span class="inp"><input type="number" inputmode="decimal" step="0.1" id="ys-asset" placeholder="例：350"><span class="u">万円</span></span></label>
     <button class="btn primary" data-ysact="rec">この月の結果を記録する</button></div>
    <p style="margin:12px 0 4px"><label class="btn ghost" style="cursor:pointer">マネーフォワード MEのCSVを読み込む<input type="file" id="ys-csv" accept=".csv,text/csv" hidden></label></p>
@@ -168,3 +168,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ysact]');i
   else if(b.dataset.ysact==='del'){ysHistSave(ysHist().filter(r=>r.ym!==b.dataset.ym));gtRender(YOSANDEF)}});
 document.addEventListener('change',e=>{if(e.target.id!=='ys-csv'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];
   f.arrayBuffer().then(buf=>{let t=new TextDecoder('utf-8').decode(buf);if(!/日付/.test(t.slice(0,300))){try{t=new TextDecoder('shift_jis').decode(buf)}catch(err){}}ysImport(t)}).catch(()=>ysMsg('ファイルを読み込めませんでした。'));e.target.value=''});
+
+/* 記録する月の選択肢（今月から2年前まで。Safariのパソコン版は月の入力欄に対応していないため選ぶ形に） */
+function ysYmOpts(cur){const d=new Date();let y=d.getFullYear(),m=d.getMonth()+1;const out=[];
+  for(let i=0;i<25;i++){const v=y+'-'+String(m).padStart(2,'0');out.push(v);m--;if(!m){m=12;y--}}
+  if(cur&&!out.includes(cur))out.push(cur);
+  return out.map(v=>`<option value="${v}"${v===cur?' selected':''}>${ysYmLabel(v)}</option>`).join('')}
