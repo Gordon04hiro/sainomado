@@ -75,6 +75,9 @@ function sim(S,opt){
   let cash=n(A.cash.bal), nisa=n(A.nisa.bal), taxa=n(A.tax.bal), basis=Math.min(n(A.tax.basis)||n(A.tax.bal),n(A.tax.bal)), ideco=n(A.ideco.bal), kyo=n(A.kyosai.bal);
   let idecoLeft=0, idecoPay=0;
   // 配偶者の口座（年齢は配偶者の年齢で数える）。配偶者がいなければ使わない
+  const nCap=(CFG.nisaCap&&n(CFG.nisaCap.life))||1800, nYr=(CFG.nisaCap&&n(CFG.nisaCap.year))||360;
+  const nB0=(a,b)=>{const bs=n(a.basis);return bs>0?Math.min(bs,n(a.bal)||bs):n(a.bal)};
+  let nB=nB0(A.nisa), nB2=sp&&A.snisa?nB0(A.snisa):0, nFull=false, nFull2=false;
   let nisa2=sp?n(A.snisa.bal):0, ideco2=sp?n(A.sideco.bal):0, kyo2=sp?n(A.skyosai.bal):0, ideco2Left=0;
   const OS=A.others.map(o=>{const b=Math.max(0,n(o.bal));return{o,bal:b,basis:Math.min(o.basis===''||o.basis==null?b:n(o.basis),b)}});
   const othT=()=>OS.reduce((s,x)=>s+x.bal,0);
@@ -194,6 +197,11 @@ function sim(S,opt){
     const cI2=(sp&&sa<n(A.sideco.until)&&sa<n(A.sideco.recv))?n(A.sideco.mon)*12:0;
     const cK2=(sp&&sa<n(A.skyosai.until)&&sa<n(A.skyosai.recv))?n(A.skyosai.mon)*12:0;
     const eSave=cN+cI+cK+cN2+cI2+cK2+cO.reduce((s,v)=>s+v,0);
+    // NISAの枠（生涯1,800万円・年360万円、元本ベース）を超える積立は、課税口座に回す
+    const nIn=Math.min(cN,nYr,Math.max(0,nCap-nB)), nIn2=Math.min(cN2,nYr,Math.max(0,nCap-nB2)), nOver=cN-nIn+cN2-nIn2;
+    nB+=nIn; nB2+=nIn2;
+    if(cN-nIn>0.01&&!nFull){nFull=true;ev.push('NISAの枠を使い切り（超える積立は課税口座へ）')}
+    if(cN2-nIn2>0.01&&!nFull2){nFull2=true;ev.push('配偶者のNISAの枠を使い切り（超える積立は課税口座へ）')}
     // iDeCo・共済・保険などの受け取り
     let iAsset=0, iSaveIns=0, rtx=0;
     if(a===Math.round(n(A.ideco.recv))&&ideco>0){
@@ -214,13 +222,13 @@ function sim(S,opt){
     const rC=cash>0?cash*n(A.cash.rate)/100:0, rN=nisa*(n(A.nisa.rate)/100+sh('nisa',t)), rT=taxa*(n(A.tax.rate)/100+sh('tax',t)), rI=ideco*(n(A.ideco.rate)/100+sh('ideco',t)), rK=kyo*n(A.kyosai.rate)/100;
     const rN2=nisa2*(n(A.snisa.rate)/100+sh('snisa',t)), rI2=ideco2*(n(A.sideco.rate)/100+sh('sideco',t)), rK2=kyo2*n(A.skyosai.rate)/100;
     let rO=0;OS.forEach((x,ix)=>{const g=Math.max(-x.bal*0.95,x.bal*(n(x.o.rate)/100+(opt&&opt.z?Math.max(0,n(x.o.vol))/100*opt.z[t]:0)));rO+=g;x.bal+=g+cO[ix];x.basis+=cO[ix]});
-    cash=cash+rC+net; nisa+=rN+cN; taxa+=rT; ideco+=rI+cI; kyo+=rK+cK; nisa2+=rN2+cN2; ideco2+=rI2+cI2; kyo2+=rK2+cK2;
+    cash=cash+rC+net; nisa+=rN+nIn; taxa+=rT+nOver; basis+=nOver; ideco+=rI+cI; kyo+=rK+cK; nisa2+=rN2+nIn2; ideco2+=rI2+cI2; kyo2+=rK2+cK2;
     // 足りない分は、課税口座 → その他の資産 → NISA の順に取り崩す
     let wd=0,wTax=0;
     if(cash<0&&taxa>0){const gr=Math.max(0,(taxa-basis)/taxa),k=1-gr*0.20315,take=Math.min(taxa,-cash/k);basis-=basis*take/taxa;taxa-=take;cash+=take*k;wd+=take;wTax+=take*(1-k)}
     OS.forEach(x=>{if(cash<0&&x.bal>0&&x.o.liquid!==false){const gr=Math.max(0,(x.bal-x.basis)/x.bal),k=1-gr*Math.min(60,Math.max(0,n(x.o.tax)))/100,take=Math.min(x.bal,-cash/k);x.basis-=x.basis*take/x.bal;x.bal-=take;cash+=take*k;wd+=take;wTax+=take*(1-k)}});
-    if(cash<0&&nisa>0){const take=Math.min(nisa,-cash);nisa-=take;cash+=take;wd+=take}
-    if(cash<0&&nisa2>0){const take=Math.min(nisa2,-cash);nisa2-=take;cash+=take;wd+=take}
+    if(cash<0&&nisa>0){const take=Math.min(nisa,-cash);nB-=nB*take/nisa;nisa-=take;cash+=take;wd+=take}
+    if(cash<0&&nisa2>0){const take=Math.min(nisa2,-cash);nB2-=nB2*take/nisa2;nisa2-=take;cash+=take;wd+=take}
     if(wd>0.5) ev.push('投資を取り崩し');
     const bs=snap();
     const pl={salary:iSelf+iSp,pension:iPen,allow:iAl,prop:iProp,one:iOne,ins:iSaveIns,ret:rC+rN+rT+rI+rK+rN2+rI2+rK2+rO,gain:pGain,
@@ -393,7 +401,7 @@ function eventsHTML(S){
 }
 const ACC=[
  {k:'cash',t:'預貯金',d:'普通預金・定期預金など。毎年の黒字・赤字はここで受けます。',f:[['bal','残高','万円'],['rate','利回り','%/年',.1,'',null,'cash']]},
- {k:'nisa',t:'NISA',d:'つみたて投資枠・成長投資枠。運用益は非課税。手元のお金が足りない年は、課税口座の次に取り崩します。',f:[['bal','残高','万円'],['mon','積立額','万円/月',.1],['until','積立をやめる年齢','歳'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
+ {k:'nisa',t:'NISA',d:'つみたて投資枠・成長投資枠。運用益は非課税。枠は1人1,800万円（入れた元本）・年360万円までで、超える積立は課税口座に回して計算します（売った分の元本は枠が空きます）。手元のお金が足りない年は、課税口座の次に取り崩します。',f:[['bal','残高','万円'],['basis','うち元本（入れた金額）','万円',1,'わからなければ空欄（残高を元本として、残りの枠を少なめに見ます）'],['mon','積立額','万円/月',.1],['until','積立をやめる年齢','歳'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
  {k:'tax',t:'課税口座の投資',d:'特定口座・一般口座の株や投資信託など。取り崩すときに、利益に約20%の税金がかかる前提です。手元のお金が足りない年は、まずここから取り崩します。',f:[['bal','残高','万円'],['basis','うち元本（買った金額）','万円'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
  {k:'ideco',t:'iDeCo（個人型確定拠出年金）',d:'原則60歳まで引き出せません。受け取り開始の年齢になるまで、足りない年の取り崩しには使いません。',f:[['bal','残高','万円'],['mon','掛金','万円/月',.1],['until','掛金を払う最後の年齢','歳'],['recv','受け取り開始','歳',1,'60〜75歳の間で選べます'],['mode','受け取り方','sel',[['lump','一時金でまとめて'],['annuity','年金で分けて']]],['yrs','年金で受け取る年数','年',1,'',x=>x.mode==='annuity'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
  {k:'kyosai',t:'小規模企業共済',d:'個人事業主・小さな会社の役員向けの退職金の積立です。廃業・退職のときにまとめて受け取る前提で、退職金と同じ税金（退職所得）を差し引いて計算します。',f:[['bal','今の掛金の累計','万円'],['mon','掛金','万円/月',.1,'月0.1〜7万円'],['until','掛金を払う最後の年齢','歳'],['recv','受け取る年齢（廃業・退職の予定）','歳'],['yrs','受け取るまでの加入年数','年',1,'税金（退職所得）の計算に使います。空欄なら掛金から見積もります'],['rate','増え方の目安','%/年',.1,'受取額は加入年数や受け取り方で変わります。目安として1%程度']]},
