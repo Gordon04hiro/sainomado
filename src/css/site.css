@@ -1048,3 +1048,23 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .lppick select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);max-width:100%}
 .lppick .unit{flex-basis:100%;font-size:12px}
 .ospromo-s{padding-block:14px 0}.ospromo-s .ospromo{margin-bottom:0}
+/* トップ（2026-12 作り直し） */
+.hero .promise{flex-wrap:wrap;row-gap:4px}
+.playsec .play2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.playsec .ospromo{margin:0;height:100%;box-sizing:border-box;align-content:center}
+.playsec .qpromo-in{height:100%;box-sizing:border-box}
+.playsec .qpromo-tx>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hubchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.hubchip{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);font-weight:700;font-size:14px;text-decoration:none}
+.hubchip:hover{background:var(--brand);color:#fff}
+.reads .subh{font-size:17px;margin:22px 0 10px}
+.newarts{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.newarts a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink);font-weight:700;line-height:1.5}
+.newarts a:hover{border-color:var(--brand)}
+.stancebox{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
+.stancebox summary{cursor:pointer;font-weight:700;color:var(--brand-ink)}
+.stancebox .stance{margin-top:10px}
+.pmorebtn{margin-top:10px}
+@media (max-width:760px){.playsec .play2{grid-template-columns:1fr}}
+@media (max-width:760px){.reads .osusume .thumb{height:96px;width:100%}.reads .osusume .tool.art>p{display:none}}

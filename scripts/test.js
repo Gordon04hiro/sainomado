@@ -424,7 +424,7 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    {const raw2=raw.map((r,i)=>Object.assign({},r,{DistrictName:i%2?'元城町':'鴨江'}));const A2=SB.aggregate('22',raw2.map(SB.clean).filter(Boolean));check('町名ごとの集計ができる',A2.D['22131']&&A2.D['22131']['元城町'].m.n>=5);}
    check('築年数が古いほど補正が小さい',A.curve.m[0]>A.curve.m[6]&&A.curve.m.every((v,i,a)=>!i||v<=a[i-1]));
    const est=A.C['22131'].m.q[1]*A.curve.m[SB.band(10)]*70/1e4;check('浜松市中央区・築10年・70㎡のめやすが妥当な範囲',est>1500&&est<3000,Math.round(est)+'万円');}
-  {const w=await open('index.html');const html=w.document.querySelector('.exgrid').textContent;
+  {const w=await open('index.html');const html=w.document.querySelector('.hero .peek').textContent;
    check('トップの結果の例は、保存した入力ではなく入力例で計算する',/3,000万円の家/.test(html)&&/4,500万円の家/.test(html));}
   console.log('\n■ 住宅ローン診断 × ライフプラン');
   {const w0=await open('lifeplan.html');const bp=JSON.parse(w0.eval('JSON.stringify(basePlan())'));w0.close();
@@ -497,7 +497,8 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const w=await open('index.html');const d=w.document;
    check('最初の画面に、ひとつだけ変えた2パターン（家・車・保険・生活費・教育費）',d.querySelectorAll('.hero .pktabs button').length===5&&d.querySelectorAll('.hero .pkrow').length===2&&/歳で不足/.test(d.querySelector('.hero .peek').textContent)&&/95歳まで不足なし/.test(d.querySelector('.hero .peek').textContent));
    click(w,'.hero [data-act="exsc"][data-k="car"]');check('タブで車の例に切り替わる',/500万円の車を5年ごと/.test(d.querySelector('.hero .peek').textContent));
-   check('「診断でわかること」に6つの例',d.querySelectorAll('.exgrid .excard').length===6);
+   {const h=d.getElementById('view').innerHTML;check('トップ：7つの見方がツール一覧より上、遊べる入口（診断・クエスト）がある',h.indexOf('lpviews')>0&&h.indexOf('lpviews')<h.indexOf('id="tools"')&&!!d.querySelector('.play2 a[href*="osaifu"]')&&!!d.querySelector('.play2 a[href*="quest"]'))}
+   click(w,'[data-act="pmore"]');check('目的から選ぶ：ほかのツールも見るで残りが出る',!!d.querySelector('.pgroup:not([hidden]) .pmore:not([hidden])'));
    check('最初の画面に目的別の入口（売却相場を強調・予算・保障額）',!!d.querySelector('.hero a.heroalt.feat[href*="souba"]')&&!!d.querySelector('.hero .heroalt2 a[href*="loan"]')&&!!d.querySelector('.hero .heroalt2 a[href*="hoshou"]'));
    const w0=await open('lifeplan.html');const bp=JSON.parse(w0.eval('JSON.stringify(basePlan())'));w0.close();
    const P=Object.assign({},bp,{price:4500});const m={'sainomado-lifeplan-v1':JSON.stringify({plans:{A:P},names:{A:'今のまま'},example:false})};

@@ -100,7 +100,7 @@ function purposeHTML(){
   const card=id=>{const t=TOOLS.find(x=>x.href==='#'+id);return t?toolCard(t):''};
   let cur=PURPOSE[0].id;try{const x=sessionStorage.getItem('sainomado-purpose');if(PURPOSE.some(p=>p.id===x))cur=x}catch(e){}
   return `<nav class="purpose" role="tablist" aria-label="目的から選ぶ">${PURPOSE.map(p=>`<button type="button" role="tab" data-ptab="${p.id}" aria-controls="${p.id}" aria-selected="${p.id===cur}"><b>${p.t}</b><small>${p.d}</small></button>`).join('')}</nav>
-  ${PURPOSE.map(p=>`<div class="pgroup" role="tabpanel" id="${p.id}"${p.id===cur?'':' hidden'}><div class="pghead"><h3>${p.t}</h3>${HUBS.find(h=>h.slug===p.hub)?`<a href="#g-${p.hub}">順番にまとめたガイド →</a>`:''}</div><div class="tools">${p.tools.map(card).join('')}</div></div>`).join('')}`;
+  ${PURPOSE.map(p=>`<div class="pgroup" role="tabpanel" id="${p.id}"${p.id===cur?'':' hidden'}><div class="pghead"><h3>${p.t}</h3>${HUBS.find(h=>h.slug===p.hub)?`<a href="#g-${p.hub}">順番にまとめたガイド →</a>`:''}</div><div class="tools">${p.tools.slice(0,4).map(card).join('')}</div>${p.tools.length>4?`<div class="tools pmore" hidden>${p.tools.slice(4).map(card).join('')}</div><button type="button" class="btn small ghost pmorebtn" data-act="pmore">ほかの${p.tools.length-4}つのツールも見る</button>`:''}</div>`).join('')}`;
 }
 /* 目的のタブ：押したグループだけを表示（ほかは隠す）。選んだタブは同じ画面のうちは覚えておく */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if(!b)return;const id=b.dataset.ptab;
@@ -152,8 +152,9 @@ function osusumeHTML(){
   const hama=(C.hama||[]).filter(x=>ARTICLES.find(a=>a.slug===x[1]&&!a.draft));
   if(!list.length&&!hama.length)return '';
   const hc=hama.length?`<div class="tool art hamacard">${illust({title:'浜松の住まいとお金',cat:'相続',il:'akiya'},true)}<span class="chip muted" style="justify-self:start">地域</span><h3>浜松の住まいとお金</h3><p>浜松市の制度や相談先、市街化調整区域など、地元ならではの事情もふまえてまとめました。</p><ul class="hamalinks">${hama.map(x=>`<li><a href="#a-${x[1]}">${esc(x[0])} →</a></li>`).join('')}</ul></div>`:'';
-  return `<section class="wrap sect"><h2>まず読みたい記事</h2><p class="lead">家とお金の大きな決断の前に、読んでおいてほしい記事です。</p>
-   <div class="tools osusume">${list.map(artCard).join('')}${hc}</div></section>`}
+  return `<h3 class="subh">まず読みたい記事</h3>
+   <div class="tools osusume">${list.slice(0,4).map(artCard).join('')}${hc}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmore"]');if(!b)return;const m=b.previousElementSibling;if(m){m.hidden=false;b.remove()}});
 function vHome(v){
   const S=basePlan(),r=sim(S),s=summarize(r,S);
   v.innerHTML=`<div class="heroband"><section class="wrap hero">
@@ -161,7 +162,7 @@ function vHome(v){
     <h1>大きな決断の前に、<br><em>お金の未来</em>を見てみよう。</h1>
     <p>家を買う、車を買い替える、保険に入る、生活費を見直す。その決断で、わが家の家計が95歳までどう変わるのかを、自分の数字で確かめる<b>家計のセカンドオピニオン</b>です。</p>
     <div class="acts"><a class="btn primary big" href="#lifeplan" data-lpguide="1">ライフプラン診断をはじめる</a><a class="btn big ghost" href="#tools">ツール一覧</a></div>
-    <div class="promise"><span>登録不要</span><span>入力内容は送信されません</span><span>スマホで5分</span></div>
+    <div class="promise"><span>登録不要・無料</span><span>入力内容は送信されません</span><span>スマホで5分</span><span>宅地建物取引士が作成</span><span><a href="#data">データの出典を公開</a></span></div>
     <div class="heroalts" aria-label="目的から始める">
      <a class="heroalt feat" href="#souba"><span class="ic">${IC.map}</span><span><span class="hbadge">国土交通省のデータを町名ごとに集計</span><b>家の相場を、名前も電話番号も出さずに調べる</b><small>実際に売れた価格から、町名ごとの相場の幅と、2010年からの値動きがわかります。全国対応・無料</small></span><span class="go">→</span></a>
      <div class="heroalt2">
@@ -171,16 +172,9 @@ function vHome(v){
    <div class="hero-art"><div class="heroicon"><img src="${window.BASE||''}assets/icon.svg" width="220" height="220" alt="サイのまどのロゴ（家の中のサイの貯金箱）"></div>
    <div class="peek" id="heropeek" aria-label="ライフプラン診断の画面例">${exPeekHTML(S,'house')}</div></div>
   </section></div>
-  <section class="wrap trust" aria-label="サイのまどの約束">
-   <div><span class="ti">${IC.plan}</span><span><b>登録不要・無料</b>名前もメールも要りません</span></div>
-   <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><span><b>入力は送信されません</b>計算はお使いの端末の中だけ</span></div>
-   <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg></span><span><b>宅地建物取引士が作成</b>売買・相続の現場の目線で</span></div>
-   <div><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></span><span><b>データの出典を公開</b><a href="#data">使っているデータ</a>で確認できます</span></div>
-  </section>
-  <section class="wrap ospromo-s" aria-label="おさいふどうぶつ診断"><a class="ospromo" href="#osaifu"><span class="ospromo-px" aria-hidden="true">${['risu','tanuki','lion','neko','iruka','panda','fukurou','saru'].map(i=>osSVG(i,2)).join('')}</span><span class="ospromo-tx"><span class="ospromo-k">NEW・1分でできる</span><b>おさいふどうぶつ診断</b><small>12の質問で、あなたのお金のタイプが16の動物でわかる</small></span><span class="ospromo-go" aria-hidden="true">→</span></a></section>
-  <section class="wrap qpromo" aria-label="いえさがしクエスト"><a href="#quest" class="qpromo-in"><img class="qpromo-px" src="${window.BASE||''}assets/icon.svg" width="56" height="56" alt=""><span class="qpromo-tx"><span class="qpromo-k">NEW・ゲームで まなぶ</span><b>いえさがしクエスト</b><span>サイちゃんと7つの章をめぐる、家づくりのレトロRPG。注文住宅・建売・中古・マンション・賃貸併用・二世帯住宅・社長の家など10の買い方を、予算・物件えらび・契約のボス戦・引き渡し・20年後まで遊びながら体験できます。サイのまどのツールの結果も読んでくれます。</span></span><span class="qpromo-go">あそんでみる →</span></a></section>
-  ${exampleHTML(S)}
   ${lpViewsHTML('h2')}
+  <section class="wrap sect playsec" aria-label="1分で遊べる入口"><h2>まずは気軽に</h2><p class="lead">登録なしで、すぐ遊べます。結果はサイのまどのほかのツールにもつながります。</p>
+   <div class="play2"><a class="ospromo" href="#osaifu"><span class="ospromo-px" aria-hidden="true">${['risu','tanuki','lion','neko','iruka','panda','fukurou','saru'].map(i=>osSVG(i,2)).join('')}</span><span class="ospromo-tx"><span class="ospromo-k">NEW・1分でできる</span><b>おさいふどうぶつ診断</b><small>12の質問で、あなたのお金のタイプが16の動物でわかる</small></span><span class="ospromo-go" aria-hidden="true">→</span></a><a href="#quest" class="qpromo-in"><img class="qpromo-px" src="${window.BASE||''}assets/icon.svg" width="56" height="56" alt=""><span class="qpromo-tx"><span class="qpromo-k">NEW・ゲームで まなぶ</span><b>いえさがしクエスト</b><span>サイちゃんと7つの章をめぐる、家づくりのレトロRPG。注文住宅・建売・中古・マンション・賃貸併用・二世帯住宅・社長の家など10の買い方を、予算・物件えらび・契約のボス戦・引き渡し・20年後まで遊びながら体験できます。サイのまどのツールの結果も読んでくれます。</span></span><span class="qpromo-go">あそんでみる →</span></a></div></section>
   <section class="wrap sect" id="tools"><h2>ツール</h2><p class="lead">どれも無料・登録不要。計算はお使いの端末の中だけで行います。まず家計全体を見るなら、ライフプラン診断から。</p>
    <div class="tools">
     <a class="tool feat" href="#lifeplan"><span class="ic">${IC.plan}</span><span><h3>ライフプラン診断</h3><p>家族・収入・住まいを入れると、毎年の収支と貯蓄の推移がわかります。住宅購入あり・なしなど、3パターンまで比べられます。</p></span><span class="go">はじめる →</span></a>
@@ -188,7 +182,16 @@ function vHome(v){
    <h2 style="margin-top:28px">目的から選ぶ</h2><p class="lead">いまの状況に近いものを選んでください。</p>
    ${purposeHTML()}</section>
   ${adUnit('一覧の中')?`<section class="wrap sect">${adUnit('一覧の中')}</section>`:''}
-  <section class="wrap sect"><h2>安心してお使いいただくために</h2><p class="lead">サイのまどは、一般的な情報と計算の目安をお届けするサイトです。専門家の仕事にあたることは行っていません。</p>
+  <section class="wrap sect reads"><div class="sechead"><h2>記事とガイド</h2><a href="#articles" class="unit">記事の一覧へ →</a></div><p class="lead">家を買う・売る・相続する前に知っておきたいことを、順番にまとめています。</p>
+   <div class="hubchips">${HUBS.map(h=>`<a class="hubchip" href="#g-${h.slug}">${esc(h.title)}</a>`).join('')}</div>
+   ${osusumeHTML()}
+   <h3 class="subh">新着記事</h3>
+   <ul class="newarts">${pubArticles().slice(0,3).map(a=>`<li><a href="#a-${a.slug}">${esc(a.title)}</a></li>`).join('')}</ul></section>
+  <section class="wrap sect"><h2>安心してお使いいただくために</h2><p class="lead">住まいの決断は、金額も大きく、やり直しがききません。サイのまどは、一般的な情報と計算の目安をお届けするサイトです。</p>
+   <div class="why"><div><b>家だけでなく、家計全体で見る</b>ローンが払えるかだけでなく、教育費や老後まで続けて見ないと、本当に大丈夫かはわかりません。</div>
+   <div><b>個人情報を預からない</b>計算はブラウザの中だけ。名前やメールアドレスの登録もありません。</div>
+   <div><b>不動産の実務家が作成</b>住まいの売買や相続の相談を受けている宅地建物取引士が、現場の目線で作っています。</div></div>
+   <details class="stancebox"><summary>このサイトで行わないこと（税金・法律・運用・不動産の取引・保険）</summary>
    <div class="stance">
     <div><b>税金</b><span>表示する税金は一般的な計算式による計算例です。個別の税額計算・申告・税務相談は行いません（税理士法）。</span></div>
     <div><b>法律・相続の手続き</b><span>個別の法律相談や交渉・代理、登記や遺言書などの書類作成は行いません（弁護士法・司法書士法・行政書士法）。</span></div>
@@ -197,18 +200,9 @@ function vHome(v){
     <div><b>保険</b><span>保険の募集・勧誘は行いません。</span></div>
     <div><b>情報の新しさ</b><span>制度・数値は${jd(CFG.checked)}時点の内容で、毎年見直しています。期限が過ぎた制度は、ツールの画面でお知らせします。</span></div>
    </div>
-   <p class="unit" style="margin-top:10px">ご自身の状況にもとづく判断は、税理士・弁護士・司法書士などの専門家にご相談ください。くわしくは<a href="#privacy">プライバシーポリシー・免責事項</a>をご覧ください。</p></section>
-  <section class="wrap sect"><h2>サイのまどの考え方</h2><p class="lead">住まいの決断は、金額も大きく、やり直しがききません。</p>
-   <div class="why"><div><b>家だけでなく、家計全体で見る</b>ローンが払えるかだけでなく、教育費や老後まで続けて見ないと、本当に大丈夫かはわかりません。</div>
-   <div><b>個人情報を預からない</b>計算はブラウザの中だけ。名前やメールアドレスの登録もありません。</div>
-   <div><b>不動産の実務家が作成</b>住まいの売買や相続の相談を受けている宅地建物取引士が、現場の目線で作っています。</div></div></section>
-  <section class="wrap sect"><h2>テーマから探す</h2><p class="lead">やることを順番に、ツールと記事でたどれます。</p>
-   <div class="tools hubs">${HUBS.map(hubCard).join('')}</div></section>
-  ${osusumeHTML()}
-  <section class="wrap sect"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>新着記事</h2><a href="#articles" class="unit">記事の一覧へ →</a></div><p class="lead">家を買う・売る・相続する前に知っておきたい基本をまとめています。</p>
-   <div class="tools">${pubArticles().slice(0,3).map(artCard).join('')}</div></section>
+   <p class="unit" style="margin-top:10px">ご自身の状況にもとづく判断は、税理士・弁護士・司法書士などの専門家にご相談ください。くわしくは<a href="#privacy">プライバシーポリシー・免責事項</a>をご覧ください。</p></details></section>
   <section class="wrap sect"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>お知らせ</h2><a href="#news" class="unit">すべて見る →</a></div>
-   <ul class="news">${NEWS.slice(0,3).map(x=>`<li><span class="num">${x.d.replace(/-/g,'.')}</span><span>${esc(x.t)}</span></li>`).join('')}</ul>
+   <ul class="news">${NEWS.slice(0,3).map(x=>`<li><span class="num">${x.d.replace(/-/g,'.')}</span><span>${esc(x.t.length>64?x.t.slice(0,62)+'…':x.t)}${x.u?` <a class="newsgo" href="${esc(x.u)}">見てみる →</a>`:''}</span></li>`).join('')}</ul>
    <p class="unit">ツールの計算に使っている制度・数値は<a href="#data">使っているデータ</a>で公開しています（${jd(CFG.checked)}確認）。</p></section>`;
 }
 
