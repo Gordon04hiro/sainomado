@@ -30,7 +30,7 @@ function retireTax(gross,yrs){
   return{ded,base,it,res,tax,net:g-tax};
 }
 /* 共済の加入年数を、掛金の累計と月の掛金から見積もる */
-function kyoYrs(S,k){k=k||'kyosai';const A=S.assets[k],m=n(A.mon),now=k==='skyosai'?n(S.sage):n(S.age);return Math.max(1,Math.round((m>0?n(A.bal)/(m*12):0)+Math.max(0,Math.min(n(A.recv),n(A.until))-now)))}
+function kyoYrs(S,k){k=k||'kyosai';const A=S.assets[k],m=n(A.mon),now=(k==='skyosai'||k==='sideco')?n(S.sage):n(S.age);return Math.max(1,Math.round((m>0?n(A.bal)/(m*12):0)+Math.max(0,Math.min(n(A.recv),n(A.until))-now)))}
 function zeroAssets(){return{cash:{bal:0,rate:0.1},nisa:{bal:0,mon:0,until:60,rate:4},tax:{bal:0,basis:0,rate:3},ideco:{bal:0,mon:0,until:60,recv:65,mode:'lump',yrs:10,rate:3},kyosai:{bal:0,mon:0,until:65,recv:65,rate:1},save:{amt:0,recv:65},
   snisa:{bal:0,mon:0,until:60,rate:4},sideco:{bal:0,mon:0,until:60,recv:65,mode:'lump',yrs:10,rate:3},skyosai:{bal:0,mon:0,until:65,recv:65,rate:1}}}
 /* 古いデータ（貯蓄の合計＋利回りだけ）を口座ごとの形に直す */
@@ -190,12 +190,13 @@ function sim(S,opt){
     });
     // 積立・掛金
     const cN=a<n(A.nisa.until)?n(A.nisa.mon)*12:0;
-    const cI=(a<n(A.ideco.until)&&a<n(A.ideco.recv))?n(A.ideco.mon)*12:0;
-    const cK=(a<n(A.kyosai.until)&&a<n(A.kyosai.recv))?n(A.kyosai.mon)*12:0;
+    const kc=CFG.kakeCap||{ideco:7.5,kyosai:7}, mI=m=>Math.min(Math.max(0,n(m)),n(kc.ideco)), mK=m=>Math.min(Math.max(0,n(m)),n(kc.kyosai));
+    const cI=(a<n(A.ideco.until)&&a<n(A.ideco.recv))?mI(A.ideco.mon)*12:0;
+    const cK=(a<n(A.kyosai.until)&&a<n(A.kyosai.recv))?mK(A.kyosai.mon)*12:0;
     const cO=OS.map(x=>a<n(x.o.until)?Math.max(0,n(x.o.mon))*12:0);
     const cN2=sp&&sa<n(A.snisa.until)?n(A.snisa.mon)*12:0;
-    const cI2=(sp&&sa<n(A.sideco.until)&&sa<n(A.sideco.recv))?n(A.sideco.mon)*12:0;
-    const cK2=(sp&&sa<n(A.skyosai.until)&&sa<n(A.skyosai.recv))?n(A.skyosai.mon)*12:0;
+    const cI2=(sp&&sa<n(A.sideco.until)&&sa<n(A.sideco.recv))?mI(A.sideco.mon)*12:0;
+    const cK2=(sp&&sa<n(A.skyosai.until)&&sa<n(A.skyosai.recv))?mK(A.skyosai.mon)*12:0;
     const eSave=cN+cI+cK+cN2+cI2+cK2+cO.reduce((s,v)=>s+v,0);
     // NISAの枠（生涯1,800万円・年360万円、元本ベース）を超える積立は、課税口座に回す
     const nIn=Math.min(cN,nYr,Math.max(0,nCap-nB)), nIn2=Math.min(cN2,nYr,Math.max(0,nCap-nB2)), nOver=cN-nIn+cN2-nIn2;
@@ -206,20 +207,20 @@ function sim(S,opt){
     let iAsset=0, iSaveIns=0, rtx=0;
     if(a===Math.round(n(A.ideco.recv))&&ideco>0){
       if(A.ideco.mode==='annuity'){idecoLeft=Math.max(1,Math.round(n(A.ideco.yrs)));ev.push('iDeCo 年金受取開始')}
-      else{iAsset+=ideco;ideco=0;ev.push('iDeCo 受取')}
+      else{const tx=retireTax(ideco,n(A.ideco.join)>0?n(A.ideco.join):kyoYrs(S,'ideco')).tax;rtx+=tx;iAsset+=ideco-tx;ideco=0;ev.push('iDeCo 受取')}
     }
     if(idecoLeft>0&&ideco>0){idecoPay=ideco/idecoLeft;iAsset+=idecoPay;ideco-=idecoPay;idecoLeft--}
     if(a===Math.round(n(A.kyosai.recv))&&kyo>0){const ky=n(A.kyosai.yrs)>0?n(A.kyosai.yrs):kyoYrs(S);const tx=retireTax(kyo,ky).tax;rtx+=tx;iAsset+=kyo-tx;kyo=0;ev.push('共済金 受取')}
     if(sp&&sa===Math.round(n(A.sideco.recv))&&ideco2>0){
       if(A.sideco.mode==='annuity'){ideco2Left=Math.max(1,Math.round(n(A.sideco.yrs)));ev.push('配偶者のiDeCo 年金受取開始')}
-      else{iAsset+=ideco2;ideco2=0;ev.push('配偶者のiDeCo 受取')}
+      else{const tx=retireTax(ideco2,n(A.sideco.join)>0?n(A.sideco.join):kyoYrs(S,'sideco')).tax;rtx+=tx;iAsset+=ideco2-tx;ideco2=0;ev.push('配偶者のiDeCo 受取')}
     }
     if(ideco2Left>0&&ideco2>0){const p2=ideco2/ideco2Left;iAsset+=p2;ideco2-=p2;ideco2Left--}
     if(sp&&sa===Math.round(n(A.skyosai.recv))&&kyo2>0){const ky=n(A.skyosai.yrs)>0?n(A.skyosai.yrs):kyoYrs(S,'skyosai');const tx=retireTax(kyo2,ky).tax;rtx+=tx;iAsset+=kyo2-tx;kyo2=0;ev.push('配偶者の共済金 受取')}
     if(a===Math.round(n(A.save.recv))&&n(A.save.amt)>0){iSaveIns=n(A.save.amt);iAsset+=iSaveIns;ev.push('保険など 受取')}
     const iTot=iSelf+iSp+iPen+iAl+iOne+iProp+iAsset+iSale, eTot=eLive+eHouse+eEdu+eIns+eCar+eOne+eProp+eSave, net=iTot-eTot;
     // 運用
-    const rC=cash>0?cash*n(A.cash.rate)/100:0, rN=nisa*(n(A.nisa.rate)/100+sh('nisa',t)), rT=taxa*(n(A.tax.rate)/100+sh('tax',t)), rI=ideco*(n(A.ideco.rate)/100+sh('ideco',t)), rK=kyo*n(A.kyosai.rate)/100;
+    const rC=cash>0?cash*n(A.cash.rate)/100*(1-0.20315):0, rN=nisa*(n(A.nisa.rate)/100+sh('nisa',t)), rT=taxa*(n(A.tax.rate)/100+sh('tax',t)), rI=ideco*(n(A.ideco.rate)/100+sh('ideco',t)), rK=kyo*n(A.kyosai.rate)/100;
     const rN2=nisa2*(n(A.snisa.rate)/100+sh('snisa',t)), rI2=ideco2*(n(A.sideco.rate)/100+sh('sideco',t)), rK2=kyo2*n(A.skyosai.rate)/100;
     let rO=0;OS.forEach((x,ix)=>{const g=Math.max(-x.bal*0.95,x.bal*(n(x.o.rate)/100+(opt&&opt.z?Math.max(0,n(x.o.vol))/100*opt.z[t]:0)));rO+=g;x.bal+=g+cO[ix];x.basis+=cO[ix]});
     cash=cash+rC+net; nisa+=rN+nIn; taxa+=rT+nOver; basis+=nOver; ideco+=rI+cI; kyo+=rK+cK; nisa2+=rN2+nIn2; ideco2+=rI2+cI2; kyo2+=rK2+cK2;
@@ -403,8 +404,8 @@ const ACC=[
  {k:'cash',t:'預貯金',d:'普通預金・定期預金など。毎年の黒字・赤字はここで受けます。',f:[['bal','残高','万円'],['rate','利回り','%/年',.1,'',null,'cash']]},
  {k:'nisa',t:'NISA',d:'つみたて投資枠・成長投資枠。運用益は非課税。枠は1人1,800万円（入れた元本）・年360万円までで、超える積立は課税口座に回して計算します（売った分の元本は枠が空きます）。手元のお金が足りない年は、課税口座の次に取り崩します。',f:[['bal','残高','万円'],['basis','うち元本（入れた金額）','万円',1,'わからなければ空欄（残高を元本として、残りの枠を少なめに見ます）'],['mon','積立額','万円/月',.1],['until','積立をやめる年齢','歳'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
  {k:'tax',t:'課税口座の投資',d:'特定口座・一般口座の株や投資信託など。取り崩すときに、利益に約20%の税金がかかる前提です。手元のお金が足りない年は、まずここから取り崩します。',f:[['bal','残高','万円'],['basis','うち元本（買った金額）','万円'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
- {k:'ideco',t:'iDeCo（個人型確定拠出年金）',d:'原則60歳まで引き出せません。受け取り開始の年齢になるまで、足りない年の取り崩しには使いません。',f:[['bal','残高','万円'],['mon','掛金','万円/月',.1],['until','掛金を払う最後の年齢','歳'],['recv','受け取り開始','歳',1,'60〜75歳の間で選べます'],['mode','受け取り方','sel',[['lump','一時金でまとめて'],['annuity','年金で分けて']]],['yrs','年金で受け取る年数','年',1,'',x=>x.mode==='annuity'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
- {k:'kyosai',t:'小規模企業共済',d:'個人事業主・小さな会社の役員向けの退職金の積立です。廃業・退職のときにまとめて受け取る前提で、退職金と同じ税金（退職所得）を差し引いて計算します。',f:[['bal','今の掛金の累計','万円'],['mon','掛金','万円/月',.1,'月0.1〜7万円'],['until','掛金を払う最後の年齢','歳'],['recv','受け取る年齢（廃業・退職の予定）','歳'],['yrs','受け取るまでの加入年数','年',1,'税金（退職所得）の計算に使います。空欄なら掛金から見積もります'],['rate','増え方の目安','%/年',.1,'受取額は加入年数や受け取り方で変わります。目安として1%程度']]},
+ {k:'ideco',t:'iDeCo（個人型確定拠出年金）',d:'原則60歳まで引き出せません。受け取り開始の年齢になるまで、足りない年の取り崩しには使いません。一時金で受け取るときは、退職金と同じ税金（退職所得）を差し引きます（会社の退職金と同じ時期に受け取ると控除を分け合うため、実際はもっと多くなることがあります）。年金で受け取るときの税金は含めていません。',f:[['bal','残高','万円'],['mon','掛金','万円/月',.1,'上限は働き方で違います。2027年1月から 会社員 月6.2万円（会社の企業年金と合わせて）・自営業 月7.5万円。計算は月7.5万円で止めます'],['join','受け取るまでの加入年数','年',1,'税金（退職所得）の計算に使います。空欄なら残高と掛金から見積もります'],['until','掛金を払う最後の年齢','歳'],['recv','受け取り開始','歳',1,'60〜75歳の間で選べます'],['mode','受け取り方','sel',[['lump','一時金でまとめて'],['annuity','年金で分けて']]],['yrs','年金で受け取る年数','年',1,'',x=>x.mode==='annuity'],['rate','利回りの見込み','%/年',.1,'',null,'inv']]},
+ {k:'kyosai',t:'小規模企業共済',d:'個人事業主・小さな会社の役員向けの退職金の積立です。廃業・退職のときにまとめて受け取る前提で、退職金と同じ税金（退職所得）を差し引いて計算します。',f:[['bal','今の掛金の累計','万円'],['mon','掛金','万円/月',.1,'月0.1〜7万円（7万円を超える分は計算に入れません）'],['until','掛金を払う最後の年齢','歳'],['recv','受け取る年齢（廃業・退職の予定）','歳'],['yrs','受け取るまでの加入年数','年',1,'税金（退職所得）の計算に使います。空欄なら掛金から見積もります'],['rate','増え方の目安','%/年',.1,'受取額は加入年数や受け取り方で変わります。目安として1%程度']]},
  {k:'save',t:'貯蓄型の保険・その他',d:'学資保険・個人年金・終身保険の解約返戻金など、将来まとめて受け取る予定のお金。保険料は「毎月の支出」の保険料に入れてください。',f:[['amt','受け取る見込み額','万円'],['recv','受け取る年齢','歳']]}
 ];
 /* 配偶者名義の NISA・iDeCo・小規模企業共済（ご本人の口座と同じ項目。年齢は配偶者の年齢） */

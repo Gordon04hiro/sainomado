@@ -458,6 +458,11 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
     const sm=N({bal:150,mon:2,until:60});check('NISA：枠に届かない積立なら、今までどおり全部NISA',!sm.some(x=>x.ev.some(e=>/NISAの枠/.test(e))));
     const bs=N({bal:1700,basis:500,mon:10,until:60}),bn=N({bal:1700,mon:10,until:60}),fa=r=>(r.find(x=>x.ev.some(e=>/NISAの枠を使い切り/.test(e)))||{}).a||999;
     check('NISA：元本を入れると、残りの枠が正しく広がる（使い切りが遅くなる）',fa(bs)>fa(bn)+5,[fa(bs),fa(bn)]);}
+   {const I=(k,o)=>w.eval(`(()=>{const S=basePlan();S.spouse='no';S.assets.cash.bal=100000;Object.assign(S.assets.${k},${JSON.stringify(o)});return sim(S)})()`);
+    const id=I('ideco',{bal:1000,mon:0,until:60,recv:65,mode:'lump',join:10,rate:0}),r65=id.find(x=>x.a===65);
+    check('iDeCo：一時金で受け取ると、退職所得の税金を引く（1,000万円・加入10年なら約50万円）',r65.iAsset>930&&r65.iAsset<970,r65.iAsset);
+    const cap=I('ideco',{bal:0,mon:20,until:60,recv:65,rate:0});check('iDeCo：掛金は月7.5万円で止める',Math.abs(cap[0].ideco-90)<0.5,cap[0].ideco);
+    const kc=I('kyosai',{bal:0,mon:10,until:65,recv:66,rate:0});check('小規模企業共済：掛金は月7万円で止める',Math.abs(kc[0].kyo-84)<0.5,kc[0].kyo);}
    check('万が一：家計の決算書の差額が0（団信の分も利益に）',Math.abs(r45.pl.chk)<0.01);
    check('万が一：子が18歳を過ぎると遺族基礎年金が止まり、遺族厚生年金は5年の有期（2028年4月から）',at(m,52).iIz>0&&at(m,58).iIz===0);
    w.close()}
