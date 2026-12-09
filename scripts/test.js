@@ -268,14 +268,21 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
   {const cm={'sainomado-loan-v1':JSON.stringify({income:700,example:false})};const w=await open('quest.html','',w=>{w.__qtest=true;Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]},key:i=>Object.keys(cm)[i],get length(){return Object.keys(cm).length}}})}),d=w.document;
    check('いえさがしクエスト：サイのまどのヘッダーを出さず、ゲームの画面とメッセージがある',w.document.body.classList.contains('qmode')&&!!d.getElementById('qcv')&&!!d.getElementById('qmsg'));
    check('いえさがしクエスト：最初はタイトル',/いえさがし クエスト/.test(d.getElementById('qtxt').textContent));
-   const adv=async n=>{for(let i=0;i<n;i++){const b=d.querySelector('#qui button');if(b)b.click();else d.getElementById('qmsg').click();await wait(15)}};
+   let pickSeen=false;const adv=async n=>{for(let i=0;i<n;i++){const pk=d.querySelector('[data-qpickok]');if(pk){pickSeen=pickSeen||/住宅ローン・購入予算診断/.test(d.getElementById('qzukan').textContent);pk.click();await wait(15);continue}const b=d.querySelector('#qui button');if(b)b.click();else d.getElementById('qmsg').click();await wait(15)}};
    await adv(9);
    const seen=[];for(let i=0;i<12;i++){seen.push(d.getElementById('qtxt').textContent);await adv(1)}
    check('いえさがしクエスト：保存された住宅ローン診断を「どうぐ」として読む',seen.some(t=>/どうぐぶくろの 中は 1\/|へんさいの てんびん/.test(t)),seen.join('｜').slice(0,200));
    check('いえさがしクエスト：ライフプラン診断がまだなら、サイちゃんがすすめる',seen.some(t=>/まだ ライフプラン診断、してないの/.test(t)));
+   check('いえさがしクエスト：はじめる前に、使う結果を選ぶ画面が出る（保存した住宅ローン診断が並ぶ）',pickSeen);
    d.querySelector('[data-qa="bag"]').click();
    check('どうぐぶくろに、使ったツールと、まだのツールへのリンク',/へんさいの てんびん/.test(d.getElementById('qzukan').textContent)&&!!d.querySelector('#qzukan a[data-qtool="lifeplan"]'));
    check('進み具合はこの端末に保存される',!!cm['sainomado-quest-v1']);w.close();}
+  {const cm={'sainomado-loan-v1':JSON.stringify({income:700,example:false})};const w=await open('quest.html','',w=>{w.__qtest=true;Object.defineProperty(w,'localStorage',{configurable:true,value:{getItem:k=>k in cm?cm[k]:null,setItem:(k,v)=>{cm[k]=String(v)},removeItem:k=>{delete cm[k]},key:i=>Object.keys(cm)[i],get length(){return Object.keys(cm).length}}})}),d=w.document;
+   let picked=false;const seen=[];
+   for(let i=0;i<40;i++){const pk=d.querySelector('[data-qpickok]');if(pk&&!picked){const c=d.querySelector('#qzukan [data-qskip="loan"]');c.checked=false;c.dispatchEvent(new w.Event('change'));await wait(10);d.querySelector('[data-qpickok]').click();picked=true;await wait(15);continue}
+    seen.push(d.getElementById('qtxt').textContent);const b=d.querySelector('#qui button');if(b)b.click();else d.getElementById('qmsg').click();await wait(15)}
+   check('使う結果の選択で外したツール（ほかの人の物件など）は、クエストで読まない',picked&&seen.some(t=>/まっしろ/.test(t))&&!seen.some(t=>/へんさいの てんびん/.test(t)),seen.join('｜').slice(0,200));
+   check('外した設定は保存され、ツールの結果は消えない',/loan/.test(cm['sainomado-quest-skip']||'')&&!!cm['sainomado-loan-v1']);w.close();}
   {const w=await open('news.html'),d=w.document;let u='';w.open=x=>{u=x};
    check('お知らせの1件ごとに「Xに投稿」',d.querySelectorAll('[data-act="newsx"]').length>=3);
    click(w,'[data-act="newsx"][data-i="0"]');await wait(20);const q=new URL(u),t=q.searchParams.get('text')||'',W=[...t].reduce((a,c)=>a+(/[\u0000-\u10FF]/.test(c)?1:2),0);
