@@ -255,7 +255,9 @@ function qScene(s,actors){if(s!==QR.scene&&!qRM())QR.wipe=14;QR.scene=s;QR.actor
 const SAI_A={s:'sai',x:36,y:30,sc:4,bob:1};
 
 /* ---- メッセージと選択（Promise で待つ） */
-let QM={queue:[],typing:0,full:'',res:null,busy:false,rp:null};
+let QM={queue:[],typing:0,full:'',res:null,busy:false,rp:null,ff:false};
+/* 「ひとつもどる」の直後は、もどった先の えらびまで せりふを とばす（ff）。記録の早送り（rp）中も とばす */
+const qFF=()=>!!(QM.rp||QM.ff);
 /* ---- 「ひとつもどる」：区切り（プロローグ・各章のはじめ）の状態と、そこからの選択の記録を残す。
    もどるときは、区切りの状態から、最後の1つを除いた選択を画面に出さずに早送りで再生する */
 const QHK=QKEY+'-hist',QRK=QKEY+'-replay';
@@ -270,12 +272,12 @@ function qUndo(){const H=qHist();let t=H.cur;if(!t||!t.log.length){if(!H.prev||!
  t.log=[];qHistSave(H);try{localStorage.setItem(QRK,JSON.stringify({seg:t.seg,log}))}catch(e){}track('quest_undo',{seg:String(t.seg)});location.reload()}
 const qClearHist=()=>{try{localStorage.removeItem(QHK);localStorage.removeItem(QRK)}catch(e){}};
 const qRM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function qSay(lines){if(QM.rp)return Promise.resolve();return new Promise(res=>{QM.queue=[].concat(lines).filter(Boolean);QM.res=res;qUI('');qNext()})}
+function qSay(lines){if(qFF())return Promise.resolve();return new Promise(res=>{QM.queue=[].concat(lines).filter(Boolean);QM.res=res;qUI('');qNext()})}
 /* おと：on＝BGMと効果音／se＝効果音だけ／off＝なし */
 const QSND={mode:(()=>{try{const m=localStorage.getItem('sainomado-quest-sound');return m==='off'||m==='se'?m:'on'}catch(e){return 'on'}})(),ctx:null,unlocked:false};
 Object.defineProperty(QSND,'on',{get(){return this.mode!=='off'}});Object.defineProperty(QSND,'bgm',{get(){return this.mode==='on'}});
 const QSNDL={on:'おんがく＋こうかおん',se:'こうかおんだけ',off:'オフ'};
-function qBeep(kind){if(!QSND.on||qRM()||QM.rp)return;try{const C=QSND.ctx||(QSND.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();
+function qBeep(kind){if(!QSND.on||qRM()||qFF())return;try{const C=QSND.ctx||(QSND.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();
  const seq={tick:[[880,.03,'square',.05]],sel:[[660,.05,'square',.06],[990,.07,'square',.06]],hit:[[140,.18,'sawtooth',.12],[90,.18,'sawtooth',.1]],flash:[[1200,.06,'square',.06],[600,.06,'square',.06],[1200,.06,'square',.06]],zukan:[[784,.08,'triangle',.1],[1046,.14,'triangle',.1]],win:[[523,.12,'square',.08],[659,.12,'square',.08],[784,.12,'square',.08],[1046,.3,'square',.08]]}[kind]||[];
  let t=C.currentTime;seq.forEach(([f,d,w,v])=>{const o=C.createOscillator(),g=C.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(C.destination);o.start(t);o.stop(t+d+.02);t+=d})}catch(e){}}
 
@@ -337,6 +339,7 @@ function qAdv(){const ui=document.getElementById('qui');if(ui&&ui.children.lengt
 function qUI(h){const ui=document.getElementById('qui');if(ui)ui.innerHTML=h}
 function qAsk(prompt,opts,cls){const sig=opts.length+':'+String(prompt).slice(0,24)+':'+String(opts[0]&&opts[0][0]).slice(0,12);
  const r=qRpTake(sig);if(r&&opts[r.i]){qLog(r);return Promise.resolve(opts[r.i][1])}
+ QM.ff=false;
  return new Promise(res=>{const t=document.getElementById('qtxt');if(t)t.textContent=prompt;document.getElementById('qnx').hidden=true;const t0=Date.now();
  qUI(`<div class="qmenu ${cls||''}">${opts.map((o,i)=>`<button type="button" data-qi="${i}">${o[0]}</button>`).join('')}</div>${qCanUndo()?'<button type="button" class="qundo" data-qa="undo">← ひとつ前の えらびに もどる</button>':''}`);
  document.querySelectorAll('#qui [data-qi]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!window.__qtest&&Date.now()-t0<350)return; /* 文字送りの連打で、出たばかりの選択肢を押さないように */
@@ -347,8 +350,8 @@ function qHud(){const g=document.getElementById('qg'),h=document.getElementById(
 function qZ(k){if(Q.zukan[k]||!QZ[k])return '';Q.zukan[k]=1;qSave();qHud();return `いえずかんに「${QZ[k][0]}」が のった！`}
 function qHP(d){Q.hp=Math.max(0,Math.min(100,Q.hp+d));qSave();qHud();if(d<0){QR.shake=18;qBeep('hit')}}
 function qFlash(){qBeep('flash');const f=document.getElementById('qflash');if(!f)return;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
-function qWalk(to){if(QM.rp){qScene('map');return Promise.resolve()}return new Promise(res=>{qScene('map');QR.walk={from:Math.max(0,to-1),to,t:0,done:()=>{QR.walk=null;res()}};document.getElementById('qst').textContent=`しょう ${to}/7`})}
-const qWait=ms=>QM.rp?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+function qWalk(to){if(qFF()){qScene('map');return Promise.resolve()}return new Promise(res=>{qScene('map');QR.walk={from:Math.max(0,to-1),to,t:0,done:()=>{QR.walk=null;res()}};document.getElementById('qst').textContent=`しょう ${to}/7`})}
+const qWait=ms=>qFF()?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 function qGo(tool){Q.back=tool;qSave();{const H=qHist();if(H.cur&&H.cur.log.length){H.cur.log.pop();qHistSave(H)}}track('quest_tool',{tool});location.href=pageURL(tool)}
 
 /* ===== シナリオ ===== */
@@ -429,7 +432,7 @@ async function qDiag(){
  return await qAsk('どれで 旅する？',[[QT[best].n+'（おすすめ）',best],...Object.keys(QT).filter(k=>k!==best).map(k=>[QT[k].n,k])],'one');
 }
 async function qScan(start){
- if(start&&!QM.rp&&QITEM.some(i=>qRawHave(i[0]))){qUI('');const t=document.getElementById('qtxt');if(t)t.textContent='サイちゃん「はじめる まえに、\nこの たびで 使う けっかを えらんでね。\n（画面の 下）」';document.getElementById('qnx').hidden=true;track('quest_pick_open');await qChooseUse()}
+ if(start&&!qFF()&&QITEM.some(i=>qRawHave(i[0]))){qUI('');const t=document.getElementById('qtxt');if(t)t.textContent='サイちゃん「はじめる まえに、\nこの たびで 使う けっかを えらんでね。\n（画面の 下）」';document.getElementById('qnx').hidden=true;track('quest_pick_open');await qChooseUse()}
  const life=qLife(),have=QITEM.filter(i=>qHave(i[0]));
  if(!have.length)await qSay(['……','………。','ぼうけんのしょが、まっしろだ！','どうぐぶくろも からっぽ……。\nサイのまどの ツールは、ぜんぶ この たびの「どうぐ」なんだ。','まあ いいさ。はじめての 人は みんな そうだよ。\nこの たびで いっしょに うめていこう。']);
  else await qSay([`ふむふむ。どうぐぶくろの 中は ${have.length}/${QITEM.length}。`,`${have.slice(0,4).map(i=>i[1]).join('、')}${have.length>4?'……':''}\nもう もってるね。`,have.length>=8?'なかなかの つわものだ……！\nサイちゃん、ちょっと 緊張してきた。':have.length>=3?'いい スタートだ。':'これから ふやしていこう。']);
@@ -1059,7 +1062,7 @@ function qBreak(i){return Promise.resolve()}
 async function qRun(){
  qHud();
  let RP=null;try{RP=JSON.parse(localStorage.getItem(QRK)||'null');localStorage.removeItem(QRK)}catch(e){}
- if(RP&&Array.isArray(RP.log)){QM.rp=RP.log.length?RP.log.slice():null;if(RP.seg==='pro'){qSeg('pro');await qPrologue()}}
+ if(RP&&Array.isArray(RP.log)){QM.rp=RP.log.length?RP.log.slice():null;QM.ff=true;if(RP.seg==='pro'){qSeg('pro');await qPrologue()}}
  else if(!Q.type&&Q.back){Q.back='';qSave();qScene('field',[SAI_A]);await qSay(['おかえり！ どうぐは 手に入ったかな？']);qSeg('pro');await qPrologue()}
  else if(!Q.type){qClearHist();qScene('title');await qSay(['いえさがし クエスト','はじめての 家さがしを、\nサイちゃんと いっしょに 体験しよう。（1ルート 15〜20分・全10ルート）']);const st=await qAsk('',[['はじめる','s'],['章を えらんで はじめる','j']],'one');if(st==='j'){qJumpPanel();await qSay(['画面の 下で、ルートと 章を えらんでね。']);return}qSeg('pro');await qPrologue()}
  else if(Q.type&&Q.ch===0&&!Q.done&&(H0=>H0.cur&&H0.cur.seg==='pro'&&H0.cur.log.length)(qHist())){const H=qHist(),back=Q.back,z=Q.zukan;qScene('field',[SAI_A]);await qSay([back?'おかえり！ どうぐは 手に入ったかな？':'おかえり！ つづきから はじめよう。']);
