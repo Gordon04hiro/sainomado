@@ -457,9 +457,13 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
     check('住宅ローン控除：賃貸のままなら入らない',R({house:'rent'}).every(x=>!x.iKj));}
    {const P=pr=>w.eval(`(()=>{const S=basePlan();S.assets.cash.bal=100000;S.props=[Object.assign(newProp(S),${JSON.stringify(pr)})];return sim(S)})()`);
     const r=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,itx:20,sell:60,price:3000,cost0:2000,buyY:2020});
-    check('不動産：家賃の利益に税金（家賃120−経費20＝100に20%→手取り80）',Math.abs(r.find(x=>x.a===50).iProp-80)<0.1);
-    check('不動産：売却益に約20%の税金（5年超）',Math.abs(r.find(x=>x.a===60).iSale-2712.7)<0.5,r.find(x=>x.a===60).iSale);
-    const sh=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,sell:37,price:3000,cost0:2000,buyY:2024}),sh0=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,sell:37,price:3000,cost0:2000,buyY:2010});
+    const r50=r.find(x=>x.a===50),dep=1400/47;
+    check('不動産：家賃の利益に税金（利益100−減価償却（RC新築・建物1,400万÷47年）に20%）',r50.y-2020<47&&Math.abs(r50.iProp-(100-(100-dep)*0.2))<0.1,r50.iProp);
+    const r60=r.find(x=>x.a===60),acq=2000-dep*(r60.y-2020),fee=(3000*0.03+6)*1.1;
+    check('不動産：売却益に約20%の税金（取得費から減価償却した分を引く）',Math.abs(r60.iSale-(3000-fee-(3000-fee-acq)*0.20315))<0.5,r60.iSale);
+    const ow=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,itx:20,cost0:2000,buyY:2026,kozo:'wood',chiku:25}),D=w.eval('propDep({kozo:"wood",chiku:25,buyY:2026,cost0:2000})');
+    check('不動産：中古（耐用年数を過ぎた木造）は法定22年×20%＝4年で償却',D.yrs===4&&Math.abs(D.per-200)<0.01&&ow.filter(x=>x.iProp>81).length===4,[D.yrs,D.per]);
+    const sh=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,sell:37,price:3000,cost0:2000,buyY:2024,bldg:0.001}),sh0=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,sell:37,price:3000,cost0:2000,buyY:2010,bldg:0.001});
     check('不動産：5年以下で売ると税率が上がる（約39%）',sh.find(x=>x.a===37).iSale<sh0.find(x=>x.a===37).iSale-150);
     check('不動産：家計の決算書がつり合う（税金込み）',r.every(x=>Math.abs(x.pl.chk)<0.01));}
    {const ow=R({house:'own',kLeft:5,kAmt:20});check('持ち家：いま受けている住宅ローン控除を残り年数だけ入れる',ow.slice(0,5).every(x=>x.iKj>15&&x.iKj<=20)&&ow[5].iKj===0);
