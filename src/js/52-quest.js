@@ -114,12 +114,17 @@ const QZN=Object.keys(QZ).length;
 /* クエストで読まないツール（お客さまの物件など、自分の家と関係ない結果を入れたツール）。ツールの結果そのものは消さない */
 const QSKIPK='sainomado-quest-skip';
 const qSkipList=()=>{try{return JSON.parse(localStorage.getItem(QSKIPK)||'[]')}catch(e){return[]}};
-const qSkip=k=>qSkipList().includes(k);
+let QNOSKIP=false;
+const qSkip=k=>!QNOSKIP&&qSkipList().includes(k);
+/* ライフプラン診断は、どのプラン（今の入力・保存したもの）を使うかも選べる */
+const QLPK='sainomado-quest-lp';
+function qLpSrc(){const L=typeof lpSources==='function'?lpSources():[];if(!L.length)return null;let v='';try{v=localStorage.getItem(QLPK)||''}catch(e){}return L.find(o=>o.v===v)||L[0]}
+const qRawHave=k=>{QNOSKIP=true;try{return qHave(k)}finally{QNOSKIP=false}};
 function qSetSkip(k,on){const a=qSkipList().filter(x=>x!==k);if(on)a.push(k);try{localStorage.setItem(QSKIPK,JSON.stringify(a))}catch(e){}}
 function qRb(){const r=qTool('rent2buy');if(r)return r;const v=qTool('vs');if(!v)return null;try{const V=vsRbV(v.V);return{V,R:RENT2BUYDEF.calc(V)}}catch(e){return null}}
 function qTool(k){const def=GDEF[k];if(!def||qSkip(k))return null;const v=mtLoad('sainomado-'+k+'-v1');if(!v||v.example)return null;
  try{const V=Object.assign(def.base(),v);return{V,R:def.calc(V)}}catch(e){return null}}
-function qLife(){try{if(qSkip('lifeplan')||!LP||LP.example)return null;const S=LP.plans.A;const rows=sim(S),s=summarize(rows,S);
+function qLife(){try{if(qSkip('lifeplan'))return null;const o=qLpSrc();if(!o)return null;const S=o.S;const rows=sim(S),s=summarize(rows,S);
   const a=S.assets||{};const sav=n((a.cash||{}).bal)+n((a.nisa||{}).bal)+n((a.tax||{}).bal);
   return{S,rows,s,sav,take:(n(S.inc)+(S.spouse==='yes'?n(S.sinc):0))/12}}catch(e){return null}}
 function qPins(){try{if(qSkip('chizu'))return[];return (typeof CZ!=='undefined'&&CZ&&CZ.pins||[]).filter(p=>p.t||p.addr)}catch(e){return[]}}
@@ -155,9 +160,21 @@ async function qOffer(k,why){if(qHave(k))return false;
  const c=await qAsk(`サイちゃん「${qItemName(k)}（${qToolName(k)}）、\nまだ もってないよね？ ${why}」`,[['とりに行く（もどったら つづきから）','go'],['あとで','later']],'one');
  if(c==='go'){await qSay(['いってらっしゃい！']);qGo(k);return new Promise(()=>{})}
  return false}
+function qLpSel(){const L=typeof lpSources==='function'?lpSources():[];if(L.length<2)return '';const c=qLpSrc();
+ return `<label class="qlpsel">使うプラン <select data-qlp="1">${L.map(o=>`<option value="${esc(o.v)}"${c&&o.v===c.v?' selected':''}>${esc(o.l)}</option>`).join('')}</select></label>`}
+function qLpBind(el,after){el.querySelectorAll('[data-qlp]').forEach(sl=>sl.onchange=()=>{try{localStorage.setItem(QLPK,sl.value)}catch(e){}after&&after()})}
+/* はじめる前に：この たびで 使う ツールの結果を えらぶ（自分の家と関係ない、お客さまや知り合いの物件の結果を外せる） */
+function qChooseUse(){const el=document.getElementById('qzukan'),raw=QITEM.filter(i=>qRawHave(i[0]));if(!el||!raw.length)return Promise.resolve();
+ return new Promise(res=>{const draw=()=>{el.hidden=false;
+  el.innerHTML=`<h2>この たびで 使う けっか</h2><p class="qnote">サイのまどで保存した結果のうち、<b>自分の家のこと</b>で入れたものだけにチェックしてください。お客さまや知り合いの物件など、ほかの人のことで入れた結果は外すと、クエストでは読みません（ツールの結果は消えません。あとから「どうぐ」でも変えられます）。</p>
+  <ul class="qbag qpick">${raw.map(([k,it,t])=>{const sk=qSkip(k);return `<li class="${sk?'off':'on'}"><label class="qskip"><input type="checkbox" data-qskip="${k}"${sk?'':' checked'}> <span>${t}</span></label>${k==='souba'&&!sk&&qSouba()?`<small>${esc(qSouba().city||'')}</small>`:''}${k==='lifeplan'&&!sk?qLpSel():''}</li>`}).join('')}</ul>
+  <p><button type="button" class="qgo" data-qpickok="1">これで すすむ</button></p>`;
+  el.querySelectorAll('[data-qskip]').forEach(c=>c.onchange=()=>{qSetSkip(c.dataset.qskip,!c.checked);draw()});qLpBind(el,draw);
+  el.querySelector('[data-qpickok]').onclick=()=>{el.hidden=true;el.innerHTML='';qHud&&qHud();res()}};
+  draw();try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
 function qBag(){const el=document.getElementById('qzukan');if(!el)return;el.hidden=false;const have=QITEM.filter(i=>qHave(i[0])).length;
- el.innerHTML=`<h2>どうぐぶくろ <small>${have}/${QITEM.length}</small></h2><p class="qnote">サイのまどのツールが「どうぐ」です。使って結果を保存すると、もっている扱いになり、サイちゃんが読んでコメントします（読むだけで、送信しません）。</p><p class="qnote">お客さまの物件など、自分の家と関係ない結果が入っているツールは「クエストで使う」を外すと、クエストでは読みません（ツールの結果は消えません）。</p><ul class="qbag">${QITEM.map(([k,it,t])=>{const sk=qSkip(k),use=`<label class="qskip"><input type="checkbox" data-qskip="${k}"${sk?'':' checked'}> クエストで使う</label>`;return sk?`<li class="off"><b>（使わない）</b><span>${t}</span>${use}</li>`:qHave(k)?`<li class="on"><b>${it}</b><span>${t}</span>${use}</li>`:`<li><b>？？？</b><span>${t}</span><a href="${pageURL(k)}" data-qtool="${k}">とりに行く</a>${use}</li>`}).join('')}</ul>`;
- el.querySelectorAll('[data-qskip]').forEach(c=>c.onchange=()=>{qSetSkip(c.dataset.qskip,!c.checked);qHud&&qHud();qBag()});try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
+ el.innerHTML=`<h2>どうぐぶくろ <small>${have}/${QITEM.length}</small></h2><p class="qnote">サイのまどのツールが「どうぐ」です。使って結果を保存すると、もっている扱いになり、サイちゃんが読んでコメントします（読むだけで、送信しません）。</p><p class="qnote">お客さまの物件など、自分の家と関係ない結果が入っているツールは「クエストで使う」を外すと、クエストでは読みません（ツールの結果は消えません）。</p><ul class="qbag">${QITEM.map(([k,it,t])=>{const sk=qSkip(k),use=`<label class="qskip"><input type="checkbox" data-qskip="${k}"${sk?'':' checked'}> クエストで使う</label>`;return sk?`<li class="off"><b>（使わない）</b><span>${t}</span>${use}</li>`:qHave(k)?`<li class="on"><b>${it}</b><span>${t}</span>${use}${k==='lifeplan'?qLpSel():''}</li>`:`<li><b>？？？</b><span>${t}</span><a href="${pageURL(k)}" data-qtool="${k}">とりに行く</a>${use}</li>`}).join('')}</ul>`;
+ el.querySelectorAll('[data-qskip]').forEach(c=>c.onchange=()=>{qSetSkip(c.dataset.qskip,!c.checked);qHud&&qHud();qBag()});qLpBind(el,qBag);try{el.scrollIntoView({behavior:'smooth'})}catch(e){}}
 
 /* ---- ドット絵 */
 const QP={k:'#14121f',w:'#f7f3e8',g:'#5fd38d',G:'#2f8f5b',s:'#7ec8ff',S:'#3d6fb8',y:'#ffd25e',o:'#ff9a3c',r:'#e0484d',b:'#8a5a3b',B:'#5a3a26',p:'#f2c9a0',n:'#3a3655',d:'#26223a',t:'#c7c1d6',h:'#1f8a80',H:'#0f5953',j:'#7fd6c8',m:'#e6a8c8',c:'#9a9aa8'};
@@ -381,7 +398,7 @@ async function qQuiz(q,opts,ok,ng,zk,dmg){const a=await qAsk(q,opts.map(([t,v],i
 async function qPrologue(){
  qScene('field',[SAI_A]);
  await qSay(['？？？「やあ！ ようこそ、\nいえさがしの せかいへ。」','ぼくは サイちゃん。\nサイのまどの あんないやくだよ。','せなかの すきまには、\nみんなの よさんが つまってるんだ。\n（100円 入れても よさんは ふえないよ）','この たびを クリアすると、\n家づくりの「ぜんたいず」が\nくっきり 見えるように なるよ。','さいしょに、きみの「ぼうけんのしょ」を\nよませて もらうね。\n（この たんまつに のこってる 結果を 読むだけ。\nどこにも おくらないよ）']);
- await qScan();
+ await qScan(1);
  let t=await qAsk('どの 家を めざす？',[['一戸建てを たてる・買う','house'],['マンション','man'],['ちょっと とくべつな 家','special'],['まだ わからない','?']],'one');
  if(t==='house')t=await qAsk('一戸建ての どれ？',[['注文住宅（土地を 買って）','chumon'],['注文住宅（家族・親族の 土地に）','oya'],['二世帯住宅（親と いっしょに 建てる）','nise'],['建売住宅','tateuri'],['売建（建築条件つき 土地）','uriken'],['中古一戸建て（＋リフォーム）','chuko']],'one');
  else if(t==='man')t=await qAsk('マンションの どれ？',[['新築マンション','newman'],['中古マンション（＋リノベ）','usedman']],'one');
@@ -411,7 +428,8 @@ async function qDiag(){
  await qSay(['うらない けっか……',`「${QT[best].n}」！`,'もちろん、うらないは うらない。\nほかの 買い方で 旅しても いいよ。','（親の 土地が ある人、家の 一部を 貸したい人、\n社長さんは、とくべつな ルートも あるよ）']);
  return await qAsk('どれで 旅する？',[[QT[best].n+'（おすすめ）',best],...Object.keys(QT).filter(k=>k!==best).map(k=>[QT[k].n,k])],'one');
 }
-async function qScan(){
+async function qScan(start){
+ if(start&&!QM.rp&&QITEM.some(i=>qRawHave(i[0]))){qUI('');const t=document.getElementById('qtxt');if(t)t.textContent='サイちゃん「はじめる まえに、\nこの たびで 使う けっかを えらんでね。\n（画面の 下）」';document.getElementById('qnx').hidden=true;track('quest_pick_open');await qChooseUse()}
  const life=qLife(),have=QITEM.filter(i=>qHave(i[0]));
  if(!have.length)await qSay(['……','………。','ぼうけんのしょが、まっしろだ！','どうぐぶくろも からっぽ……。\nサイのまどの ツールは、ぜんぶ この たびの「どうぐ」なんだ。','まあ いいさ。はじめての 人は みんな そうだよ。\nこの たびで いっしょに うめていこう。']);
  else await qSay([`ふむふむ。どうぐぶくろの 中は ${have.length}/${QITEM.length}。`,`${have.slice(0,4).map(i=>i[1]).join('、')}${have.length>4?'……':''}\nもう もってるね。`,have.length>=8?'なかなかの つわものだ……！\nサイちゃん、ちょっと 緊張してきた。':have.length>=3?'いい スタートだ。':'これから ふやしていこう。']);

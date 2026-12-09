@@ -1071,3 +1071,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .loansch{margin-top:18px}.loansch .subh{font-size:15px;margin:18px 0 6px}
 .lsdet{margin-top:12px}.lsdet summary{cursor:pointer;font-weight:700;color:var(--brand-ink)}
 .gachi>summary{color:var(--brand-ink)}.verdict.bad{color:var(--bad)}
+.quest .qpick li{grid-template-columns:1fr}.quest .qpick .qskip{font-size:14px;opacity:1;margin:0}.quest .qpick small{color:var(--qd);font-size:12px}
+.quest .qlpsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-top:4px}.quest .qlpsel select{font:inherit;font-size:16px;max-width:100%;background:var(--qk);color:var(--qw);border:1px solid var(--qw);border-radius:4px;padding:2px 4px}
+.quest .qgo{font:inherit;color:var(--qk);background:var(--qy);border:2px solid var(--qw);border-radius:4px;padding:8px 18px;font-size:15px;cursor:pointer}
