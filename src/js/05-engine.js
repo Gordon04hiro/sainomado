@@ -10,6 +10,10 @@ function basePlan(){return{
   live:20,retRatio:80,ins:2,insEnd:60,
   car:250,carEvery:8,carNext:3,carLast:75,
   infl:1.5,
+  penKuri:'yes',
+  ikuWho:'none',ikuAge:30,ikuMon:12,
+  kaigoWho:'none',kaigoAge:55,kaigoMon:9,kaigoN:55,kaigoOne:47,
+  mosh:'none',moshAge:45,moshSurv:'f',moshKosei:'yes',dansin:'yes',moshIns:0,moshCost:150,moshLive:70,
   assets:{cash:{bal:500,rate:0.1},nisa:{bal:150,mon:2,until:60,rate:4},tax:{bal:0,basis:0,rate:3},
     ideco:{bal:50,mon:2,until:60,recv:65,mode:'lump',yrs:10,rate:3},kyosai:{bal:0,mon:0,until:65,recv:65,rate:1},save:{amt:0,recv:65}},
   props:[],
@@ -39,6 +43,8 @@ function normPlan(S){
   const z=zeroAssets();Object.keys(z).forEach(k=>{S.assets[k]=Object.assign(z[k],S.assets[k]||{})});
   if(!Array.isArray(S.assets.others))S.assets.others=[];
   if(!Array.isArray(S.props))S.props=[];
+  if(S.penKuri==null)S.penKuri=(Math.round(n(S.penAge||65))===65&&Math.round(n(S.spenAge||65))===65)?'yes':'no';
+  ['ikuWho','kaigoWho','mosh'].forEach(k=>{if(S[k]==null)S[k]='none'});
   if(S.hdep==null)S.hdep=-1.5; if(S.orate==null)S.orate=1.0; if(S.hval==null)S.hval=0;
   S.props.forEach(p=>{if(p.val==null)p.val=n(p.price);if(p.vdep==null)p.vdep=-1});
   return S;
@@ -77,12 +83,24 @@ function sim(S,opt){
   const loanM=i>0?P*i/(1-Math.pow(1+i,-N)):P/N, loanY=loanM*12;
   const end=Math.max(age,95);
   const pvL=(M,r,y)=>{const j=n(r)/100/12,m=Math.max(0,Math.round(y*12));if(M<=0||m<=0)return 0;return j>0?M*(1-Math.pow(1+j,-m))/j:M*m};
-  const buyAt=Math.round(n(S.buyAge));
+  const buyAt0=Math.round(n(S.buyAge));
+  /* 万が一（亡くなった場合）を試す：md＝その年のご本人の年齢。dead(a)＝その年から */
+  const md=(S.mosh==='self'||(S.mosh==='sp'&&sp))?Math.round(n(S.moshAge)):null, dead=a=>md!=null&&a>=md;
+  const noBuy=S.house==='buy'&&md!=null&&md<=buyAt0; // 購入前に亡くなる場合は、買わずに賃貸のまま
+  const buyAt=noBuy?9999:buyAt0, dsOn=md!=null&&S.dansin!=='no';
+  const penF=age0=>{if(S.penKuri==='no')return 1;const m=(Math.min(75,Math.max(60,Math.round(n(age0))))-65)*12;return m<0?1+m*CFG.penKuri.early/100:1+m*CFG.penKuri.late/100};
+  const IZ=CFG.izoku;
+  // 亡くなった人の厚生年金（報酬比例）の3/4：手取り年収から額面を戻し、加入月数は300月とみなす
+  const dInc=md==null?0:(S.mosh==='self'?n(S.inc):n(S.sinc)), dGross=dInc/0.78, izK=S.moshKosei==="no"?0:dGross/12*5.481/1000*IZ.months*0.75;
+  let izKleft=null, dsGain=0;
   // 自宅とローン（期首）
   let hv=0,hl=0;
   if(S.house==='own'){hv=n(S.hval);hl=age<n(S.loanEnd)?pvL(n(S.loanPay),S.orate,n(S.loanEnd)-age):0}
+  const hlAt0=a=>S.house==='own'&&a+1<n(S.loanEnd)?pvL(n(S.loanPay),S.orate,n(S.loanEnd)-(a+1)):0;
   const hlAt=a=>{ // 年末のローン残高
+    if(dsOn&&dead(a)&&S.house==='own') return 0;
     if(S.house==='own') return a+1<n(S.loanEnd)?pvL(n(S.loanPay),S.orate,n(S.loanEnd)-(a+1)):0;
+    if(dsOn&&dead(a)) return 0;
     if(S.house==='buy'&&a>=buyAt){const left=n(S.term)-(a-buyAt+1);return left>0?pvL(loanM,S.rate,left):0}
     return 0;
   };
@@ -98,11 +116,29 @@ function sim(S,opt){
     let iSelf=a<n(S.ret)?n(S.inc)*Math.pow(1+n(S.raise)/100,t):(a<n(S.workEnd)?n(S.reinc):0);
     const sret=(S.sret===undefined||S.sret==='')?n(S.sworkEnd):n(S.sret); // 古いデータは「辞める年齢＝定年」
     let iSp=sp&&sa<n(S.sworkEnd)?(sa<sret?n(S.sinc)*Math.pow(1+n(S.sraise)/100,t):n(S.sreinc)):0;
+    // 産休・育休：休んだ月の手取りは、はじめの6か月がおよそ8割、その後はおよそ6割（給付は非課税・社会保険料も免除）
+    if(S.ikuWho==='self'||(S.ikuWho==='sp'&&sp)){const who=S.ikuWho,pa=who==='self'?a:sa,st=Math.round(n(S.ikuAge)),M=Math.max(0,Math.min(36,Math.round(n(S.ikuMon))));
+      if(pa>=st&&pa<st+Math.ceil(M/12)){const m0=(pa-st)*12,mm=Math.min(12,M-m0);let loss=0;for(let k=0;k<mm;k++)loss+=(m0+k<6?0.2:0.4);
+        if(who==='self')iSelf=Math.max(0,iSelf*(1-loss/12));else iSp=Math.max(0,iSp*(1-loss/12));if(pa===st)ev.push(who==='self'?'産休・育休':'配偶者の産休・育休')}}
+    if(dead(a)){if(S.mosh==='self')iSelf=0;else iSp=0}
     const pr=Math.pow(1+n(S.penRev)/100,t);
-    let iPen=(a>=n(S.penAge)?n(S.pen)*12*pr:0)+(sp&&sa>=n(S.spenAge)?n(S.spen)*12*pr:0);
+    const pSelf=a>=n(S.penAge)&&!(dead(a)&&S.mosh==='self')?n(S.pen)*12*pr*penF(S.penAge):0, pSp=sp&&sa>=n(S.spenAge)&&!(dead(a)&&S.mosh==='sp')?n(S.spen)*12*pr*penF(S.spenAge):0;
+    let iPen=pSelf+pSp;
+    // 遺族年金（目安）：遺族基礎年金は18歳の年度末までの子がいる間。遺族厚生年金は報酬比例の3/4
+    let iIz=0;
+    if(dead(a)){const sv=S.mosh==='self'?sa:a, kidsU=kids.filter(c=>{const k=y-Math.round(n(c.by));return k>=0&&k<=18}).length, newR=SY+(md-age)>=IZ.reform;
+      if(kidsU>0){iIz+=IZ.basic+(newR&&y>=IZ.reform?IZ.kidNew*kidsU:kidsU<=2?IZ.kid12*kidsU:IZ.kid12*2+IZ.kid3*(kidsU-2))}
+      if(izK>0){
+        if(newR&&kidsU===0&&sv<60){if(izKleft==null)izKleft=5;if(izKleft>0){iIz+=izK*IZ.boost;izKleft--}}
+        else if(!(newR&&izKleft===0)){const own=S.mosh==='self'?pSp:pSelf;iIz+=sv>=65?Math.max(0,izK-own*0.5):izK}
+      }
+      if(!newR&&kidsU===0&&S.moshSurv==='f'&&sv>=40&&sv<65)iIz+=IZ.chukou;
+      iPen+=iIz;
+      if(a===md){ev.push(S.mosh==='self'?'万が一（ご本人）':'万が一（配偶者）');if(n(S.moshIns)>0)ev.push('死亡保険金')}}
     let iOne=0;
-    if(a===Math.round(n(S.ret))&&n(S.sev)>0){iOne+=n(S.sev);ev.push('退職金')}
-    if(sp&&sa===Math.round(sret)&&n(S.ssev)>0){iOne+=n(S.ssev);ev.push('配偶者の退職金')}
+    if(md!=null&&a===md&&n(S.moshIns)>0)iOne+=n(S.moshIns);
+    if(a===Math.round(n(S.ret))&&n(S.sev)>0&&!(dead(a)&&S.mosh==='self')){iOne+=n(S.sev);ev.push('退職金')}
+    if(sp&&sa===Math.round(sret)&&n(S.ssev)>0&&!(dead(a)&&S.mosh==='sp')){iOne+=n(S.ssev);ev.push('配偶者の退職金')}
     if(a===Math.round(n(S.penAge))) ev.push('年金開始');
     let iAl=0,eEdu=0,rank=0;
     kids.forEach((c,ix)=>{
@@ -113,17 +149,18 @@ function sim(S,opt){
       if(k>=0&&k<=17) iAl+=rank>=3?CFG.allowance.third:(k<=2?CFG.allowance.u3:CFG.allowance.std);
       eEdu+=eduCost(k,c)*f;
     });
-    let eLive=(n(S.live)*12+n(S.toku))*f*(a>=n(S.workEnd)?n(S.retRatio)/100:1);
+    let eLive=(n(S.live)*12+n(S.toku))*f*(a>=n(S.workEnd)?n(S.retRatio)/100:1)*(dead(a)?Math.max(0,n(S.moshLive))/100:1);
     // 住まい
     let eHouse=0,eOne=0,eRent=0,eHcost=0,eHpay=0,eBuyCost=0,eDown=0;
     if(S.house==='rent') eRent=n(S.rent)*12;
-    else if(S.house==='own'){ if(a<n(S.loanEnd)) eHpay=n(S.loanPay)*12; eHcost=n(S.hcost); }
+    else if(S.house==='own'){ if(a<n(S.loanEnd)&&!(dsOn&&dead(a))) eHpay=n(S.loanPay)*12; eHcost=n(S.hcost); }
     else{
       if(a<buyAt) eRent=n(S.rent)*12;
-      else{ if(a<buyAt+n(S.term)) eHpay=loanY; eHcost=n(S.hcost); }
+      else{ if(a<buyAt+n(S.term)&&!(dsOn&&dead(a))) eHpay=loanY; eHcost=n(S.hcost); }
       if(a===buyAt){eDown=n(S.down);eBuyCost=n(S.price)*0.07;hv=n(S.price);hl=P;ev.push('住宅購入')}
     }
     eHouse=eRent+eHcost+eHpay; eOne=eDown+eBuyCost;
+    if(dsOn&&a===md&&hl>0){dsGain=hl;hl=0;ev.push('団信でローン完済')}else dsGain=0;
     const hlEnd=hlAt(a), hInt=Math.max(0,eHpay-(hl-hlEnd)); hl=hlEnd;
     const hvEnd=hv*(1+hdep), hDep=hv-hvEnd; hv=hvEnd;
     let eIns=insYear(S,a,sp?sa:null);
@@ -132,6 +169,9 @@ function sim(S,opt){
     if(n(S.car)>0&&ce>0&&t>=cn&&(t-cn)%ce===0&&a<=n(S.carLast)){eCar=n(S.car);ev.push('車')}
     let eEv=0;
     (S.events||[]).forEach(e=>{ if(Math.round(n(e.age))===a&&n(e.amt)){ if(e.kind==='in') iOne+=n(e.amt); else eEv+=n(e.amt); if(e.name) ev.push(e.name);} });
+    if(S.kaigoWho&&S.kaigoWho!=='none'){const st=Math.round(n(S.kaigoAge)),N=Math.max(0,n(S.kaigoN))/12;
+      if(a>=st&&a<st+Math.ceil(N)){const yrs=Math.min(1,N-(a-st));const k=(n(S.kaigoMon)*12*yrs+(a===st?n(S.kaigoOne):0))*f;eEv+=k;if(a===st)ev.push(S.kaigoWho==='parent'?'親の介護':'介護')}}
+    if(md!=null&&a===md)eEv+=n(S.moshCost);
     eOne+=eEv;
     // 不動産投資
     let iProp=0,eProp=0,iSale=0,pInt=0,pDep=0,pGain=0;
@@ -185,11 +225,11 @@ function sim(S,opt){
     const bs=snap();
     const pl={salary:iSelf+iSp,pension:iPen,allow:iAl,prop:iProp,one:iOne,ins:iSaveIns,ret:rC+rN+rT+rI+rK+rN2+rI2+rK2+rO,gain:pGain,
       live:eLive,rent:eRent,hcost:eHcost,hint:hInt,hdep:hDep,buycost:eBuyCost,edu:eEdu,insp:eIns,car:eCar,ev:eEv,pint:pInt,pdep:pDep,wtax:wTax+rtx};
-    pl.rev=pl.salary+pl.pension+pl.allow+pl.prop+pl.one+pl.ins+pl.ret+Math.max(0,pl.gain);
+    pl.dansin=dsGain;pl.rev=pl.salary+pl.pension+pl.allow+pl.prop+pl.one+pl.ins+pl.ret+Math.max(0,pl.gain)+pl.dansin;
     pl.exp=pl.live+pl.rent+pl.hcost+pl.hint+pl.hdep+pl.buycost+pl.edu+pl.insp+pl.car+pl.ev+pl.pint+pl.pdep+pl.wtax+Math.max(0,-pl.gain);
     pl.net=pl.rev-pl.exp; pl.chk=(bs.nw-nw0)-pl.net;
     const oth=othT(), othL=OS.map(x=>x.bal), bal=cash+nisa+nisa2+taxa+ideco+ideco2+kyo+kyo2+oth;
-    rows.push({y,a,sa,kids:kids.map(c=>y-Math.round(n(c.by))),ev,iSelf,iSp,iPen,iAl,iOne,iProp,iAsset,iSale,iTot,eLive,eHouse,eEdu,eIns,eCar,eOne,eProp,eSave,eTot,net,wd,cash,nisa:nisa+nisa2,taxa,ideco:ideco+ideco2,kyo:kyo+kyo2,nisaS:nisa2,idecoS:ideco2,kyoS:kyo2,oth,othL,bal,bs,pl});
+    rows.push({iIz,y,a,sa,kids:kids.map(c=>y-Math.round(n(c.by))),ev,iSelf,iSp,iPen,iAl,iOne,iProp,iAsset,iSale,iTot,eLive,eHouse,eEdu,eIns,eCar,eOne,eProp,eSave,eTot,net,wd,cash,nisa:nisa+nisa2,taxa,ideco:ideco+ideco2,kyo:kyo+kyo2,nisaS:nisa2,idecoS:ideco2,kyoS:kyo2,oth,othL,bal,bs,pl});
   }
   rows.bs0=bs0;
   return rows;
@@ -231,6 +271,7 @@ const GROUPS=[
   {id:'spen',l:'配偶者の年金（手取り）',u:'万円/月',show:spOn},
   {id:'penAge',l:'受け取り開始',u:'歳',pr:'spenAge',pl:'受け取り開始の年齢',ph:'原則65歳。60〜75歳の間で早めたり遅らせたりできます'},
   {id:'spenAge',l:'配偶者の受け取り開始',u:'歳',show:spOn},
+  {id:'penKuri',l:'受け取り開始の年齢で年金額を変える',type:'sel',o:[['yes','変える（65歳で受け取る額を入力）'],['no','入れた額のまま']],h:'65歳より早く受け取ると1か月0.4%減（60歳で24%減）、遅らせると1か月0.7%増（75歳で84%増）。国の決まった率です'},
   {id:'penRev',l:'年金の改定率',u:'%/年',st:.1,h:'年金は物価が上がっても、それより少し低めに増える仕組みです',pre:'penRev',rec:0.5}]},
  {t:'住まい',f:[
   {id:'house',easy:1,l:'住まいの状況',type:'sel',o:[['rent','賃貸のまま'],['own','持ち家（返済中・完済）'],['buy','これから購入する']]},
@@ -260,7 +301,24 @@ const GROUPS=[
  {t:'今の資産と積立',s:'今の貯蓄・投資と、毎月の積立',f:[
   {id:'infl',l:'物価上昇率',u:'%/年',st:.1,h:'生活費・教育費に反映',pre:'infl',rec:2}],assets:true},
  {t:'不動産投資',adv:1,s:'貸している物件がある場合',props:true},
- {t:'その他の予定',adv:1,s:'旅行・リフォーム・相続など',events:true}
+ {t:'その他の予定',adv:1,s:'旅行・リフォーム・相続など',events:true},
+ {t:'人生の変化・もしものとき',adv:1,s:'産休・育休、介護、万が一（亡くなった場合）を入れて試せます。比べるパターンで「何もなければ」と並べると違いがわかります',f:[
+  {id:'ikuWho',l:'産休・育休を取る人',type:'sel',o:[['none','入れない'],['self','ご本人'],['sp','配偶者']],h:'休んでいる間の手取りは、はじめの6か月がおよそ8割、その後はおよそ6割で計算します（出産手当金・育児休業給付のおおよその水準。給付は非課税で、社会保険料も免除）'},
+  {id:'ikuAge',l:'休み始める年齢（休む人の年齢）',u:'歳',show:S=>S.ikuWho&&S.ikuWho!=='none'},
+  {id:'ikuMon',l:'休む期間',u:'か月',show:S=>S.ikuWho&&S.ikuWho!=='none',h:'産前産後の休業も含めた合計'},
+  {id:'kaigoWho',l:'介護の費用',type:'sel',o:[['none','入れない'],['parent','親の介護を負担する'],['self','自分たちの介護に備える']],h:'平均は、はじめの費用47.2万円・月9.0万円・期間55か月（生命保険文化センター「生命保険に関する全国実態調査」2024年度）'},
+  {id:'kaigoAge',l:'介護が始まる年（ご本人の年齢）',u:'歳',show:S=>S.kaigoWho&&S.kaigoWho!=='none'},
+  {id:'kaigoMon',l:'介護の費用（毎月）',u:'万円/月',st:.1,show:S=>S.kaigoWho&&S.kaigoWho!=='none',h:'平均は、在宅で5.3万円、施設で13.8万円'},
+  {id:'kaigoN',l:'介護の期間',u:'か月',show:S=>S.kaigoWho&&S.kaigoWho!=='none'},
+  {id:'kaigoOne',l:'はじめにかかる費用',u:'万円',show:S=>S.kaigoWho&&S.kaigoWho!=='none',h:'住まいの改修・介護用ベッドなど'},
+  {id:'mosh',l:'万が一（亡くなった場合）を試す',type:'sel',o:[['none','試さない'],['self','ご本人が亡くなったら'],['sp','配偶者が亡くなったら']],h:'その年から、亡くなった人の収入と年金がなくなり、遺族年金（目安）と死亡保険金が入ります。団信があれば住宅ローンはなくなります'},
+  {id:'moshAge',l:'亡くなる年（ご本人の年齢）',u:'歳',show:S=>S.mosh&&S.mosh!=='none'},
+  {id:'moshKosei',l:'亡くなる人の年金',type:'sel',o:[['yes','会社員・公務員（厚生年金）'],['no','自営業など（国民年金だけ）']],show:S=>S.mosh&&S.mosh!=='none',h:'遺族厚生年金は、亡くなる人の手取り年収から額面を戻し、加入期間を300か月とみなした目安です'},
+  {id:'moshSurv',l:'残る人',type:'sel',o:[['f','女性'],['m','男性']],show:S=>S.mosh&&S.mosh!=='none',h:'中高齢寡婦加算（妻が40〜64歳で、18歳までの子がいない場合）の計算に使います'},
+  {id:'dansin',l:'住宅ローンの団信',type:'sel',o:[['yes','亡くなる人の名義（ローンがなくなる）'],['no','入っていない・残る人の名義']],show:S=>S.mosh&&S.mosh!=='none'&&S.house!=='rent'},
+  {id:'moshIns',l:'受け取る死亡保険金',u:'万円',show:S=>S.mosh&&S.mosh!=='none'},
+  {id:'moshCost',l:'葬儀などの費用',u:'万円',show:S=>S.mosh&&S.mosh!=='none'},
+  {id:'moshLive',l:'亡くなった後の生活費',u:'%',show:S=>S.mosh&&S.mosh!=='none',h:'今の生活費に対する割合。2人から1人になると、7割程度で見込むことが多い'}]}
 ];
 const ALLF=GROUPS.flatMap(g=>g.f||[]);
 /* 数字の代わりに言葉で選べる候補（押すと入力欄に数字が入ります。数字は自由に変えられます） */
