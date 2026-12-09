@@ -1047,3 +1047,4 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .lppick label{font-weight:700}
 .lppick select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);max-width:100%}
 .lppick .unit{flex-basis:100%;font-size:12px}
+.ospromo-s{padding-block:14px 0}.ospromo-s .ospromo{margin-bottom:0}
