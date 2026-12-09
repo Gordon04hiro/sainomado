@@ -130,12 +130,41 @@ const LOANDEF={id:'loan',title:'住宅ローン・購入予算診断',example:'�
     <div class="cfwrap"><table class="cf"><tbody><tr class="hd"><th>金利</th><td>毎月の返済</td><td>年間の返済</td><td>返済負担率</td></tr>
      ${R.scen.map(s=>`<tr${s.d===0?' class="tot"':''}><th>${(n(V.rate)+s.d).toFixed(2)}%${s.d?'（＋'+s.d+'%）':'（今の金利）'}</th><td>${(Math.round(s.m*10)/10).toLocaleString('ja-JP')}万円</td><td>${fmt(s.m*12)}万円</td><td>${n(V.income)?((s.m*12+n(V.other)*12)/n(V.income)*100).toFixed(1):'–'}%</td></tr>`).join('')}
     </tbody></table></div>
+    ${loanScheduleHTML(R.ok,n(V.rate),R.term)}
     <p class="unit">元利均等返済、ボーナス返済なしで計算しています。金利上昇は借りた時点から上がった場合の比較で、実際の変動金利には5年ルール・125%ルールなどがある商品もあります。返済負担率は年収（額面）に対する年間返済額の割合で、審査基準は金融機関によって異なります。</p>`;
   },
   dock:(V,R)=>{const C=loanRec(V,R);return C.L.has?['おすすめの予算',fmt(C.price)+' 万円']:['無理のない物件価格',fmt(R.priceOk)+' 万円']},
   related:['lifeplan','vs']
 };
 
+/* 返済の中身：元利均等と元金均等を並べ、年ごとの元本・利息・残高をグラフと表で */
+function loanSched(P,rate,yrs,type){const i=rate/100/12,N=Math.max(1,Math.round(yrs*12)),m=i>0?P*i/(1-Math.pow(1+i,-N)):P/N,pp=P/N;let bal=P;const Y=[];
+  for(let y=0;y<Math.ceil(N/12);y++){let pr=0,it=0,first=0;for(let k=0;k<12&&y*12+k<N;k++){const int=bal*i,pay=type==='gankin'?pp+int:m,pri=Math.min(bal,pay-int);if(!k)first=pay;pr+=pri;it+=int;bal-=pri}Y.push({y:y+1,pr,it,pay:pr+it,bal:Math.max(0,bal),first})}
+  const tot=Y.reduce((t,x)=>t+x.pay,0);return{Y,tot,int:tot-P,m0:type==='gankin'?pp+P*i:m,mN:type==='gankin'?pp+pp*i:m}}
+function loanScheduleHTML(P,rate,yrs){if(!(P>0))return '';
+  const A=loanSched(P,rate,yrs,'ganri'),B=loanSched(P,rate,yrs,'gankin'),mm=v=>(Math.round(v*100)/100).toLocaleString('ja-JP');
+  const half=A.Y.findIndex(x=>x.pr>=x.it);
+  const bars=vzBars({labels:A.Y.map(x=>x.y+'年'),stack:1,bars:[{name:'元本の返済',color:'var(--brand)',vals:A.Y.map(x=>x.pr)},{name:'利息',color:'var(--coin)',vals:A.Y.map(x=>x.it)}],h:230,aria:'元利均等返済の、年ごとの元本と利息',
+    rd:i=>{const x=A.Y[i];return `<b>${x.y}年目</b>　元本 ${fmt(x.pr)}万円 ＋ 利息 ${fmt(x.it)}万円 ＝ ${fmt(x.pay)}万円（年末の残高 ${fmt(x.bal)}万円）`}});
+  const line=vzLine({xs:A.Y.map(x=>x.y),series:[{name:'元利均等の残高',color:'var(--brand)',vals:A.Y.map(x=>x.bal),fill:1},{name:'元金均等の残高',color:'var(--planC)',vals:B.Y.map(x=>x.bal),dash:1}],xFmt:v=>v+'年',h:200,aria:'ローン残高の比較',
+    rd:i=>`<b>${A.Y[i].y}年目の年末</b>　元利均等 ${fmt(A.Y[i].bal)}万円／元金均等 ${fmt(B.Y[i].bal)}万円`});
+  return `<section class="loansch"><div class="cfhead"><h3>返済の中身（借入額 約${fmt(P)}万円・金利${rate}%・${yrs}年の場合）</h3></div>
+   <div class="panels">
+    <section class="panel"><div class="ph"><span class="nm">元利均等返済</span><span class="chip">多くの人が選ぶ方式</span></div>
+     <div class="kv">${kvRow('毎月の返済',mm(A.m0)+'<small>万円（ずっと同じ）</small>')}${kvRow('総返済額',man(A.tot))}${kvRow('うち利息',man(A.int))}</div>
+     <p class="unit">毎月の返済額が同じで、家計の計画を立てやすい方式。はじめは利息の割合が大きく、元本はゆっくり減ります${half>0?`（元本の返済が利息を上回るのは${A.Y[half].y}年目から）`:''}。</p></section>
+    <section class="panel"><div class="ph"><span class="nm">元金均等返済</span><span class="chip">利息が少ない方式</span></div>
+     <div class="kv">${kvRow('毎月の返済（はじめ）',mm(B.m0)+'<small>万円</small>')}${kvRow('毎月の返済（最後）',mm(B.mN)+'<small>万円</small>')}${kvRow('総返済額',man(B.tot))}${kvRow('うち利息',man(B.int))}</div>
+     <p class="unit">元本を毎月同じ額ずつ返す方式。はじめの返済が多い分、元本が早く減り、利息は約${fmt(A.int-B.int)}万円少なくなります。取り扱っていない金融機関もあります。</p></section>
+   </div>
+   <p class="verdict" style="margin:10px 0">元金均等にすると、利息は<b>約${fmt(A.int-B.int)}万円</b>少なくなりますが、はじめの毎月の返済が<b>約${mm(B.m0-A.m0)}万円</b>多くなります。</p>
+   <h4 class="subh">元利均等返済の、年ごとの元本と利息</h4>${bars}
+   <h4 class="subh">ローン残高の減り方</h4>${line}
+   <details class="lsdet"><summary>年ごとの返済表（元利均等・元金均等）</summary><div class="cfwrap"><table class="cf"><tbody>
+    <tr class="hd"><th>年目</th><td>元利均等<br>元本</td><td>利息</td><td>年末の残高</td><td>元金均等<br>元本</td><td>利息</td><td>年末の残高</td></tr>
+    ${A.Y.map((x,i)=>{const b=B.Y[i]||{pr:0,it:0,bal:0};return `<tr><th>${x.y}年目</th><td>${fmt(x.pr)}</td><td>${fmt(x.it)}</td><td>${fmt(x.bal)}</td><td>${fmt(b.pr)}</td><td>${fmt(b.it)}</td><td>${fmt(b.bal)}</td></tr>`}).join('')}
+    <tr class="tot"><th>合計</th><td>${fmt(P)}</td><td>${fmt(A.int)}</td><td></td><td>${fmt(P)}</td><td>${fmt(B.int)}</td><td></td></tr>
+   </tbody></table></div><p class="unit">単位：万円。月ごとに計算して1年分を合計しています。</p></details></section>`}
 /* 住宅ローン診断 × ライフプラン診断：ライフプランに入力があれば、その家計で95歳までお金が足りなくならない物件価格の上限を出し、
    「無理なく返せる」「審査の上限」と並べて、いちばん小さい額をおすすめの予算として出す */
 function loanLp(V,R){if(LP.example||!LP.plans||!LP.plans.A)return{has:false};

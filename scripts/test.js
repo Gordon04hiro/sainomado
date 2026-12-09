@@ -438,6 +438,9 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    check('万が一：家計の決算書の差額が0（団信の分も利益に）',Math.abs(r45.pl.chk)<0.01);
    check('万が一：子が18歳を過ぎると遺族基礎年金が止まり、遺族厚生年金は5年の有期（2028年4月から）',at(m,52).iIz>0&&at(m,58).iIz===0);
    w.close()}
+  {const w=await open('loan.html'),d=w.document;const t=(d.querySelector('.loansch')||{}).textContent||'';
+   check('住宅ローン：元利均等と元金均等を並べ、元金均等のほうが利息が少ない',/元利均等返済/.test(t)&&/元金均等返済/.test(t)&&/利息は約[0-9,]+万円少なく/.test(t));
+   check('住宅ローン：年ごとの元本・利息のグラフと返済表',d.querySelectorAll('.loansch svg.chart').length===2&&d.querySelectorAll('.lsdet tr').length>30);w.close()}
   console.log('\n■ 住宅ローン診断 × ライフプラン');
   {const w0=await open('lifeplan.html');const bp=JSON.parse(w0.eval('JSON.stringify(basePlan())'));w0.close();
    const mem=(lp)=>w=>{const m={'sainomado-lifeplan-v1':JSON.stringify(lp)};const st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}};Object.defineProperty(w,'localStorage',{configurable:true,value:st});Object.defineProperty(w,'sessionStorage',{configurable:true,value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})};
