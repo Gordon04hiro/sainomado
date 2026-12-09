@@ -1070,3 +1070,4 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 @media (max-width:760px){.reads .osusume .thumb{height:96px;width:100%}.reads .osusume .tool.art>p{display:none}}
 .loansch{margin-top:18px}.loansch .subh{font-size:15px;margin:18px 0 6px}
 .lsdet{margin-top:12px}.lsdet summary{cursor:pointer;font-weight:700;color:var(--brand-ink)}
+.gachi>summary{color:var(--brand-ink)}.verdict.bad{color:var(--bad)}
