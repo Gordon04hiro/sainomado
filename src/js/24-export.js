@@ -24,7 +24,7 @@ function cfSheet(r,S){
   const head=['項目',...r.map(x=>x.y+'年')];
   const L=(l,f)=>[l,...r.map(x=>{const v=f(x);return typeof v==='number'?rnd(v):v})];
   const rows=[head,L('ご本人の年齢',x=>x.a),
-   L('イベント',x=>x.ev.join('・')),['【収入】'],L('ご本人の収入',x=>x.iSelf),L('配偶者の収入',x=>x.iSp),L('年金',x=>x.iPen),L('児童手当',x=>x.iAl),L('不動産収入（経費差引後）',x=>x.iProp),L('不動産の売却（手取り）',x=>x.iSale),L('iDeCo・共済・保険の受取',x=>x.iAsset),L('一時的な収入',x=>x.iOne),L('収入 合計',x=>x.iTot),
+   L('イベント',x=>x.ev.join('・')),['【収入】'],L('ご本人の収入',x=>x.iSelf),L('配偶者の収入',x=>x.iSp),L('年金',x=>x.iPen),L('児童手当',x=>x.iAl),L('住宅ローン控除',x=>x.iKj||0),L('不動産収入（経費差引後）',x=>x.iProp),L('不動産の売却（手取り）',x=>x.iSale),L('iDeCo・共済・保険の受取',x=>x.iAsset),L('一時的な収入',x=>x.iOne),L('収入 合計',x=>x.iTot),
    ['【支出】'],L('生活費',x=>x.eLive),L('住居費',x=>x.eHouse),L('教育費',x=>x.eEdu),L('保険料',x=>x.eIns),L('車',x=>x.eCar),L('不動産ローン返済',x=>x.eProp),L('積立・掛金',x=>x.eSave),L('一時的な支出',x=>x.eOne),L('支出 合計',x=>x.eTot),
    L('年間収支',x=>x.net),['【資産残高】'],L('預貯金',x=>x.cash),L('NISA',x=>x.nisa),L('課税口座',x=>x.taxa),L('iDeCo',x=>x.ideco),L('小規模企業共済',x=>x.kyo),L('その他の資産',x=>x.oth),L('投資からの取り崩し',x=>x.wd),L('金融資産 合計',x=>x.bal)];
   return rows;
@@ -36,7 +36,7 @@ function bsSheet(r){
 }
 function plSheet(r){
   const head=['項目（万円）',...r.map(x=>x.y+'年')];const L=(l,f)=>[l,...r.map(x=>rnd(f(x.pl)))];
-  return [head,['【収入】'],L('給与（手取り）',p=>p.salary),L('年金',p=>p.pension),L('児童手当',p=>p.allow),L('不動産収入（経費差引後）',p=>p.prop),L('退職金・一時的な収入',p=>p.one),L('保険などの受取',p=>p.ins),L('運用益',p=>p.ret),L('不動産の売却損益',p=>p.gain),L('収入 合計',p=>p.rev),
+  return [head,['【収入】'],L('給与（手取り）',p=>p.salary),L('住宅ローン控除',p=>p.koujo||0),L('年金',p=>p.pension),L('児童手当',p=>p.allow),L('不動産収入（経費差引後）',p=>p.prop),L('退職金・一時的な収入',p=>p.one),L('保険などの受取',p=>p.ins),L('運用益',p=>p.ret),L('不動産の売却損益',p=>p.gain),L('収入 合計',p=>p.rev),
    ['【費用】'],L('生活費',p=>p.live),L('家賃',p=>p.rent),L('自宅の固定資産税・修繕',p=>p.hcost),L('住宅ローンの利息',p=>p.hint),L('自宅の価値の目減り',p=>p.hdep),L('住宅購入の諸費用',p=>p.buycost),L('教育費',p=>p.edu),L('保険料',p=>p.insp),L('車',p=>p.car),L('一時的な支出',p=>p.ev),L('不動産ローンの利息',p=>p.pint),L('投資用不動産の価値の目減り',p=>p.pdep),L('取り崩し時の税金',p=>p.wtax),L('費用 合計',p=>p.exp),
    L('当期の収支（＝純資産の増減）',p=>p.net)];
 }

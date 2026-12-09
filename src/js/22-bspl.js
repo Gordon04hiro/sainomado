@@ -26,7 +26,7 @@ function bsTable(b){
 function plTable(p){
   const row=(l,v,cls='')=>Math.abs(v)>0.5||cls?`<tr class="${cls}"><th>${l}</th><td class="${v<-0.5?'neg':''}">${fmt(v)}</td></tr>`:'';
   return `<table class="cf pl"><tbody><tr class="sec"><th>収入</th><td></td></tr>
-   ${row('給与（手取り）',p.salary)}${row('年金',p.pension)}${row('児童手当',p.allow)}${row('不動産収入（経費差引後）',p.prop)}${row('退職金・一時的な収入',p.one)}${row('保険などの受取',p.ins)}${row('運用益（利息・値上がり）',p.ret)}${p.gain>0?row('不動産の売却益',p.gain):''}${row('収入 合計',p.rev,'tot')}
+   ${row('給与（手取り）',p.salary)}${p.koujo>0.5?row('住宅ローン控除',p.koujo):''}${row('年金',p.pension)}${row('児童手当',p.allow)}${row('不動産収入（経費差引後）',p.prop)}${row('退職金・一時的な収入',p.one)}${row('保険などの受取',p.ins)}${row('運用益（利息・値上がり）',p.ret)}${p.gain>0?row('不動産の売却益',p.gain):''}${row('収入 合計',p.rev,'tot')}
    <tr class="sec"><th>費用</th><td></td></tr>
    ${row('生活費',p.live)}${row('家賃',p.rent)}${row('自宅の固定資産税・修繕',p.hcost)}${row('住宅ローンの利息',p.hint)}${row('自宅の価値の目減り',p.hdep)}${row('住宅購入の諸費用',p.buycost)}${row('教育費',p.edu)}${row('保険料',p.insp)}${row('車',p.car)}${row('一時的な支出',p.ev)}${row('不動産ローンの利息',p.pint)}${row('投資用不動産の価値の目減り',p.pdep)}${row('取り崩し時の税金',p.wtax)}${p.gain<0?row('不動産の売却損',-p.gain):''}${row('費用 合計',p.exp,'tot')}
    ${row('当期の収支（＝純資産の増減）',p.net,'bal')}</tbody></table>`;

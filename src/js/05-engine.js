@@ -6,7 +6,7 @@ function basePlan(){return{
   inc:450,raise:1.0,ret:60,sev:1500,reinc:250,workEnd:65,
   sinc:120,sraise:0.5,sret:60,ssev:0,sreinc:0,sworkEnd:60,
   pen:16,penAge:65,spen:8,spenAge:65,penRev:0.5,
-  house:'buy',rent:7,loanPay:9,loanEnd:70,orate:1.0,hval:2500,hdep:-1.5,buyAge:37,price:3000,down:300,rate:CFG.loanRates.hendo,term:35,hcost:12,
+  house:'buy',rent:7,loanPay:9,loanEnd:70,orate:1.0,hval:2500,hdep:-1.5,buyAge:37,price:3000,down:300,rate:CFG.loanRates.hendo,term:35,ktype:'new_zeh',kkids:'no',hcost:12,
   live:20,retRatio:80,ins:2,insEnd:60,
   car:250,carEvery:8,carNext:3,carLast:75,
   infl:1.5,
@@ -34,10 +34,16 @@ function kyoYrs(S,k){k=k||'kyosai';const A=S.assets[k],m=n(A.mon),now=(k==='skyo
 function zeroAssets(){return{cash:{bal:0,rate:0.1},nisa:{bal:0,mon:0,until:60,rate:4},tax:{bal:0,basis:0,rate:3},ideco:{bal:0,mon:0,until:60,recv:65,mode:'lump',yrs:10,rate:3},kyosai:{bal:0,mon:0,until:65,recv:65,rate:1},save:{amt:0,recv:65},
   snisa:{bal:0,mon:0,until:60,rate:4},sideco:{bal:0,mon:0,until:60,recv:65,mode:'lump',yrs:10,rate:3},skyosai:{bal:0,mon:0,until:65,recv:65,rate:1}}}
 /* 古いデータ（貯蓄の合計＋利回りだけ）を口座ごとの形に直す */
+/* 住宅ローン控除の目安（ライフプラン用）：手取り年収から額面を戻して所得税・住民税の額を見積もり、戻る額の上限にする。数値は content/rules.yml の salary・koujo */
+function lpTaxCap(net){const C=CFG.salary,g=Math.max(0,n(net))/0.78,r=C.ded.find(x=>g<=x[0])||C.ded[C.ded.length-1];
+  const kd=Math.max(C.min,g*r[1]/100+r[2]),inc=Math.max(0,g-kd),bd=(C.basic.find(x=>inc<=x[0])||[0,0])[1],tx=Math.max(0,inc-g*C.social/100-bd);
+  const b=CFG.retire.brackets.find(x=>tx<=x[0])||CFG.retire.brackets[CFG.retire.brackets.length-1],it=Math.max(0,tx*b[1]/100-b[2]);
+  const K=CFG.koujo;return it+Math.min(K.residentCap,tx*K.residentRate/100)}
 function normPlan(S){
   if(!S.assets){S.assets=zeroAssets();S.assets.cash.bal=n(S.sav);S.assets.cash.rate=S.yld!=null?n(S.yld):0.1}
   else if(S.sav!=null){S.assets.cash.bal=n(S.sav);if(S.yld!=null)S.assets.cash.rate=n(S.yld)}
   delete S.sav;delete S.yld;
+  if(!S.ktype)S.ktype='new_zeh';if(!S.kkids)S.kkids='no';
   if(S.startY==null) S.startY=Y0;
   if(S.startY<Y0){const d=Y0-S.startY;S.age=n(S.age)+d;if(S.sage!=='')S.sage=n(S.sage)+d;S.startY=Y0}
   const z=zeroAssets();Object.keys(z).forEach(k=>{S.assets[k]=Object.assign(z[k],S.assets[k]||{})});
@@ -218,7 +224,11 @@ function sim(S,opt){
     if(ideco2Left>0&&ideco2>0){const p2=ideco2/ideco2Left;iAsset+=p2;ideco2-=p2;ideco2Left--}
     if(sp&&sa===Math.round(n(A.skyosai.recv))&&kyo2>0){const ky=n(A.skyosai.yrs)>0?n(A.skyosai.yrs):kyoYrs(S,'skyosai');const tx=retireTax(kyo2,ky).tax;rtx+=tx;iAsset+=kyo2-tx;kyo2=0;ev.push('配偶者の共済金 受取')}
     if(a===Math.round(n(A.save.recv))&&n(A.save.amt)>0){iSaveIns=n(A.save.amt);iAsset+=iSaveIns;ev.push('保険など 受取')}
-    const iTot=iSelf+iSp+iPen+iAl+iOne+iProp+iAsset+iSale, eTot=eLive+eHouse+eEdu+eIns+eCar+eOne+eProp+eSave, net=iTot-eTot;
+    // 住宅ローン控除：入居した年から、年末のローン残高×0.7%（借入の上限あり）。所得税・住民税の額までしか戻らない
+    let iKj=0;
+    if(S.house==='buy'&&a>=buyAt&&CFG.koujo){const T=CFG.koujo.types[S.ktype]||CFG.koujo.types.new_zeh,byY=y-(a-buyAt);
+      if(a<buyAt+T.years&&!(T.until&&byY>T.until)){const bal=hlAt(a),cap=lpTaxCap(iSelf);iKj=Math.min(Math.min(bal,T.limit[S.kkids==='yes'?1:0])*CFG.koujo.rate/100,cap);if(a===buyAt&&iKj>0.5)ev.push('住宅ローン控除 開始')}}
+    const iTot=iSelf+iSp+iPen+iAl+iOne+iProp+iAsset+iSale+iKj, eTot=eLive+eHouse+eEdu+eIns+eCar+eOne+eProp+eSave, net=iTot-eTot;
     // 運用
     const rC=cash>0?cash*n(A.cash.rate)/100*(1-0.20315):0, rN=nisa*(n(A.nisa.rate)/100+sh('nisa',t)), rT=taxa*(n(A.tax.rate)/100+sh('tax',t)), rI=ideco*(n(A.ideco.rate)/100+sh('ideco',t)), rK=kyo*n(A.kyosai.rate)/100;
     const rN2=nisa2*(n(A.snisa.rate)/100+sh('snisa',t)), rI2=ideco2*(n(A.sideco.rate)/100+sh('sideco',t)), rK2=kyo2*n(A.skyosai.rate)/100;
@@ -232,13 +242,13 @@ function sim(S,opt){
     if(cash<0&&nisa2>0){const take=Math.min(nisa2,-cash);nB2-=nB2*take/nisa2;nisa2-=take;cash+=take;wd+=take}
     if(wd>0.5) ev.push('投資を取り崩し');
     const bs=snap();
-    const pl={salary:iSelf+iSp,pension:iPen,allow:iAl,prop:iProp,one:iOne,ins:iSaveIns,ret:rC+rN+rT+rI+rK+rN2+rI2+rK2+rO,gain:pGain,
+    const pl={salary:iSelf+iSp,koujo:iKj,pension:iPen,allow:iAl,prop:iProp,one:iOne,ins:iSaveIns,ret:rC+rN+rT+rI+rK+rN2+rI2+rK2+rO,gain:pGain,
       live:eLive,rent:eRent,hcost:eHcost,hint:hInt,hdep:hDep,buycost:eBuyCost,edu:eEdu,insp:eIns,car:eCar,ev:eEv,pint:pInt,pdep:pDep,wtax:wTax+rtx};
-    pl.dansin=dsGain;pl.rev=pl.salary+pl.pension+pl.allow+pl.prop+pl.one+pl.ins+pl.ret+Math.max(0,pl.gain)+pl.dansin;
+    pl.dansin=dsGain;pl.rev=pl.salary+pl.koujo+pl.pension+pl.allow+pl.prop+pl.one+pl.ins+pl.ret+Math.max(0,pl.gain)+pl.dansin;
     pl.exp=pl.live+pl.rent+pl.hcost+pl.hint+pl.hdep+pl.buycost+pl.edu+pl.insp+pl.car+pl.ev+pl.pint+pl.pdep+pl.wtax+Math.max(0,-pl.gain);
     pl.net=pl.rev-pl.exp; pl.chk=(bs.nw-nw0)-pl.net;
     const oth=othT(), othL=OS.map(x=>x.bal), bal=cash+nisa+nisa2+taxa+ideco+ideco2+kyo+kyo2+oth;
-    rows.push({iIz,y,a,sa,kids:kids.map(c=>y-Math.round(n(c.by))),ev,iSelf,iSp,iPen,iAl,iOne,iProp,iAsset,iSale,iTot,eLive,eHouse,eEdu,eIns,eCar,eOne,eProp,eSave,eTot,net,wd,cash,nisa:nisa+nisa2,taxa,ideco:ideco+ideco2,kyo:kyo+kyo2,nisaS:nisa2,idecoS:ideco2,kyoS:kyo2,oth,othL,bal,bs,pl});
+    rows.push({iIz,iKj,y,a,sa,kids:kids.map(c=>y-Math.round(n(c.by))),ev,iSelf,iSp,iPen,iAl,iOne,iProp,iAsset,iSale,iTot,eLive,eHouse,eEdu,eIns,eCar,eOne,eProp,eSave,eTot,net,wd,cash,nisa:nisa+nisa2,taxa,ideco:ideco+ideco2,kyo:kyo+kyo2,nisaS:nisa2,idecoS:ideco2,kyoS:kyo2,oth,othL,bal,bs,pl});
   }
   rows.bs0=bs0;
   return rows;
@@ -294,6 +304,8 @@ const GROUPS=[
   {id:'down',easy:1,l:'頭金',u:'万円',show:S=>S.house==='buy'},
   {id:'rate',l:'借入金利',u:'%',st:.01,show:S=>S.house==='buy'},
   {id:'term',l:'返済期間',u:'年',show:S=>S.house==='buy'},
+  {id:'ktype',l:'住宅ローン控除：家の種類',type:'sel',o:Object.entries(CFG.koujo.types).map(([k,v])=>[k,v.name]),show:S=>S.house==='buy',h:'控除の対象になる借入額の上限と年数が変わります。省エネ性能は住宅会社・不動産会社の証明書で確認できます。新築の省エネ基準適合住宅は2027年までの入居が対象'},
+  {id:'kkids',l:'子育て世帯・若者夫婦世帯',type:'sel',o:[['no','あてはまらない'],['yes','あてはまる']],show:S=>S.house==='buy',h:'19歳未満の子がいる、または夫婦のどちらかが40歳未満なら「あてはまる」。借入の上限が上がります'},
   {id:'hcost',l:'固定資産税・修繕など',u:'万円/年',show:S=>S.house!=='rent'},
   {id:'hdep',l:'家の価値の変わり方',u:'%/年',st:.1,h:'建物は年々価値が下がります。戸建て・マンションとも−1〜−2%程度で見込むことが多い',show:S=>S.house!=='rent',pre:'hdep',rec:-1.5}]},
  {t:'毎月の支出',f:[
@@ -596,7 +608,7 @@ function cfTable(rows,S,step){
   h+=`<tr class="sec"><th>収入（万円）</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
   h+=line('ご本人の収入',r=>r.iSelf);
   if(S.spouse==='yes') h+=line('配偶者の収入',r=>r.iSp);
-  h+=line('年金',r=>r.iPen); h+=line('児童手当',r=>r.iAl);
+  h+=line('年金',r=>r.iPen); h+=line('児童手当',r=>r.iAl); if(rows.some(r=>r.iKj>0.5))h+=line('住宅ローン控除',r=>r.iKj);
   if((S.props||[]).length){h+=line('不動産収入（経費差引後）',r=>r.iProp);h+=line('不動産の売却（手取り）',r=>r.iSale);}
   h+=line('iDeCo・共済・保険の受取',r=>r.iAsset); h+=line('一時的な収入',r=>r.iOne);
   h+=line('収入 合計',r=>r.iTot,'tot');
