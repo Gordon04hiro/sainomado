@@ -426,6 +426,18 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    const est=A.C['22131'].m.q[1]*A.curve.m[SB.band(10)]*70/1e4;check('浜松市中央区・築10年・70㎡のめやすが妥当な範囲',est>1500&&est<3000,Math.round(est)+'万円');}
   {const w=await open('index.html');const html=w.document.querySelector('.hero .peek').textContent;
    check('トップの結果の例は、保存した入力ではなく入力例で計算する',/3,000万円の家/.test(html)&&/4,500万円の家/.test(html));}
+  {const w=await open('lifeplan.html');const R=o=>w.eval(`(()=>{const S=Object.assign(basePlan(),${JSON.stringify(o)});return sim(S)})()`);
+   const base=R({}),b1=R({spouse:'no'}),p70=R({spouse:'no',penAge:70}),p60=R({spouse:'no',penAge:60}),at=(r,a)=>r.find(x=>x.a===a);
+   check('年金：70歳から受け取ると42%増',Math.abs(at(p70,70).iPen/at(b1,70).iPen-1.42)<0.01);
+   check('年金：60歳から受け取ると24%減',Math.abs(at(p60,66).iPen/at(b1,66).iPen-0.76)<0.01);
+   const ik=R({ikuWho:'sp',ikuAge:34,ikuMon:12});check('育休12か月：配偶者の手取りが3割減る（6か月8割・6か月6割）',Math.abs(at(ik,36).iSp/at(base,36).iSp-0.7)<0.01);
+   const kg=R({kaigoWho:'parent',kaigoAge:55,kaigoMon:9,kaigoN:55,kaigoOne:47});check('介護：始まった年に一時費用と月額が出る',/介護/.test(at(kg,55).ev.join())&&at(kg,55).eOne>at(base,55).eOne+140);
+   const m=R({mosh:'self',moshAge:45,moshIns:2000});const r45=at(m,45);
+   check('万が一：本人の収入が止まり、遺族年金と死亡保険金が入る',r45.iSelf===0&&r45.iIz>150&&r45.iOne>=2000);
+   check('万が一：団信で住宅ローンがなくなる',at(m,46).bs.hl===0&&/団信/.test(r45.ev.join()));
+   check('万が一：家計の決算書の差額が0（団信の分も利益に）',Math.abs(r45.pl.chk)<0.01);
+   check('万が一：子が18歳を過ぎると遺族基礎年金が止まり、遺族厚生年金は5年の有期（2028年4月から）',at(m,52).iIz>0&&at(m,58).iIz===0);
+   w.close()}
   console.log('\n■ 住宅ローン診断 × ライフプラン');
   {const w0=await open('lifeplan.html');const bp=JSON.parse(w0.eval('JSON.stringify(basePlan())'));w0.close();
    const mem=(lp)=>w=>{const m={'sainomado-lifeplan-v1':JSON.stringify(lp)};const st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}};Object.defineProperty(w,'localStorage',{configurable:true,value:st});Object.defineProperty(w,'sessionStorage',{configurable:true,value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})};
