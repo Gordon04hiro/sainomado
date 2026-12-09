@@ -55,7 +55,13 @@ function normPlan(S){
   S.props.forEach(p=>{if(p.val==null)p.val=n(p.price);if(p.vdep==null)p.vdep=-1});
   return S;
 }
-function newProp(S){return{name:'',val:1500,vdep:-1,rent:6,vac:10,cost:15,loan:4,loanEnd:Math.round(n(S.age))+25,rate:2,sell:0,price:0,cost0:0,buyY:0,dep:0,depEnd:0,itx:20}}
+/* 建物の構造：[名前, 法定耐用年数, 建物の割合の目安（買った値段のうち）] */
+const PKOZO={wood:['木造',22,0.4],lsteel:['軽量鉄骨（3〜4mm）',27,0.5],steel:['重量鉄骨',34,0.6],rc:['鉄筋コンクリート（RC・SRC）',47,0.7]};
+/* 減価償却（定額法）：中古は簡便法の耐用年数（法定−築年数＋築年数×20%、過ぎていれば法定×20%）。{per:1年の額, from:始まる年, yrs:年数, base:建物の値段} */
+function propDep(p){const K=PKOZO[p.kozo]||PKOZO.rc,L=K[1],c=Math.max(0,Math.round(n(p.chiku))),by=Math.round(n(p.buyY));
+  const life=Math.max(2,Math.floor(c>=L?L*0.2:(L-c)+c*0.2)),base=n(p.bldg)>0?n(p.bldg):(n(p.cost0)>0?n(p.cost0)*K[2]:0);
+  return {per:by&&base>0?base/life:0,from:by,yrs:life,base}}
+function newProp(S){return{name:'',val:1500,vdep:-1,rent:6,vac:10,cost:15,loan:4,loanEnd:Math.round(n(S.age))+25,rate:2,sell:0,price:0,cost0:0,buyY:0,kozo:'rc',chiku:0,bldg:'',itx:20}}
 /* ---------- simulation ---------- */
 const EDU=CFG.edu;
 function eduCost(k,c){
@@ -189,14 +195,14 @@ function sim(S,opt){
       const sell=Math.round(n(p.sell));
       if(sell&&a===sell){const pz=n(p.price);const fee=pz>400?(pz*0.03+6)*1.1:pz*0.055;
         // 売却益の税金：取得費（空欄なら今の価値）を超えた分に、5年超なら約20%、5年以下なら約39%
-        const acq=n(p.cost0)>0?n(p.cost0):st.val, by=Math.round(n(p.buyY)), lng=!by||y-by>5, stx=Math.max(0,pz-fee-acq)*(lng?CFG.tax.long:CFG.tax.short);
+        const D=propDep(p),acc=D.per?D.per*Math.max(0,Math.min(D.yrs,y-D.from)):0,acq=n(p.cost0)>0?Math.max(0,n(p.cost0)-acc):st.val, by=Math.round(n(p.buyY)), lng=!by||y-by>5, stx=Math.max(0,pz-fee-acq)*(lng?CFG.tax.long:CFG.tax.short);
         iSale+=pz-fee-st.bal-stx;pGain+=pz-fee-st.val;pTax+=stx;st.val=0;st.bal=0;st.sold=true;ev.push((p.name||'物件'+(ix+1))+' 売却');return}
       const rNet=n(p.rent)*12*(1-n(p.vac)/100)-n(p.cost);
       const pay=a<n(p.loanEnd)?n(p.loan)*12:0; eProp+=pay;
       const bEnd=a+1<n(p.loanEnd)?pvL(n(p.loan),p.rate,n(p.loanEnd)-(a+1)):0;
       const pi=Math.max(0,pay-(st.bal-bEnd)); pInt+=pi; st.bal=bEnd;
       // 家賃の利益（家賃−経費−ローン利息−減価償却費）にかかる所得税・住民税の目安
-      const dp=a<n(p.depEnd)?Math.max(0,n(p.dep)):0, rtx=Math.max(0,rNet-pi-dp)*Math.min(60,Math.max(0,p.itx===undefined||p.itx===''?20:n(p.itx)))/100;
+      const D=propDep(p),dp=(D.per&&y>=D.from&&y<D.from+D.yrs)?D.per:0, rtx=Math.max(0,rNet-pi-dp)*Math.min(60,Math.max(0,p.itx===undefined||p.itx===''?20:n(p.itx)))/100;
       iProp+=rNet-rtx; pRtx+=rtx;
       const vEnd=st.val*(1+n(p.vdep)/100); pDep+=st.val-vEnd; st.val=vEnd;
     });
@@ -534,9 +540,9 @@ function othersHTML(S){
 function syncAssetVis(S){ACC.forEach(ac=>ac.f.forEach(f=>{if(f[5]){const el=document.querySelector(`[data-af="${ac.k}_${f[0]}"]`);if(el)el.hidden=!f[5](S.assets[ac.k])}}));const b=document.getElementById('asum');if(b)b.innerHTML=assetBar(S)}
 function propsHTML(S){
   normPlan(S);
-  const F=[['name','物件名','txt'],['val','今の価値（評価額）','万円',1,'売ったらいくらかの目安'],['vdep','価値の変わり方','%/年',.1,'築年数とともに下がるのが一般的'],['rent','満室時の家賃','万円/月',.1],['vac','空室の割合','%'],['cost','経費（管理・修繕・固定資産税・保険）','万円/年'],['loan','ローン返済','万円/月',.1],['loanEnd','返済が終わる年齢','歳'],['rate','ローン金利','%',.01,'売却時のローン残高の計算に使います'],['itx','家賃の利益にかかる税率','%',1,'所得税＋住民税の目安。給与と合わせた税率で、年収600〜900万円なら30%前後、それより低ければ15〜20%。赤字の年の給与との相殺（損益通算）は考えません'],['dep','減価償却費','万円/年',1,'確定申告の決算書の金額。わからなければ0（税金が多めに出ます）'],['depEnd','減価償却が終わる年齢','歳'],['sell','売る予定の年齢','歳',1,'売らない場合は0'],['price','売る価格の見込み','万円'],['cost0','買った値段（取得費・諸費用込み）','万円',1,'売却益の税金の計算に使います。空欄なら今の価値で計算します。建物の減価償却の分は考えないので、実際の税金はもう少し多くなることがあります'],['buyY','買った年（西暦）','年',1,'売った年の1月1日で5年を超えていれば約20%、5年以下なら約39%']];
+  const F=[['name','物件名','txt'],['val','今の価値（評価額）','万円',1,'売ったらいくらかの目安'],['vdep','価値の変わり方','%/年',.1,'築年数とともに下がるのが一般的'],['rent','満室時の家賃','万円/月',.1],['vac','空室の割合','%'],['cost','経費（管理・修繕・固定資産税・保険）','万円/年'],['loan','ローン返済','万円/月',.1],['loanEnd','返済が終わる年齢','歳'],['rate','ローン金利','%',.01,'売却時のローン残高の計算に使います'],['itx','家賃の利益にかかる税率','%',1,'所得税＋住民税の目安。給与と合わせた税率で、年収600〜900万円なら30%前後、それより低ければ15〜20%。赤字の年の給与との相殺（損益通算）は考えません'],['sell','売る予定の年齢','歳',1,'売らない場合は0'],['price','売る価格の見込み','万円'],['cost0','買った値段（取得費・諸費用込み）','万円',1,'売却益の税金の計算に使います。空欄なら今の価値で計算します。建物の減価償却をした分は、取得費から引いて計算します'],['buyY','買った年（西暦）','年',1,'売った年の1月1日で5年を超えていれば約20%、5年以下なら約39%。減価償却の計算にも使います'],['kozo','建物の構造',Object.entries(PKOZO).map(([k,v])=>[k,v[0]])],['chiku','買ったときの築年数','年',1,'新築なら0。中古は「残りの耐用年数」で減価償却します'],['bldg','うち建物の値段','万円',1,'契約書の内訳（なければ固定資産税の評価額の建物の割合）。空欄なら構造ごとの目安の割合で見積もります']];
   return `<div class="sub"><div class="subhead"><span>貸している物件 <span class="unit">（家賃の手取りから経費とローン返済を差し引いて計算）</span></span>${S.props.length<5?`<button class="btn small" data-act="addprop">＋ 物件を追加</button>`:''}</div>
-  <div class="sublist">${S.props.length?S.props.map((p,i)=>`<div class="sub" style="background:var(--surface)"><div class="subhead"><span>${esc(p.name||'物件'+(i+1))}</span><button class="btn small ghost danger" data-act="delprop" data-i="${i}">削除</button></div><div class="fields">${F.map(([k,l,u,st,h])=>u==='txt'?`<label class="fld"><span class="lab">${l}</span><input class="txt" id="p${i}_${k}" data-pr="${i}" data-pk="${k}" value="${esc(p[k])}" placeholder="例：〇〇マンション 302号室"></label>`:`<label class="fld"><span class="lab">${l}</span><span class="inp"><input id="p${i}_${k}" data-pr="${i}" data-pk="${k}" type="number" inputmode="decimal" step="${st||1}" value="${esc(p[k])}"><span class="u">${u}</span></span>${h?`<span class="hint">${esc(h)}</span>`:''}</label>`).join('')}</div></div>`).join(''):'<span class="unit">貸している物件がなければ、そのままで大丈夫です。</span>'}</div></div>`;
+  <div class="sublist">${S.props.length?S.props.map((p,i)=>`<div class="sub" style="background:var(--surface)"><div class="subhead"><span>${esc(p.name||'物件'+(i+1))}</span><button class="btn small ghost danger" data-act="delprop" data-i="${i}">削除</button></div><div class="fields">${F.map(([k,l,u,st,h])=>Array.isArray(u)?`<label class="fld"><span class="lab">${l}</span><select id="p${i}_${k}" data-pr="${i}" data-pk="${k}">${u.map(([v,t])=>`<option value="${v}"${(p[k]||'rc')===v?' selected':''}>${t}</option>`).join('')}</select></label>`:u==='txt'?`<label class="fld"><span class="lab">${l}</span><input class="txt" id="p${i}_${k}" data-pr="${i}" data-pk="${k}" value="${esc(p[k])}" placeholder="例：〇〇マンション 302号室"></label>`:`<label class="fld"><span class="lab">${l}</span><span class="inp"><input id="p${i}_${k}" data-pr="${i}" data-pk="${k}" type="number" inputmode="decimal" step="${st||1}" value="${esc(p[k])}"><span class="u">${u}</span></span>${h?`<span class="hint">${esc(h)}</span>`:''}</label>`).join('')}</div></div>`).join(''):'<span class="unit">貸している物件がなければ、そのままで大丈夫です。</span>'}</div></div>`;
 }
 /* 入力の反映（data-a / data-pr） */
 function applyAssetInput(S,t){
@@ -546,7 +552,7 @@ function applyAssetInput(S,t){
     if(k==='type'){o.type=t.value;const d=OTYPE[t.value]||OTYPE.other;['rate','vol','tax'].forEach(x=>{o[x]=d[x];const el=document.getElementById(`o${t.dataset.o}_${x}`);if(el)el.value=d[x]});const h=document.getElementById(`o${t.dataset.o}_note`);if(h)h.textContent=d.note}
     else o[k]=k==='name'?t.value:(t.value===''?'':parseFloat(t.value));
     const b=document.getElementById('asum');if(b)b.innerHTML=assetBar(S);return true}
-  if(t.dataset.pr!=null){const p=S.props[+t.dataset.pr];p[t.dataset.pk]=t.dataset.pk==='name'?t.value:(t.value===''?'':parseFloat(t.value));return true}
+  if(t.dataset.pr!=null){const p=S.props[+t.dataset.pr];p[t.dataset.pk]=(t.dataset.pk==='name'||t.dataset.pk==='kozo')?t.value:(t.value===''?'':parseFloat(t.value));return true}
   return false;
 }
 function stackSVG(rows,id){
