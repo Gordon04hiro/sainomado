@@ -99,7 +99,7 @@ const LOANDEF={id:'loan',title:'住宅ローン・購入予算診断',example:'�
    {g:'判断の基準',s:'一般的な目安を初期値にしています',f:[
     {id:'target',l:'無理のない返済負担率',u:'%',h:'手取りで暮らしを考えるなら20〜25%がよく使われる目安'},
     {id:'screen',l:'審査で使われる金利',u:'%',st:.1,h:'銀行の審査では、実際の金利より高い3〜4%程度で計算されることが多い'}]},
-   {g:'ガチモード：変動金利が上がったら',closed:1,s:'5年ルール・125%ルールで、返済と残高がどうなるか（開いて入力）',f:[
+   {g:'変動金利が上がったら',closed:1,s:'5年ルール・125%ルールで、返済と残高がどうなるか（開いて入力）',f:[
     {id:'uStart',l:'金利が上がり始める',u:'年後',h:'借りてから何年後に上がり始めるか'},
     {id:'uStep',l:'1年に上がる幅',u:'%',st:.05,h:'毎年この幅ずつ上がると考えます。一度に上がる場合は、上限と同じ幅を入れます'},
     {id:'uMax',l:'金利の上限（ここで止まる）',u:'%',st:.1}]}
@@ -142,7 +142,7 @@ const LOANDEF={id:'loan',title:'住宅ローン・購入予算診断',example:'�
   related:['lifeplan','vs']
 };
 
-/* ガチモード：変動金利が上がったら。5年ルール（返済額は5年ごとに見直し）・125%ルール（見直し後の返済は前の1.25倍まで）の銀行と、
+/* 変動金利が上がったら。5年ルール（返済額は5年ごとに見直し）・125%ルール（見直し後の返済は前の1.25倍まで）の銀行と、
    毎年返済額を見直す銀行を比べる。利息が返済額を超えた分は「未払利息」として残り、期間の最後に残高とまとめて残る */
 function loanRise(P,r0,yrs,st,step,mx,rule){
   const N=Math.max(1,Math.round(yrs*12)),ann=(B,r,n)=>{const i=r/100/12;return i>0?B*i/(1-Math.pow(1+i,-n)):B/n};
@@ -158,20 +158,21 @@ function loanRise(P,r0,yrs,st,step,mx,rule){
     const Yy=Y[y];Yy.pay+=M;Yy.int+=Math.min(int,M);Yy.pr+=pr;Yy.un=un;Yy.bal=bal;Yy.rate=r;Yy.M=M;
     if(un>0&&unFrom==null)unFrom=y+1;unMax=Math.max(unMax,un)}
   return{Y,left:bal+un,unMax,unFrom,M0:ann(P,r0,N),Mmax:Math.max(...Y.map(x=>x.M)),tot:totPay}}
+let GACHI_OPEN=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gachi'))GACHI_OPEN=e.target.open},true);
 function loanRiseHTML(P,r0,yrs,V){if(!(P>0))return '';
   const st=Math.max(0,Math.round(n(V.uStart))),step=Math.max(0,n(V.uStep)),mx=Math.max(r0,n(V.uMax));
   const A=loanRise(P,r0,yrs,st,step,mx,true),B=loanRise(P,r0,yrs,st,step,mx,false),mm=v=>(Math.round(v*100)/100).toLocaleString('ja-JP');
   const line=vzLine({xs:A.Y.map(x=>x.y),series:[{name:'5年ルール・125%ルールの銀行',color:'var(--brand)',vals:A.Y.map(x=>x.M)},{name:'毎年見直す銀行',color:'var(--coin)',vals:B.Y.map(x=>x.M),dash:1}],xFmt:v=>v+'年',yUnit:'万円/月',h:220,aria:'毎月の返済額の変わり方',
     rd:i=>`<b>${A.Y[i].y}年目</b>（金利${A.Y[i].rate.toFixed(2)}%）　5年ルールの銀行 月${mm(A.Y[i].M)}万円／毎年見直す銀行 月${mm(B.Y[i].M)}万円${A.Y[i].un>0?`　<span style="color:var(--bad)">未払利息 ${fmt(A.Y[i].un)}万円</span>`:''}`});
-  const bars=vzBars({labels:A.Y.map(x=>x.y+'年'),stack:1,bars:[{name:'元本の返済',color:'var(--brand)',vals:A.Y.map(x=>x.pr)},{name:'利息',color:'var(--coin)',vals:A.Y.map(x=>x.int)}],line:{name:'未払利息（たまっている額）',color:'var(--bad)',vals:A.Y.map(x=>x.un)},h:220,aria:'5年ルールの銀行の元本と利息',
+  const bars=vzBars({labels:A.Y.map(x=>x.y+'年'),stack:1,bars:[{name:'元本の返済',color:'var(--brand)',vals:A.Y.map(x=>x.pr)},{name:'利息',color:'var(--coin)',vals:A.Y.map(x=>x.int)}],line:{name:'未払利息（その年の終わりにたまっている合計）',color:'var(--bad)',vals:A.Y.map(x=>x.un)},h:220,aria:'5年ルールの銀行の元本と利息',
     rd:i=>{const x=A.Y[i];return `<b>${x.y}年目</b>（金利${x.rate.toFixed(2)}%）　元本 ${fmt(x.pr)}万円・利息 ${fmt(x.int)}万円${x.un>0?`・未払利息 ${fmt(x.un)}万円`:''}・年末の残高 ${fmt(x.bal)}万円`}});
   const ratio=A.Mmax/A.M0,bad=A.left>0.5||A.unMax>0.5||ratio>=1.5;
   const msgs=[];if(A.unFrom)msgs.push(`<b>${A.unFrom}年目から未払利息</b>が出始め、いちばん多いときで約${fmt(A.unMax)}万円たまります`);
   if(ratio>=1.2)msgs.push(`毎月の返済は、見直しのたびに上がり、いちばん高いときで<b>月${mm(A.Mmax)}万円（はじめの約${ratio.toFixed(1)}倍）</b>になります`);
   if(A.left>0.5)msgs.push(`返済期間の最後に<b>約${fmt(A.left)}万円</b>が残り、まとめて返す必要があります`);
   const v=msgs.length?`<p class="verdict${bad?' bad':''}" style="margin:10px 0">5年ルール・125%ルールの銀行では、${msgs.join('。')}。</p>`:`<p class="verdict" style="margin:10px 0">この上がり方なら、5年ルール・125%ルールの銀行でも、未払利息や最後に残る残高は出ません。</p>`;
-  return `<details class="grp gachi" style="margin-top:16px"><summary>ガチモード：変動金利が上がったら（5年ルール・125%ルール）<small>今の条件：${st}年後から毎年${step}%ずつ、${mx}%まで</small></summary><div class="body">
-   <p class="unit">上がり方は、入力の「ガチモード：変動金利が上がったら」で変えられます。借入額 約${fmt(P)}万円・今の金利${r0}%・${yrs}年で計算しています。</p>
+  return `<details class="grp gachi" style="margin-top:16px"${GACHI_OPEN?' open':''}><summary>変動金利が上がったら（5年ルール・125%ルール）<small>今の条件：${st}年後から毎年${step}%ずつ、${mx}%まで</small></summary><div class="body">
+   <p class="unit">上がり方は、入力の「変動金利が上がったら」で変えられます。借入額 約${fmt(P)}万円・今の金利${r0}%・${yrs}年で計算しています。</p>
    ${v}
    <div class="panels">
     <section class="panel"><div class="ph"><span class="nm">5年ルール・125%ルールの銀行</span></div><div class="kv">${kvRow('はじめの毎月の返済',mm(A.M0)+'<small>万円</small>')}${kvRow('いちばん高い毎月の返済',mm(A.Mmax)+'<small>万円</small>')}${kvRow('未払利息のいちばん多いとき',A.unMax>0.5?man(A.unMax):'なし')}${kvRow('最後に残る額',A.left>0.5?man(A.left):'なし')}</div></section>

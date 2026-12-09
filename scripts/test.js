@@ -186,11 +186,13 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    set(w,'g_loan_rate','2.1');await wait(100);
    check('金利を直すと「自分で入れる」になる',d.getElementById('g_loan_rtype').value==='custom');w.close();}
   {const w=await open('loan.html'),d=w.document;
-   check('住宅ローン：ガチモード（5年ルール・125%ルール）の欄があり、最初は閉じている',!!d.querySelector('details.gachi')&&!d.querySelector('details.gachi').open);
+   check('住宅ローン：変動金利の欄（5年ルール・125%ルール）の欄があり、最初は閉じている',!!d.querySelector('details.gachi')&&!d.querySelector('details.gachi').open);
    set(w,'g_loan_uStart','3');set(w,'g_loan_uStep','0.25');set(w,'g_loan_uMax','4');await wait(400);
    {const t=d.querySelector('.gachi .verdict')?.textContent||'';check('ゆるやかな上昇なら、未払利息も最後の残りも出ない',t&&!/未払利息が出始め|まとめて返す/.test(t),t);}
    set(w,'g_loan_uStart','1');set(w,'g_loan_uStep','1');set(w,'g_loan_uMax','6');await wait(400);
    check('急に上がると、未払利息の注意が赤字で出る',/未払利息が出始め/.test(d.querySelector('.gachi .verdict')?.textContent||'')&&!!d.querySelector('.gachi .verdict.bad'));
+   d.querySelector('.gachi').open=true;d.querySelector('.gachi').dispatchEvent(new w.Event('toggle'));set(w,'g_loan_uMax','5');await wait(400);
+   check('変動金利の欄を開いたまま入力を変えても、閉じない',d.querySelector('.gachi').open);
    check('毎年見直す銀行と並べて比べられる',/毎年返済額を見直す銀行/.test(d.querySelector('.gachi').textContent));w.close();}
   {const w=await open('lifeplan.html'),d=w.document;check('年金の案内に公的年金シミュレーター（厚生労働省）のリンク',!!d.querySelector('a[href="https://nenkin-shisan.mhlw.go.jp/main.html"]'));w.close();}
   console.log('\n■ 入力の使いやすさ');
