@@ -6,7 +6,7 @@ function basePlan(){return{
   inc:450,raise:1.0,ret:60,sev:1500,reinc:250,workEnd:65,
   sinc:120,sraise:0.5,sret:60,ssev:0,sreinc:0,sworkEnd:60,
   pen:16,penAge:65,spen:8,spenAge:65,penRev:0.5,
-  house:'buy',rent:7,loanPay:9,loanEnd:70,orate:1.0,hval:2500,hdep:-1.5,buyAge:37,price:3000,down:300,rate:CFG.loanRates.hendo,term:35,ktype:'new_zeh',kkids:'no',hcost:12,
+  house:'buy',rent:7,loanPay:9,loanEnd:70,orate:1.0,hval:2500,hdep:-1.5,buyAge:37,price:3000,down:300,rate:CFG.loanRates.hendo,term:35,ktype:'new_zeh',kkids:'no',kLeft:0,kAmt:0,hcost:12,
   live:20,retRatio:80,ins:2,insEnd:60,
   car:250,carEvery:8,carNext:3,carLast:75,
   infl:1.5,
@@ -55,7 +55,7 @@ function normPlan(S){
   S.props.forEach(p=>{if(p.val==null)p.val=n(p.price);if(p.vdep==null)p.vdep=-1});
   return S;
 }
-function newProp(S){return{name:'',val:1500,vdep:-1,rent:6,vac:10,cost:15,loan:4,loanEnd:Math.round(n(S.age))+25,rate:2,sell:0,price:0}}
+function newProp(S){return{name:'',val:1500,vdep:-1,rent:6,vac:10,cost:15,loan:4,loanEnd:Math.round(n(S.age))+25,rate:2,sell:0,price:0,cost0:0,buyY:0,dep:0,depEnd:0,itx:20}}
 /* ---------- simulation ---------- */
 const EDU=CFG.edu;
 function eduCost(k,c){
@@ -162,10 +162,10 @@ function sim(S,opt){
     // 住まい
     let eHouse=0,eOne=0,eRent=0,eHcost=0,eHpay=0,eBuyCost=0,eDown=0;
     if(S.house==='rent') eRent=n(S.rent)*12;
-    else if(S.house==='own'){ if(a<n(S.loanEnd)&&!(dsOn&&dead(a))) eHpay=n(S.loanPay)*12; eHcost=n(S.hcost); }
+    else if(S.house==='own'){ if(a<n(S.loanEnd)&&!(dsOn&&dead(a))) eHpay=n(S.loanPay)*12; eHcost=n(S.hcost)*f; }
     else{
       if(a<buyAt) eRent=n(S.rent)*12;
-      else{ if(a<buyAt+n(S.term)&&!(dsOn&&dead(a))) eHpay=loanY; eHcost=n(S.hcost); }
+      else{ if(a<buyAt+n(S.term)&&!(dsOn&&dead(a))) eHpay=loanY; eHcost=n(S.hcost)*f; }
       if(a===buyAt){eDown=n(S.down);eBuyCost=n(S.price)*0.07;hv=n(S.price);hl=P;ev.push('住宅購入')}
     }
     eHouse=eRent+eHcost+eHpay; eOne=eDown+eBuyCost;
@@ -175,7 +175,7 @@ function sim(S,opt){
     let eIns=insYear(S,a,sp?sa:null);
     let eCar=0;
     const ce=Math.round(n(S.carEvery)), cn=Math.round(n(S.carNext));
-    if(n(S.car)>0&&ce>0&&t>=cn&&(t-cn)%ce===0&&a<=n(S.carLast)){eCar=n(S.car);ev.push('車')}
+    if(n(S.car)>0&&ce>0&&t>=cn&&(t-cn)%ce===0&&a<=n(S.carLast)){eCar=n(S.car)*f;ev.push('車')}
     let eEv=0;
     (S.events||[]).forEach(e=>{ if(Math.round(n(e.age))===a&&n(e.amt)){ if(e.kind==='in') iOne+=n(e.amt); else eEv+=n(e.amt); if(e.name) ev.push(e.name);} });
     if(S.kaigoWho&&S.kaigoWho!=='none'){const st=Math.round(n(S.kaigoAge)),N=Math.max(0,n(S.kaigoN))/12;
@@ -183,15 +183,21 @@ function sim(S,opt){
     if(md!=null&&a===md)eEv+=n(S.moshCost);
     eOne+=eEv;
     // 不動産投資
-    let iProp=0,eProp=0,iSale=0,pInt=0,pDep=0,pGain=0;
+    let iProp=0,eProp=0,iSale=0,pInt=0,pDep=0,pGain=0,pTax=0,pRtx=0;
     S.props.forEach((p,ix)=>{
       const st=PS[ix]; if(st.sold) return;
       const sell=Math.round(n(p.sell));
-      if(sell&&a===sell){const pz=n(p.price);const fee=pz>400?(pz*0.03+6)*1.1:pz*0.055;iSale+=pz-fee-st.bal;pGain+=pz-fee-st.val;st.val=0;st.bal=0;st.sold=true;ev.push((p.name||'物件'+(ix+1))+' 売却');return}
-      iProp+=n(p.rent)*12*(1-n(p.vac)/100)-n(p.cost);
+      if(sell&&a===sell){const pz=n(p.price);const fee=pz>400?(pz*0.03+6)*1.1:pz*0.055;
+        // 売却益の税金：取得費（空欄なら今の価値）を超えた分に、5年超なら約20%、5年以下なら約39%
+        const acq=n(p.cost0)>0?n(p.cost0):st.val, by=Math.round(n(p.buyY)), lng=!by||y-by>5, stx=Math.max(0,pz-fee-acq)*(lng?CFG.tax.long:CFG.tax.short);
+        iSale+=pz-fee-st.bal-stx;pGain+=pz-fee-st.val;pTax+=stx;st.val=0;st.bal=0;st.sold=true;ev.push((p.name||'物件'+(ix+1))+' 売却');return}
+      const rNet=n(p.rent)*12*(1-n(p.vac)/100)-n(p.cost);
       const pay=a<n(p.loanEnd)?n(p.loan)*12:0; eProp+=pay;
       const bEnd=a+1<n(p.loanEnd)?pvL(n(p.loan),p.rate,n(p.loanEnd)-(a+1)):0;
-      pInt+=Math.max(0,pay-(st.bal-bEnd)); st.bal=bEnd;
+      const pi=Math.max(0,pay-(st.bal-bEnd)); pInt+=pi; st.bal=bEnd;
+      // 家賃の利益（家賃−経費−ローン利息−減価償却費）にかかる所得税・住民税の目安
+      const dp=a<n(p.depEnd)?Math.max(0,n(p.dep)):0, rtx=Math.max(0,rNet-pi-dp)*Math.min(60,Math.max(0,p.itx===undefined||p.itx===''?20:n(p.itx)))/100;
+      iProp+=rNet-rtx; pRtx+=rtx;
       const vEnd=st.val*(1+n(p.vdep)/100); pDep+=st.val-vEnd; st.val=vEnd;
     });
     // 積立・掛金
@@ -226,6 +232,7 @@ function sim(S,opt){
     if(a===Math.round(n(A.save.recv))&&n(A.save.amt)>0){iSaveIns=n(A.save.amt);iAsset+=iSaveIns;ev.push('保険など 受取')}
     // 住宅ローン控除：入居した年から、年末のローン残高×0.7%（借入の上限あり）。所得税・住民税の額までしか戻らない
     let iKj=0;
+    if(S.house==='own'&&n(S.kLeft)>0&&n(S.kAmt)>0&&t<Math.round(n(S.kLeft))){const h0=hlAt(age-1)||hlAt(age);iKj=n(S.kAmt)*(h0>0?Math.min(1,hlAt(a)/h0):0)}
     if(S.house==='buy'&&a>=buyAt&&CFG.koujo){const T=CFG.koujo.types[S.ktype]||CFG.koujo.types.new_zeh,byY=y-(a-buyAt);
       if(a<buyAt+T.years&&!(T.until&&byY>T.until)){const bal=hlAt(a),cap=lpTaxCap(iSelf);iKj=Math.min(Math.min(bal,T.limit[S.kkids==='yes'?1:0])*CFG.koujo.rate/100,cap);if(a===buyAt&&iKj>0.5)ev.push('住宅ローン控除 開始')}}
     const iTot=iSelf+iSp+iPen+iAl+iOne+iProp+iAsset+iSale+iKj, eTot=eLive+eHouse+eEdu+eIns+eCar+eOne+eProp+eSave, net=iTot-eTot;
@@ -242,8 +249,8 @@ function sim(S,opt){
     if(cash<0&&nisa2>0){const take=Math.min(nisa2,-cash);nB2-=nB2*take/nisa2;nisa2-=take;cash+=take;wd+=take}
     if(wd>0.5) ev.push('投資を取り崩し');
     const bs=snap();
-    const pl={salary:iSelf+iSp,koujo:iKj,pension:iPen,allow:iAl,prop:iProp,one:iOne,ins:iSaveIns,ret:rC+rN+rT+rI+rK+rN2+rI2+rK2+rO,gain:pGain,
-      live:eLive,rent:eRent,hcost:eHcost,hint:hInt,hdep:hDep,buycost:eBuyCost,edu:eEdu,insp:eIns,car:eCar,ev:eEv,pint:pInt,pdep:pDep,wtax:wTax+rtx};
+    const pl={salary:iSelf+iSp,koujo:iKj,pension:iPen,allow:iAl,prop:iProp+pRtx,one:iOne,ins:iSaveIns,ret:rC+rN+rT+rI+rK+rN2+rI2+rK2+rO,gain:pGain,
+      live:eLive,rent:eRent,hcost:eHcost,hint:hInt,hdep:hDep,buycost:eBuyCost,edu:eEdu,insp:eIns,car:eCar,ev:eEv,pint:pInt,pdep:pDep,wtax:wTax+rtx+pTax+pRtx};
     pl.dansin=dsGain;pl.rev=pl.salary+pl.koujo+pl.pension+pl.allow+pl.prop+pl.one+pl.ins+pl.ret+Math.max(0,pl.gain)+pl.dansin;
     pl.exp=pl.live+pl.rent+pl.hcost+pl.hint+pl.hdep+pl.buycost+pl.edu+pl.insp+pl.car+pl.ev+pl.pint+pl.pdep+pl.wtax+Math.max(0,-pl.gain);
     pl.net=pl.rev-pl.exp; pl.chk=(bs.nw-nw0)-pl.net;
@@ -297,6 +304,8 @@ const GROUPS=[
   {id:'rent',easy:1,l:'家賃',u:'万円/月',h:'購入までの家賃',show:S=>S.house!=='own'},
   {id:'loanPay',easy:1,l:'住宅ローンの返済額',u:'万円/月',h:'完済済みなら0',show:S=>S.house==='own'},
   {id:'loanEnd',easy:1,l:'返済が終わる年齢',u:'歳',show:S=>S.house==='own'},
+  {id:'kLeft',l:'住宅ローン控除の残り年数',u:'年',h:'いま控除を受けていれば、あと何年受けられるか（13年なら入居年＋12年まで）。受けていなければ0',show:S=>S.house==='own'},
+  {id:'kAmt',l:'今年の住宅ローン控除の額',u:'万円/年',h:'年末調整・確定申告の「住宅借入金等特別控除額」。ローン残高が減るのに合わせて、毎年少しずつ減らして計算します',show:S=>S.house==='own'&&n(S.kLeft)>0},
   {id:'orate',l:'住宅ローンの金利',u:'%',st:.01,h:'ローン残高の計算に使います',show:S=>S.house==='own'},
   {id:'hval',l:'自宅の今の価値（評価額）',u:'万円',h:'売ったらいくらかの目安。サイのまどの「売却相場の目安」で、近くで実際に売れた価格を調べられます。家計のバランスシートに使います',show:S=>S.house==='own'},
   {id:'buyAge',easy:1,l:'購入する年齢',u:'歳',show:S=>S.house==='buy'},
@@ -525,7 +534,7 @@ function othersHTML(S){
 function syncAssetVis(S){ACC.forEach(ac=>ac.f.forEach(f=>{if(f[5]){const el=document.querySelector(`[data-af="${ac.k}_${f[0]}"]`);if(el)el.hidden=!f[5](S.assets[ac.k])}}));const b=document.getElementById('asum');if(b)b.innerHTML=assetBar(S)}
 function propsHTML(S){
   normPlan(S);
-  const F=[['name','物件名','txt'],['val','今の価値（評価額）','万円',1,'売ったらいくらかの目安'],['vdep','価値の変わり方','%/年',.1,'築年数とともに下がるのが一般的'],['rent','満室時の家賃','万円/月',.1],['vac','空室の割合','%'],['cost','経費（管理・修繕・固定資産税・保険）','万円/年'],['loan','ローン返済','万円/月',.1],['loanEnd','返済が終わる年齢','歳'],['rate','ローン金利','%',.01,'売却時のローン残高の計算に使います'],['sell','売る予定の年齢','歳',1,'売らない場合は0'],['price','売る価格の見込み','万円']];
+  const F=[['name','物件名','txt'],['val','今の価値（評価額）','万円',1,'売ったらいくらかの目安'],['vdep','価値の変わり方','%/年',.1,'築年数とともに下がるのが一般的'],['rent','満室時の家賃','万円/月',.1],['vac','空室の割合','%'],['cost','経費（管理・修繕・固定資産税・保険）','万円/年'],['loan','ローン返済','万円/月',.1],['loanEnd','返済が終わる年齢','歳'],['rate','ローン金利','%',.01,'売却時のローン残高の計算に使います'],['itx','家賃の利益にかかる税率','%',1,'所得税＋住民税の目安。給与と合わせた税率で、年収600〜900万円なら30%前後、それより低ければ15〜20%。赤字の年の給与との相殺（損益通算）は考えません'],['dep','減価償却費','万円/年',1,'確定申告の決算書の金額。わからなければ0（税金が多めに出ます）'],['depEnd','減価償却が終わる年齢','歳'],['sell','売る予定の年齢','歳',1,'売らない場合は0'],['price','売る価格の見込み','万円'],['cost0','買った値段（取得費・諸費用込み）','万円',1,'売却益の税金の計算に使います。空欄なら今の価値で計算します。建物の減価償却の分は考えないので、実際の税金はもう少し多くなることがあります'],['buyY','買った年（西暦）','年',1,'売った年の1月1日で5年を超えていれば約20%、5年以下なら約39%']];
   return `<div class="sub"><div class="subhead"><span>貸している物件 <span class="unit">（家賃の手取りから経費とローン返済を差し引いて計算）</span></span>${S.props.length<5?`<button class="btn small" data-act="addprop">＋ 物件を追加</button>`:''}</div>
   <div class="sublist">${S.props.length?S.props.map((p,i)=>`<div class="sub" style="background:var(--surface)"><div class="subhead"><span>${esc(p.name||'物件'+(i+1))}</span><button class="btn small ghost danger" data-act="delprop" data-i="${i}">削除</button></div><div class="fields">${F.map(([k,l,u,st,h])=>u==='txt'?`<label class="fld"><span class="lab">${l}</span><input class="txt" id="p${i}_${k}" data-pr="${i}" data-pk="${k}" value="${esc(p[k])}" placeholder="例：〇〇マンション 302号室"></label>`:`<label class="fld"><span class="lab">${l}</span><span class="inp"><input id="p${i}_${k}" data-pr="${i}" data-pk="${k}" type="number" inputmode="decimal" step="${st||1}" value="${esc(p[k])}"><span class="u">${u}</span></span>${h?`<span class="hint">${esc(h)}</span>`:''}</label>`).join('')}</div></div>`).join(''):'<span class="unit">貸している物件がなければ、そのままで大丈夫です。</span>'}</div></div>`;
 }
