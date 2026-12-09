@@ -451,6 +451,10 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
    const m=R({mosh:'self',moshAge:45,moshIns:2000});const r45=at(m,45);
    check('万が一：本人の収入が止まり、遺族年金と死亡保険金が入る',r45.iSelf===0&&r45.iIz>150&&r45.iOne>=2000);
    check('万が一：団信で住宅ローンがなくなる',at(m,46).bs.hl===0&&/団信/.test(r45.ev.join()));
+   {const kj=R({}),kr=kj.filter(x=>x.iKj>0.5);check('住宅ローン控除：購入する年から13年、年末残高×0.7%（上限は所得税・住民税）',kr.length===13&&kr[0].a===37&&kr[0].iKj>15&&kr[0].iKj<19.5,[kr.length,kr[0]&&kr[0].iKj]);
+    check('住宅ローン控除：中古・その他の住宅は10年',R({ktype:'used_other'}).filter(x=>x.iKj>0.5).length===10);
+    check('住宅ローン控除：新築の省エネ基準適合住宅は2028年以降の入居なら対象外',R({ktype:'new_eco',buyAge:45}).every(x=>x.iKj<0.01));
+    check('住宅ローン控除：賃貸のままなら入らない',R({house:'rent'}).every(x=>!x.iKj));}
    {const N=o=>w.eval(`(()=>{const S=basePlan();S.spouse='no';S.assets.cash.bal=100000;Object.assign(S.assets.nisa,${JSON.stringify(o)});return sim(S)})()`);
     const big=N({bal:100,mon:10,until:60}),fr=big.find(x=>x.ev.some(e=>/NISAの枠を使い切り/.test(e)));
     check('NISA：生涯1,800万円（元本）を超える積立は課税口座へ回る',!!fr&&fr.taxa>0&&big.find(x=>x.a===fr.a-1).taxa<0.5,fr&&fr.a);
