@@ -455,6 +455,15 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
     check('住宅ローン控除：中古・その他の住宅は10年',R({ktype:'used_other'}).filter(x=>x.iKj>0.5).length===10);
     check('住宅ローン控除：新築の省エネ基準適合住宅は2028年以降の入居なら対象外',R({ktype:'new_eco',buyAge:45}).every(x=>x.iKj<0.01));
     check('住宅ローン控除：賃貸のままなら入らない',R({house:'rent'}).every(x=>!x.iKj));}
+   {const P=pr=>w.eval(`(()=>{const S=basePlan();S.assets.cash.bal=100000;S.props=[Object.assign(newProp(S),${JSON.stringify(pr)})];return sim(S)})()`);
+    const r=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,itx:20,sell:60,price:3000,cost0:2000,buyY:2020});
+    check('不動産：家賃の利益に税金（家賃120−経費20＝100に20%→手取り80）',Math.abs(r.find(x=>x.a===50).iProp-80)<0.1);
+    check('不動産：売却益に約20%の税金（5年超）',Math.abs(r.find(x=>x.a===60).iSale-2712.7)<0.5,r.find(x=>x.a===60).iSale);
+    const sh=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,sell:37,price:3000,cost0:2000,buyY:2024}),sh0=P({val:2000,rent:10,vac:0,cost:20,loan:0,loanEnd:0,sell:37,price:3000,cost0:2000,buyY:2010});
+    check('不動産：5年以下で売ると税率が上がる（約39%）',sh.find(x=>x.a===37).iSale<sh0.find(x=>x.a===37).iSale-150);
+    check('不動産：家計の決算書がつり合う（税金込み）',r.every(x=>Math.abs(x.pl.chk)<0.01));}
+   {const ow=R({house:'own',kLeft:5,kAmt:20});check('持ち家：いま受けている住宅ローン控除を残り年数だけ入れる',ow.slice(0,5).every(x=>x.iKj>15&&x.iKj<=20)&&ow[5].iKj===0);
+    const cs=R({}).filter(x=>x.eCar>0);check('車の買い替え代にも物価上昇がかかる',cs[cs.length-1].eCar>cs[0].eCar*1.2);}
    {const N=o=>w.eval(`(()=>{const S=basePlan();S.spouse='no';S.assets.cash.bal=100000;Object.assign(S.assets.nisa,${JSON.stringify(o)});return sim(S)})()`);
     const big=N({bal:100,mon:10,until:60}),fr=big.find(x=>x.ev.some(e=>/NISAの枠を使い切り/.test(e)));
     check('NISA：生涯1,800万円（元本）を超える積立は課税口座へ回る',!!fr&&fr.taxa>0&&big.find(x=>x.a===fr.a-1).taxa<0.5,fr&&fr.a);
