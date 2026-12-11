@@ -111,7 +111,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if
 /* 入力例の家族で、ひとつだけ条件を変えて比べる例（トップの画面例と「診断でわかること」で使う。数字はその場で計算） */
 const EXSC=[
  {k:'house',t:'家を買う',a:S=>fmt(n(S.price))+'万円の家',b:'4,500万円の家',m:T=>{T.price=4500}},
- {k:'car',t:'車',a:S=>fmt(n(S.car))+'万円の車を'+n(S.carEvery)+'年ごと',b:'500万円の車を5年ごと',m:T=>{T.car=500;T.carEvery=5}},
+ {k:'car',t:'車',a:S=>fmt(n(S.car))+'万円の車を'+n(S.carEvery)+'年ごと',b:'500万円の車を5年ごと',m:T=>{const auto=T.carTrade===''||T.carTrade==null,r=n(T.car)>0?Math.max(0,n(T.carTrade))/n(T.car):0;T.car=500;T.carEvery=5;if(!auto)T.carTrade=Math.round(500*r)}},
  {k:'ins',t:'保険',a:()=>'今の保険のまま',b:'保険料を月2万円増やす',m:T=>{T.ins=n(T.ins)+2}},
  {k:'live',t:'生活費',a:()=>'今の生活費',b:'生活費を月3万円見直す',m:T=>{T.live=Math.max(0,n(T.live)-3)}},
  {k:'edu',t:'教育費',a:()=>'子ども2人とも公立',b:'2人とも中学から私立',m:T=>{T.kids=T.kids.map(k=>Object.assign({},k,{sch:'pri_jh'}))}},

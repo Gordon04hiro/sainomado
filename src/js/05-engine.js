@@ -8,7 +8,7 @@ function basePlan(){return{
   pen:16,penAge:65,spen:8,spenAge:65,penRev:0.5,
   house:'buy',rent:7,loanPay:9,loanEnd:70,orate:1.0,hval:2500,hdep:-1.5,buyAge:37,price:3000,down:300,rate:CFG.loanRates.hendo,term:35,ktype:'new_zeh',kkids:'no',kLeft:0,kAmt:0,hcost:12,
   live:20,retRatio:80,ins:2,insEnd:60,
-  car:250,carEvery:8,carNext:3,carLast:75,
+  car:250,carTrade:'',carEvery:8,carNext:3,carLast:75,
   infl:1.5,
   penKuri:'yes',
   ikuWho:'none',ikuAge:30,ikuMon:12,
@@ -181,7 +181,7 @@ function sim(S,opt){
     let eIns=insYear(S,a,sp?sa:null);
     let eCar=0;
     const ce=Math.round(n(S.carEvery)), cn=Math.round(n(S.carNext));
-    if(n(S.car)>0&&ce>0&&t>=cn&&(t-cn)%ce===0&&a<=n(S.carLast)){eCar=n(S.car)*f;ev.push('車')}
+    if(n(S.car)>0&&ce>0&&t>=cn&&(t-cn)%ce===0&&a<=n(S.carLast)){eCar=Math.max(0,n(S.car)-carTradeAmt(S))*f;ev.push('車')}
     let eEv=0;
     (S.events||[]).forEach(e=>{ if(Math.round(n(e.age))===a&&n(e.amt)){ if(e.kind==='in') iOne+=n(e.amt); else eEv+=n(e.amt); if(e.name) ev.push(e.name);} });
     if(S.kaigoWho&&S.kaigoWho!=='none'){const st=Math.round(n(S.kaigoAge)),N=Math.max(0,n(S.kaigoN))/12;
@@ -331,6 +331,7 @@ const GROUPS=[
   {id:'insEnd',l:'保険料を払い終える年齢',u:'歳',show:S=>!insOn(S)}],insl:1},
  {t:'車',adv:1,f:[
   {id:'car',l:'1台あたりの購入費用',u:'万円',show:S=>carOn(S)},
+  {id:'carTrade',l:'手放すときの値段（下取り・売却）',u:'万円',h:'買い替えのたびに、今の車を手放して戻ってくるお金（今の物価で）。購入費用から差し引きます。空欄なら「毎年およそ15%ずつ価値が下がる」という一般的な目安で見積もります（5年で約4割、10年で約2割）。車種や走った距離で大きく変わるので、わかれば買取店の相場などの金額を。手放さないなら0',show:S=>carOn(S)},
   {id:'carEvery',l:'買い替えの間隔',u:'年',show:S=>carOn(S)},
   {id:'carNext',l:'次の買い替えまで',u:'年後',show:S=>carOn(S)},
   {id:'carLast',l:'最後に買う年齢',u:'歳',show:S=>carOn(S)}],carsel:1},
@@ -458,6 +459,9 @@ function setUse(S,k,on){
   else if(k==='others'&&!A.others.length)A.others.push(newOther('gold'));
 }
 const carOn=S=>S.carUse===true||n(S.car)>0;
+/* 手放すときの値段：入力がなければ「毎年およそ15%ずつ価値が下がる」という一般的な目安で見積もる（5年で約4割、8年で約3割弱、10年で約2割） */
+const CAR_DEP=0.15;
+function carTradeAmt(S){const v=S.carTrade;if(v!==''&&v!=null&&!isNaN(parseFloat(v)))return Math.max(0,n(v));return Math.round(n(S.car)*Math.pow(1-CAR_DEP,Math.max(0,n(S.carEvery))))}
 function setCar(S,on){if(on)S.carUse=true;else delete S.carUse;if(!on){if(n(S.car)>0)USTASH.car=S.car;S.car=0}else if(!(n(S.car)>0))S.car=USTASH.car||250}
 function carSelHTML(S){const on=carOn(S);return `<div class="fields" style="margin-bottom:10px"><div class="fld"><span class="lab">車</span><span class="seg" role="group" aria-label="車"><button type="button" data-act="caruse" data-v="1" aria-pressed="${on}">持っている・買う予定</button><button type="button" data-act="caruse" data-v="0" aria-pressed="${!on}">持たない</button></span></div></div>`}
 function usePickHTML(S){return `<div class="usepick" data-adv><p class="wzq" style="margin:0 0 6px">使っているもの・持っているものを選んでください</p><p class="unit" style="margin:0 0 8px">選んだものだけ入力欄が出ます。預貯金はどなたも入力してください。</p><div class="pre" role="group" aria-label="使っているもの">${USEK.map(([k,l])=>`<button type="button" data-act="use" data-k="${k}" aria-pressed="${useOn(S,k)}">${useOn(S,k)?'✓ ':'＋ '}${l}</button>`).join('')}</div></div>`}
