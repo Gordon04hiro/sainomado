@@ -30,7 +30,7 @@ function lpAssumeHTML(S,open,noBtn){
    ['年金',`${fmt(n(S.penAge))}歳から${sp?`（配偶者 ${fmt(n(S.spenAge))}歳から）`:''}・物価に合わせて年${pct(S.penRev)}ずつ増える`],
    ['教育費',S.kids&&S.kids.length?S.kids.map((c,i)=>`第${i+1}子：${c.kg==='pub'?'幼稚園は公立':'幼稚園は私立'}・${EDUL.sch[c.sch]||''}・${EDUL.uni[c.uni]||''}${c.away&&c.uni!=='none'?'（一人暮らし）':''}`).join('<br>'):'お子さまなし'],
    ['住まい',S.house==='rent'?`家賃 月${fmt(n(S.rent))}万円を、95歳まで払い続ける`:S.house==='own'?`ローン返済 月${fmt(n(S.loanPay))}万円を${fmt(n(S.loanEnd))}歳まで・固定資産税や修繕 年${fmt(n(S.hcost))}万円`:`${fmt(n(S.buyAge))}歳で${n(S.price)>0?fmt(n(S.price))+'万円の':''}家を買う（金利${pct(S.rate)}・${fmt(n(S.term))}年返済）・買ったあとの固定資産税や修繕 年${fmt(n(S.hcost))}万円・買うまでは家賃 月${fmt(n(S.rent))}万円`],
-   ['車',carOn(S)?`${fmt(n(S.carEvery))}年ごとに${fmt(n(S.car))}万円で買い替え（${fmt(n(S.carLast))}歳まで）`:'車の買い替えは入れていない'],
+   ['車',carOn(S)?`${fmt(n(S.carEvery))}年ごとに${fmt(n(S.car))}万円で買い替え（下取り${fmt(carTradeAmt(S))}万円${S.carTrade===''||S.carTrade==null?'・目安':''}）（${fmt(n(S.carLast))}歳まで）`:'車の買い替えは入れていない'],
    ['お金の増え方',`預貯金 年${pct(A.cash&&A.cash.rate)}・NISA 年${pct(A.nisa&&A.nisa.rate)}・iDeCo 年${pct(A.ideco&&A.ideco.rate)}（残高や積立があるときだけ）`],
    ['入っていないもの','税金・社会保険料（手取りで計算するため）、住宅ローン控除、介護や大きな病気などの予定外の出費']];
   return `<details class="assume"${open?' open':''}><summary>この計算の前提</summary><div class="body"><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>

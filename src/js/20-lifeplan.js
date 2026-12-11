@@ -13,7 +13,7 @@ function diffs(S,A){
 function diffHTML(){if(U.plan==='A')return'';const d=diffs(LP.plans[U.plan],LP.plans.A);return 'Aとの違い：'+(d.length?d.map(x=>`<span class="chip muted" style="margin:2px 4px 2px 0">${esc(x)}</span>`).join(''):'まだありません。変えたい項目を書き換えてください')}
 const OPEN=['ご家族','お仕事の収入','住まい','毎月の支出','今の資産と積立'];
 function easyDefaults(S){normPlan(S);const A=S.assets;const sp=S.spouse==='yes';
-  return [`年金（ご本人 月${n(S.pen)}万円${sp?'・配偶者 月'+n(S.spen)+'万円':''}、${n(S.penAge)}歳から）`,`定年${n(S.ret)}歳・退職金${fmt(n(S.sev))}万円・${n(S.workEnd)}歳まで働く`,(n(S.car)>0?`車（${fmt(n(S.car))}万円を${n(S.carEvery)}年ごと）`:'車なし'),`物価上昇 年${n(S.infl)}%`,`利回り（預貯金${n(A.cash.rate)}%・NISA${n(A.nisa.rate)}%）`,`保険料 月${Math.round(insNow(S)*10)/10}万円`,`お子さまの幼稚園〜高校（幼稚園は私立、小中高は公立）`].join('、')}
+  return [`年金（ご本人 月${n(S.pen)}万円${sp?'・配偶者 月'+n(S.spen)+'万円':''}、${n(S.penAge)}歳から）`,`定年${n(S.ret)}歳・退職金${fmt(n(S.sev))}万円・${n(S.workEnd)}歳まで働く`,(n(S.car)>0?`車（${fmt(n(S.car))}万円を${n(S.carEvery)}年ごと、下取り${fmt(carTradeAmt(S))}万円${S.carTrade===''||S.carTrade==null?'（目安）':''}）`:'車なし'),`物価上昇 年${n(S.infl)}%`,`利回り（預貯金${n(A.cash.rate)}%・NISA${n(A.nisa.rate)}%）`,`保険料 月${Math.round(insNow(S)*10)/10}万円`,`お子さまの幼稚園〜高校（幼稚園は私立、小中高は公立）`].join('、')}
 function vLife(v){
   try{const o=sessionStorage.getItem('sainomado-lp-open');if(o&&LP.plans[o]){U.plan=o;U.cf=o;sessionStorage.removeItem('sainomado-lp-open')}}catch(e){}
   /* トップの「はじめる」から来たとき：入力例のままなら、質問に答えて入力（空の状態）から始める。自分の入力があるときはそのまま */

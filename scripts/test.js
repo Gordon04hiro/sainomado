@@ -467,6 +467,10 @@ const click=(w,s)=>w.document.querySelector(s).dispatchEvent(new w.MouseEvent('c
     check('不動産：5年以下で売ると税率が上がる（約39%）',sh.find(x=>x.a===37).iSale<sh0.find(x=>x.a===37).iSale-150);
     check('不動産：家計の決算書がつり合う（税金込み）',r.every(x=>Math.abs(x.pl.chk)<0.01));}
    {const ow=R({house:'own',kLeft:5,kAmt:20});check('持ち家：いま受けている住宅ローン控除を残り年数だけ入れる',ow.slice(0,5).every(x=>x.iKj>15&&x.iKj<=20)&&ow[5].iKj===0);
+    {const a=R({car:300,carTrade:0,carEvery:5,carNext:0}).filter(x=>x.eCar>0),b=R({car:300,carTrade:120,carEvery:5,carNext:0}).filter(x=>x.eCar>0);
+     const c=R({car:300,carTrade:'',carEvery:5,carNext:0}).filter(x=>x.eCar>0);
+     check('車：下取りが空欄なら、毎年15%ずつ下がる目安（5年で約44%）で見積もる',Math.abs(c[0].eCar/a[0].eCar-(300-Math.round(300*0.85**5))/300)<0.001,c[0].eCar);
+     check('車：下取り（手放すときの値段）を買い替えの費用から差し引く',Math.abs(b[0].eCar/a[0].eCar-180/300)<0.001&&a.length===b.length,[a[0].eCar,b[0].eCar]);}
     const cs=R({}).filter(x=>x.eCar>0);check('車の買い替え代にも物価上昇がかかる',cs[cs.length-1].eCar>cs[0].eCar*1.2);}
    {const N=o=>w.eval(`(()=>{const S=basePlan();S.spouse='no';S.assets.cash.bal=100000;Object.assign(S.assets.nisa,${JSON.stringify(o)});return sim(S)})()`);
     const big=N({bal:100,mon:10,until:60}),fr=big.find(x=>x.ev.some(e=>/NISAの枠を使い切り/.test(e)));
